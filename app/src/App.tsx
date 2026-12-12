@@ -11,7 +11,7 @@ const styles = [
 ] as const
 
 type StyleId = (typeof styles)[number]['id']
-type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; layerOrder: number; cropPositions: Record<'grid' | 'stack' | 'free', { x: number; y: number }>; freeX: number; freeY: number; width: number; height: number; frameStyle: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'; frameColor: string; frameThickness: number; filterStyle: StyleId | null; filterIntensity: number }
+type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; layerOrder: number; cropPositions: Record<'grid' | 'stack' | 'free', { x: number; y: number }>; freeX: number; freeY: number; width: number; height: number; frameStyle: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'; frameColor: string; frameInnerColor: string; frameThickness: number; filterStyle: StyleId | null; filterIntensity: number }
 type TextOverlay = { value: string; font: string; size: number; color: string; opacity: number; outlineColor: string; outlineWidth: number; x: number; y: number; align: 'left' | 'center' | 'right' }
 type TemplateId = 'classic' | 'focus' | 'editorial'
 
@@ -131,10 +131,19 @@ function App() {
   const [frameMode, setFrameMode] = useState<'all' | 'selected'>('all')
   const [framePanelMode, setFramePanelMode] = useState<'canvas' | 'all' | 'selected'>('canvas')
   const [frameColor, setFrameColor] = useState('#ffffff')
+  const [frameInnerColor, setFrameInnerColor] = useState('#8d7562')
   const [frameThickness, setFrameThickness] = useState(14)
   const [canvasFrame, setCanvasFrame] = useState<'none' | 'double' | 'square' | 'rounded' | 'polaroid'>('none')
   const [canvasFrameColor, setCanvasFrameColor] = useState('#ffffff')
+  const [canvasFrameInnerColor, setCanvasFrameInnerColor] = useState('#8d7562')
   const [canvasFrameThickness, setCanvasFrameThickness] = useState(18)
+  const [canvasFrameInset, setCanvasFrameInset] = useState(12)
+  const [canvasOuterPreview, setCanvasOuterPreview] = useState<string | null>(null)
+  const [canvasInnerPreview, setCanvasInnerPreview] = useState<string | null>(null)
+  const [photoOuterPreview, setPhotoOuterPreview] = useState<string | null>(null)
+  const [photoInnerPreview, setPhotoInnerPreview] = useState<string | null>(null)
+  const [textColorPreview, setTextColorPreview] = useState<string | null>(null)
+  const [textOutlinePreview, setTextOutlinePreview] = useState<string | null>(null)
   const [polaroidStyle, setPolaroidStyle] = useState<'classic' | 'wide' | 'compact'>('classic')
   const [textOverlay, setTextOverlay] = useState<TextOverlay | null>(null)
   const [previewMode, setPreviewMode] = useState<'canvas' | 'iphone'>('canvas')
@@ -206,6 +215,7 @@ function App() {
       height: 32,
       frameStyle: 'none' as const,
       frameColor: '#ffffff',
+      frameInnerColor: '#8d7562',
       frameThickness: 14,
       filterStyle: null,
       filterIntensity: 70,
@@ -477,13 +487,14 @@ function App() {
       })
       const photoFrame = frameMode === 'all' ? frame : photo.frameStyle
       const photoFrameColor = frameMode === 'all' ? frameColor : photo.frameColor
+      const photoFrameInnerColor = frameMode === 'all' ? frameInnerColor : photo.frameInnerColor
       const photoFrameThickness = (frameMode === 'all' ? frameThickness : photo.frameThickness) * (width / 430)
       const bottomSpace = photoFrame === 'polaroid' ? photoFrameThickness * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2) : photoFrameThickness
       context.save()
       context.fillStyle = photoFrame === 'polaroid' ? '#ffffff' : photoFrameColor
       if (photoFrame !== 'none') context.fillRect(cell.x, cell.y, cell.width, cell.height)
       if (photoFrame === 'double') {
-        context.strokeStyle = '#8d7562'
+        context.strokeStyle = photoFrameInnerColor
         context.lineWidth = 5 * (width / 430)
         context.strokeRect(cell.x + photoFrameThickness / 2, cell.y + photoFrameThickness / 2, cell.width - photoFrameThickness, cell.height - photoFrameThickness)
       }
@@ -513,16 +524,17 @@ function App() {
       context.save()
       context.strokeStyle = canvasFrameColor
       context.lineWidth = canvasFrameThickness * (width / 430)
+      const frameInset = canvasFrameInset * (width / 430)
       if (canvasFrame === 'double') {
-        context.strokeRect(context.lineWidth / 2, context.lineWidth / 2, width - context.lineWidth, height - context.lineWidth)
-        context.strokeStyle = '#8d7562'
-        context.strokeRect(context.lineWidth * 2.2, context.lineWidth * 2.2, width - context.lineWidth * 4.4, height - context.lineWidth * 4.4)
+        context.strokeRect(frameInset + context.lineWidth / 2, frameInset + context.lineWidth / 2, width - frameInset * 2 - context.lineWidth, height - frameInset * 2 - context.lineWidth)
+        context.strokeStyle = canvasFrameInnerColor
+        context.strokeRect(frameInset + context.lineWidth * 2.2, frameInset + context.lineWidth * 2.2, width - frameInset * 2 - context.lineWidth * 4.4, height - frameInset * 2 - context.lineWidth * 4.4)
       } else if (canvasFrame === 'rounded') {
         context.beginPath()
-        context.roundRect(context.lineWidth / 2, context.lineWidth / 2, width - context.lineWidth, height - context.lineWidth, 54)
+        context.roundRect(frameInset + context.lineWidth / 2, frameInset + context.lineWidth / 2, width - frameInset * 2 - context.lineWidth, height - frameInset * 2 - context.lineWidth, 54)
         context.stroke()
       } else {
-        context.strokeRect(context.lineWidth / 2, context.lineWidth / 2, width - context.lineWidth, height - context.lineWidth)
+        context.strokeRect(frameInset + context.lineWidth / 2, frameInset + context.lineWidth / 2, width - frameInset * 2 - context.lineWidth, height - frameInset * 2 - context.lineWidth)
       }
       context.restore()
     }
