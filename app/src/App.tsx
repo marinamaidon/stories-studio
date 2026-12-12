@@ -321,8 +321,8 @@ function App() {
     drag.pointerY = event.clientY
     setTextOverlay((current) => current ? {
       ...current,
-      x: Math.max(-100, Math.min(200, current.x + deltaX)),
-      y: Math.max(-100, Math.min(200, current.y + deltaY)),
+      x: Math.max(0, Math.min(100, current.x + deltaX)),
+      y: Math.max(0, Math.min(100, current.y + deltaY)),
     } : current)
   }
 
