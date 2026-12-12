@@ -385,9 +385,11 @@ function App() {
       context.fillStyle = photoFrameColor
       if (photoFrame !== 'none') context.fillRect(cell.x, cell.y, cell.width, cell.height)
       if (photoFrame === 'double') {
+        const outerBand = 2 * scaleX
         context.strokeStyle = photoFrameInnerColor
-        context.lineWidth = 5 * scaleX
-        context.strokeRect(cell.x + photoFrameThickness / 2, cell.y + photoFrameThickness / 2, cell.width - photoFrameThickness, cell.height - photoFrameThickness)
+        context.lineWidth = Math.max(0, photoFrameThickness - outerBand)
+        const inset = (photoFrameThickness + outerBand) / 2
+        context.strokeRect(cell.x + inset, cell.y + inset, cell.width - inset * 2, cell.height - inset * 2)
       }
       // imageCell comes from the actual preview viewport, including borders and frame padding.
       if (photoFrame === 'rounded') {
@@ -417,9 +419,11 @@ function App() {
       context.lineWidth = canvasFrameThickness * (width / 430)
       const frameInset = canvasFrameInset * (width / 430)
       if (canvasFrame === 'double') {
-        context.strokeRect(frameInset + context.lineWidth / 2, frameInset + context.lineWidth / 2, width - frameInset * 2 - context.lineWidth, height - frameInset * 2 - context.lineWidth)
+        const bandWidth = context.lineWidth / 2
+        context.lineWidth = bandWidth
+        context.strokeRect(frameInset + bandWidth / 2, frameInset + bandWidth / 2, width - frameInset * 2 - bandWidth, height - frameInset * 2 - bandWidth)
         context.strokeStyle = canvasFrameInnerColor
-        context.strokeRect(frameInset + context.lineWidth * 2.2, frameInset + context.lineWidth * 2.2, width - frameInset * 2 - context.lineWidth * 4.4, height - frameInset * 2 - context.lineWidth * 4.4)
+        context.strokeRect(frameInset + bandWidth * 1.5, frameInset + bandWidth * 1.5, width - frameInset * 2 - bandWidth * 3, height - frameInset * 2 - bandWidth * 3)
       } else if (canvasFrame === 'rounded') {
         context.beginPath()
         context.roundRect(frameInset + context.lineWidth / 2, frameInset + context.lineWidth / 2, width - frameInset * 2 - context.lineWidth, height - frameInset * 2 - context.lineWidth, 54)
