@@ -1046,3 +1046,39 @@ button {
 @media (max-width: 760px) {
   .color-picker-popover { width: min(250px, calc(100vw - 48px)); }
 }
+
+
+/* Free layout: quiet photo number with its move control directly below */
+.layout-free .photo-selection-label {
+  top: auto;
+  right: auto;
+  bottom: 40px;
+  left: 8px;
+  padding: 3px 6px;
+  border: 1px solid rgba(81, 67, 56, .12);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .76);
+  color: rgba(81, 67, 56, .68);
+  box-shadow: none;
+  font-size: 9px;
+  font-weight: 500;
+}
+.layout-free .photo-selection-label.selected {
+  background: rgba(255, 255, 255, .88);
+  color: #514338;
+  box-shadow: none;
+}
+.layout-free .photo-move-handle {
+  top: auto;
+  right: auto;
+  bottom: 7px;
+  left: 8px;
+  transform: none;
+  width: 25px;
+  height: 25px;
+  border: 1px solid rgba(81, 67, 56, .2);
+  background: rgba(255, 255, 255, .88);
+  color: #6f5c4d;
+  font-size: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.12);
+}
