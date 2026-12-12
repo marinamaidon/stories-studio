@@ -11,7 +11,7 @@ const styles = [
 ] as const
 
 type StyleId = (typeof styles)[number]['id']
-type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number }
+type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; positionX: number; positionY: number }
 
 function getStyleFilter(style: StyleId | null, intensity: number) {
   if (!style) return 'none'
@@ -36,6 +36,7 @@ function App() {
   const [frame, setFrame] = useState<'none' | 'white' | 'film' | 'polaroid'>('none')
 
   const photosRef = useRef<PhotoItem[]>([])
+  const dragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
 
@@ -54,6 +55,8 @@ function App() {
       name: file.name,
       rotation: 0,
       scale: 100,
+      positionX: 50,
+      positionY: 50,
     }))
     setPhotos((current) => [...current, ...additions])
     if (additions[0]) setSelectedPhotoId(additions[0].id)
@@ -62,6 +65,35 @@ function App() {
 
   function updateSelected(changes: Partial<PhotoItem>) {
     setPhotos((current) => current.map((photo) => photo.id === selectedPhotoId ? { ...photo, ...changes } : photo))
+  }
+
+  function handlePhotoPointerDown(event: React.PointerEvent<HTMLButtonElement>, photo: PhotoItem) {
+    setSelectedPhotoId(photo.id)
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dragRef.current = {
+      id: photo.id,
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+      positionX: photo.positionX,
+      positionY: photo.positionY,
+    }
+  }
+
+  function handlePhotoPointerMove(event: React.PointerEvent<HTMLButtonElement>) {
+    const drag = dragRef.current
+    if (!drag) return
+    const bounds = event.currentTarget.getBoundingClientRect()
+    const deltaX = ((event.clientX - drag.pointerX) / bounds.width) * 100
+    const deltaY = ((event.clientY - drag.pointerY) / bounds.height) * 100
+    setPhotos((current) => current.map((photo) => photo.id === drag.id ? {
+      ...photo,
+      positionX: Math.max(0, Math.min(100, drag.positionX - deltaX)),
+      positionY: Math.max(0, Math.min(100, drag.positionY - deltaY)),
+    } : photo))
+  }
+
+  function handlePhotoPointerUp() {
+    dragRef.current = null
   }
 
   function removeSelected() {
@@ -104,10 +136,15 @@ function App() {
                   key={photo.id}
                   className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''}`}
                   onClick={() => setSelectedPhotoId(photo.id)}
-                  aria-label={`Выбрать фото ${index + 1}: ${photo.name}`}
+                  onPointerDown={(event) => handlePhotoPointerDown(event, photo)}
+                  onPointerMove={handlePhotoPointerMove}
+                  onPointerUp={handlePhotoPointerUp}
+                  onPointerCancel={handlePhotoPointerUp}
+                  aria-label={`Выбрать фото ${index + 1}: ${photo.name}. Перетаскивай, чтобы изменить кадрирование.`}
                 >
-                  <img src={photo.url} alt={photo.name} style={{
+                  <img src={photo.url} alt={photo.name} draggable={false} style={{
                     filter: getStyleFilter(selectedStyle, filterIntensity),
+                    objectPosition: `${photo.positionX}% ${photo.positionY}%`,
                     transform: `rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
                   }} />
                   {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
@@ -148,6 +185,7 @@ function App() {
               {selectedPhoto && <div className="tool-section">
                 <h4>Выбранная фотография</h4>
                 <p className="selected-file-name">{selectedPhoto.name}</p>
+                <p className="position-hint">Перетаскивай фото прямо на холсте, чтобы выбрать нужную часть.</p>
                 <label className="range-control">Масштаб <output>{selectedPhoto.scale}%</output><input type="range" min="50" max="160" value={selectedPhoto.scale} onChange={(event) => updateSelected({ scale: Number(event.target.value) })} /></label>
                 <div className="tool-options">
                   <button className="tool-option" onClick={() => updateSelected({ rotation: selectedPhoto.rotation - 90 })}>↶ Повернуть</button>
