@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat:wght@400;500;600;700&family=Comfortaa:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Prata&family=Unbounded:wght@400;500;600;700&display=swap');
 
 :root {
   font-family: 'DM Sans', sans-serif;
@@ -502,22 +502,23 @@ button {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
 }
-.frame-white,
-.frame-black,
-.frame-cream,
-.frame-color,
-.frame-film {
+.frame-square,
+.frame-double,
+.frame-rounded {
   padding: var(--frame-size, 14px);
+  background: var(--frame-color, #fff);
 }
 .frame-double {
-  padding: var(--frame-size, 14px);
-  box-shadow: inset 0 0 0 3px #fffdfa, inset 0 0 0 5px #8d7562, 0 8px 28px rgba(48, 39, 31, .12);
+  box-shadow: inset 0 0 0 3px var(--frame-color, #fff), inset 0 0 0 5px #8d7562, 0 8px 28px rgba(48, 39, 31, .12);
 }
 .frame-rounded {
   padding: var(--frame-size, 14px);
+  border-radius: 24px;
 }
 .frame-polaroid {
   padding: var(--frame-size, 14px) var(--frame-size, 14px) calc(var(--frame-size, 14px) * 4.2);
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(48, 39, 31, .18);
 }
 .frame-polaroid.polaroid-wide {
   padding-bottom: calc(var(--frame-size, 14px) * 6);
@@ -525,3 +526,9 @@ button {
 .frame-polaroid.polaroid-compact {
   padding-bottom: calc(var(--frame-size, 14px) * 2.5);
 }
+
+.frame-color-control { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: #51483f; font-size: 12px; }
+.frame-color-control input { width: 42px; height: 32px; padding: 2px; border: 1px solid #ded5cb; background: #fffdfa; cursor: pointer; }
+.frame-polaroid .canvas-photo { border-color: transparent; }
+.story-text-overlay { -webkit-text-fill-color: currentColor; paint-order: stroke fill; }
+.text-opacity-label output { float: right; color: #9a8170; font-variant-numeric: tabular-nums; }
