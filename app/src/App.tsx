@@ -138,7 +138,7 @@ function App() {
   function handlePhotoPointerMove(event: React.PointerEvent<HTMLButtonElement>) {
     const drag = dragRef.current
     if (!drag) return
-    const bounds = event.currentTarget.getBoundingClientRect()
+    const bounds = layout === 'free' ? event.currentTarget.parentElement?.getBoundingClientRect() ?? event.currentTarget.getBoundingClientRect() : event.currentTarget.getBoundingClientRect()
     const deltaScreenX = event.clientX - drag.pointerX
     const deltaScreenY = event.clientY - drag.pointerY
     const deltaX = (deltaScreenX / bounds.width) * 100
@@ -195,12 +195,10 @@ function App() {
     if (!context) return
 
     await document.fonts.ready
-    const padding = frame === 'none' ? 0 : frameThickness * (width / 430)
-    const polaroidBottom = frame === 'polaroid' ? padding * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2) : padding
-    context.fillStyle = frame === 'none' ? '#eee9e2' : frame === 'polaroid' ? '#ffffff' : frameColor
+    context.fillStyle = '#eee9e2'
     context.fillRect(0, 0, width, height)
 
-    const inner = { x: padding, y: padding, width: width - padding * 2, height: height - padding - polaroidBottom }
+    const inner = { x: 0, y: 0, width, height }
     const gap = 14
     let cells: { x: number; y: number; width: number; height: number }[] = []
     if (photos.length === 1) {
@@ -217,7 +215,7 @@ function App() {
       cells = photos.map((_, index) => {
         const row = Math.floor(index / columns)
         const column = index % columns
-        return { x: inner.x + (inner.width - columns * cellWidth - (columns - 1) * gap) / 2 + column * (cellWidth + gap), y: inner.y + (inner.height - totalHeight) / 2 + row * (cellHeight + gap), width: cellWidth, height: cellHeight }
+        return { x: inner.x + (inner.width - columns * cellWidth - (columns - 1) * gap) / 2 + column * (cellWidth + gap) + (photos[index].freeX / 100) * inner.width, y: inner.y + (inner.height - totalHeight) / 2 + row * (cellHeight + gap) + (photos[index].freeY / 100) * inner.height, width: cellWidth, height: cellHeight }
       })
     } else {
       const columns = 2
@@ -236,23 +234,36 @@ function App() {
         image.onload = () => resolve()
         image.onerror = () => reject(new Error('Не удалось загрузить одно из фото для экспорта.'))
       })
+      const photoFrame = frameMode === 'all' ? frame : photo.frameStyle
+      const photoFrameColor = frameMode === 'all' ? frameColor : photo.frameColor
+      const photoFrameThickness = (frameMode === 'all' ? frameThickness : photo.frameThickness) * (width / 430)
+      const bottomSpace = photoFrame === 'polaroid' ? photoFrameThickness * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2) : photoFrameThickness
       context.save()
-      if (frame === 'rounded') {
+      context.fillStyle = photoFrame === 'polaroid' ? '#ffffff' : photoFrameColor
+      if (photoFrame !== 'none') context.fillRect(cell.x, cell.y, cell.width, cell.height)
+      if (photoFrame === 'double') {
+        context.strokeStyle = '#8d7562'
+        context.lineWidth = 5 * (width / 430)
+        context.strokeRect(cell.x + photoFrameThickness / 2, cell.y + photoFrameThickness / 2, cell.width - photoFrameThickness, cell.height - photoFrameThickness)
+      }
+      const inset = photoFrame === 'none' ? 0 : photoFrameThickness
+      const imageCell = { x: cell.x + inset, y: cell.y + inset, width: cell.width - inset * 2, height: cell.height - inset - bottomSpace }
+      if (photoFrame === 'rounded') {
         context.beginPath()
-        context.roundRect(cell.x, cell.y, cell.width, cell.height, 28)
+        context.roundRect(imageCell.x, imageCell.y, imageCell.width, imageCell.height, 28)
         context.clip()
       } else {
         context.beginPath()
-        context.rect(cell.x, cell.y, cell.width, cell.height)
+        context.rect(imageCell.x, imageCell.y, imageCell.width, imageCell.height)
         context.clip()
       }
-      context.translate(cell.x + cell.width / 2 + (photo.positionX / 100) * cell.width, cell.y + cell.height / 2 + (photo.positionY / 100) * cell.height)
+      context.translate(imageCell.x + imageCell.width / 2 + (photo.positionX / 100) * imageCell.width, imageCell.y + imageCell.height / 2 + (photo.positionY / 100) * imageCell.height)
       context.rotate(photo.rotation * Math.PI / 180)
       context.scale(photo.scale / 100, photo.scale / 100)
-      const fit = Math.min(cell.width / image.naturalWidth, cell.height / image.naturalHeight)
+      const fit = Math.min(imageCell.width / image.naturalWidth, imageCell.height / image.naturalHeight)
       const drawWidth = image.naturalWidth * fit
       const drawHeight = image.naturalHeight * fit
-      context.filter = frame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity)
+      context.filter = photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity)
       context.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight)
       context.restore()
     }
@@ -392,11 +403,11 @@ function App() {
                   <button className={frameMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFrameMode('selected')} disabled={!selectedPhoto}>К выбранному</button>
                 </div>
                 <div className="tool-options">
-                  <button className={frame === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('none') : updateSelected({ frameStyle: 'none' })}>Нет</button>
-                  <button className={frame === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('double') : updateSelected({ frameStyle: 'double' })}>Двойная</button>
-                  <button className={frame === 'square' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('square') : updateSelected({ frameStyle: 'square' })}>Квадратная</button>
-                  <button className={frame === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('rounded') : updateSelected({ frameStyle: 'rounded' })}>Скруглённая</button>
-                  <button className={frame === 'polaroid' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('polaroid') : updateSelected({ frameStyle: 'polaroid' })}>Polaroid</button>
+                  <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('none') : updateSelected({ frameStyle: 'none' })}>Нет</button>
+                  <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('double') : updateSelected({ frameStyle: 'double' })}>Двойная</button>
+                  <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'square' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('square') : updateSelected({ frameStyle: 'square' })}>Квадратная</button>
+                  <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('rounded') : updateSelected({ frameStyle: 'rounded' })}>Скруглённая</button>
+                  <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'polaroid' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('polaroid') : updateSelected({ frameStyle: 'polaroid' })}>Polaroid</button>
                 </div>
                 {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'none' && <>
                   <label className="range-control">Толщина рамки <output>{frameMode === 'all' ? frameThickness : selectedPhoto?.frameThickness ?? 14}px</output><input type="range" min="2" max="42" value={frameMode === 'all' ? frameThickness : selectedPhoto?.frameThickness ?? 14} onChange={(event) => frameMode === 'all' ? setFrameThickness(Number(event.target.value)) : updateSelected({ frameThickness: Number(event.target.value) })} /></label>
