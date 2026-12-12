@@ -56,12 +56,16 @@ function App() {
   const [frameMode, setFrameMode] = useState<'all' | 'selected'>('all')
   const [frameColor, setFrameColor] = useState('#ffffff')
   const [frameThickness, setFrameThickness] = useState(14)
+  const [canvasFrame, setCanvasFrame] = useState<'none' | 'double' | 'square' | 'rounded'>('none')
+  const [canvasFrameColor, setCanvasFrameColor] = useState('#ffffff')
+  const [canvasFrameThickness, setCanvasFrameThickness] = useState(18)
   const [polaroidStyle, setPolaroidStyle] = useState<'classic' | 'wide' | 'compact'>('classic')
   const [textOverlay, setTextOverlay] = useState<TextOverlay | null>(null)
   const [previewMode, setPreviewMode] = useState<'canvas' | 'iphone'>('canvas')
 
   const photosRef = useRef<PhotoItem[]>([])
   const dragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
+  const cropDragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
   const textDragRef = useRef<{ pointerX: number; pointerY: number; x: number; y: number } | null>(null)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
@@ -156,6 +160,37 @@ function App() {
 
   function handlePhotoPointerUp() {
     dragRef.current = null
+  }
+
+  function handleCropPointerDown(event: React.PointerEvent<HTMLDivElement>, photo: PhotoItem) {
+    event.stopPropagation()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    setSelectedPhotoId(photo.id)
+    cropDragRef.current = { id: photo.id, pointerX: event.clientX, pointerY: event.clientY, positionX: photo.positionX, positionY: photo.positionY }
+  }
+
+  function handleCropPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    const drag = cropDragRef.current
+    if (!drag) return
+    const bounds = event.currentTarget.getBoundingClientRect()
+    const deltaX = ((event.clientX - drag.pointerX) / bounds.width) * 100
+    const deltaY = ((event.clientY - drag.pointerY) / bounds.height) * 100
+    cropDragRef.current = { ...drag, pointerX: event.clientX, pointerY: event.clientY, positionX: drag.positionX + deltaX, positionY: drag.positionY + deltaY }
+    setPhotos((current) => current.map((photo) => photo.id === drag.id ? { ...photo, positionX: Math.max(-100, Math.min(100, drag.positionX + deltaX)), positionY: Math.max(-100, Math.min(100, drag.positionY + deltaY)) } : photo))
+  }
+
+  function handleCropPointerUp() {
+    cropDragRef.current = null
+  }
+
+  function startNewStory() {
+    photos.forEach((photo) => URL.revokeObjectURL(photo.url))
+    setPhotos([])
+    setSelectedPhotoId(null)
+    setTextOverlay(null)
+    setUploadNotice('')
+    setUploadModalOpen(false)
+    fileInputRef.current?.click()
   }
 
   function handleTextPointerDown(event: React.PointerEvent<HTMLDivElement>) {
@@ -268,6 +303,24 @@ function App() {
       context.restore()
     }
 
+    if (canvasFrame !== 'none') {
+      context.save()
+      context.strokeStyle = canvasFrameColor
+      context.lineWidth = canvasFrameThickness * (width / 430)
+      if (canvasFrame === 'double') {
+        context.strokeRect(context.lineWidth / 2, context.lineWidth / 2, width - context.lineWidth, height - context.lineWidth)
+        context.strokeStyle = '#8d7562'
+        context.strokeRect(context.lineWidth * 2.2, context.lineWidth * 2.2, width - context.lineWidth * 4.4, height - context.lineWidth * 4.4)
+      } else if (canvasFrame === 'rounded') {
+        context.beginPath()
+        context.roundRect(context.lineWidth / 2, context.lineWidth / 2, width - context.lineWidth, height - context.lineWidth, 54)
+        context.stroke()
+      } else {
+        context.strokeRect(context.lineWidth / 2, context.lineWidth / 2, width - context.lineWidth, height - context.lineWidth)
+      }
+      context.restore()
+    }
+
     if (textOverlay?.value.trim()) {
       context.save()
       context.font = `600 ${textOverlay.size * (width / 430)}px ${textOverlay.font}`
@@ -320,9 +373,11 @@ function App() {
         <p className="eyebrow">CREATE SOMETHING BEAUTIFUL</p>
         <h2>Твои истории.<br />Твой стиль.</h2>
         <p className="description">Создавай уникальные истории с помощью фотографий, коллажей и творческих инструментов.</p>
-        <button className="primary-button" onClick={() => fileInputRef.current?.click()}>
-          {photos.length ? 'Добавить фотографии' : 'Загрузить фотографии'}
+        <button className="primary-button upload-primary-button" onClick={photos.length ? startNewStory : () => fileInputRef.current?.click()}>
+          <span className="upload-icon" aria-hidden="true">⇧</span>
+          {photos.length ? 'Новая история' : 'Загрузить фотографии'}
         </button>
+        <p className="upload-limit-hint">Максимум 6 фотографий в одной истории</p>
         <input ref={fileInputRef} className="file-input" type="file" accept="image/*" multiple onChange={handlePhotoChange} aria-label="Выбрать фотографии" />
         <p className="upload-hint">Твоя история начинается здесь.</p>
         {uploadNotice && !uploadModalOpen && <p className="upload-error" role="status">{uploadNotice}</p>}
@@ -356,16 +411,19 @@ function App() {
                         onPointerCancel={handlePhotoPointerUp}
                         aria-label={`Выбрать фото ${index + 1}: ${photo.name}. Перетаскивай, чтобы изменить кадрирование.`}
                       >
-                        <img src={photo.url} alt={photo.name} draggable={false} style={{
-                          filter: frame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
-                          position: 'absolute',
-                          left: `calc(50% + ${photo.positionX}%)`,
-                          top: `calc(50% + ${photo.positionY}%)`,
-                          transform: `translate(-50%, -50%) rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
-                        }} />
+                        <div className="photo-image-viewport" onPointerDown={(event) => handleCropPointerDown(event, photo)} onPointerMove={handleCropPointerMove} onPointerUp={handleCropPointerUp} onPointerCancel={handleCropPointerUp}>
+                          <img src={photo.url} alt={photo.name} draggable={false} style={{
+                            filter: (frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
+                            position: 'absolute',
+                            left: `calc(50% + ${photo.positionX}%)`,
+                            top: `calc(50% + ${photo.positionY}%)`,
+                            transform: `translate(-50%, -50%) rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
+                          }} />
+                        </div>
                         {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
                       </button>
                     ))}
+                    {canvasFrame !== 'none' && <div className={`canvas-frame-overlay canvas-frame-${canvasFrame}`} style={{ '--canvas-frame-color': canvasFrameColor, '--canvas-frame-size': `${canvasFrameThickness}px` } as React.CSSProperties} />}
                     {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, color: textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align, WebkitTextStroke: `${textOverlay.outlineWidth}px ${textOverlay.outlineColor}` }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
                     {photos.length === 0 && <span>Твоя история 9:16</span>}
                   </div>
@@ -422,6 +480,21 @@ function App() {
                   </div>
                 </>}
 
+              </div>
+
+              <div className="tool-section">
+                <h4>Общая рамка коллажа</h4>
+                <p className="position-hint">Рамка охватывает весь холст, а не отдельные фотографии.</p>
+                <div className="tool-options">
+                  <button className={canvasFrame === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('none')}>Нет</button>
+                  <button className={canvasFrame === 'square' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('square')}>Классическая</button>
+                  <button className={canvasFrame === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('double')}>Двойная</button>
+                  <button className={canvasFrame === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('rounded')}>Скруглённая</button>
+                </div>
+                {canvasFrame !== 'none' && <>
+                  <label className="range-control">Толщина <output>{canvasFrameThickness}px</output><input type="range" min="2" max="60" value={canvasFrameThickness} onChange={(event) => setCanvasFrameThickness(Number(event.target.value))} /></label>
+                  <label className="color-input-label frame-color-control">Цвет общей рамки <input type="color" value={canvasFrameColor} onChange={(event) => setCanvasFrameColor(event.target.value)} /></label>
+                </>}
               </div>
 
               <div className="tool-section">
