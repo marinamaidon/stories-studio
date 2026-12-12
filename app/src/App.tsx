@@ -3,6 +3,32 @@ import { ColorControl } from './components/ColorControl'
 import './App.css'
 import { getGridComposition, type TemplateId } from './utils/gridComposition'
 import { getStyleFilter, styles, textFonts, type PhotoItem, type StyleId, type TextOverlay } from './editorConfig'
+import { loadProject, saveProject } from './utils/projectStorage'
+
+type SavedProject = {
+  photos: Array<Omit<PhotoItem, 'url'>>
+  selectedPhotoId: number | null
+  selectedStyle: StyleId | null
+  filterIntensity: number
+  filterMode: 'all' | 'selected'
+  layout: 'free' | 'grid' | 'stack'
+  photoGap: number
+  template: TemplateId
+  frame: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'
+  frameMode: 'all' | 'selected'
+  framePanelMode: 'canvas' | 'all' | 'selected'
+  frameColor: string
+  frameInnerColor: string
+  frameThickness: number
+  canvasFrame: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'
+  canvasFrameColor: string
+  canvasFrameInnerColor: string
+  canvasFrameThickness: number
+  canvasFrameInset: number
+  clearOutsideFrame: boolean
+  polaroidStyle: 'classic' | 'wide' | 'compact'
+  textOverlay: TextOverlay | null
+}
 
 function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -39,6 +65,7 @@ function App() {
   const [textOverlay, setTextOverlay] = useState<TextOverlay | null>(null)
   const [previewMode, setPreviewMode] = useState<'canvas' | 'iphone'>('canvas')
 
+  const projectLoadedRef = useRef(false)
   const photosRef = useRef<PhotoItem[]>([])
   const dragRef = useRef<{ id: number; pointerId: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
   const cropDragRef = useRef<{ id: number; pointerId: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
@@ -48,6 +75,78 @@ function App() {
   const pinchDragRef = useRef<{ id: number; distance: number; scale: number; pointerIds: [number, number] } | null>(null)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
+
+  useEffect(() => {
+    let cancelled = false
+    loadProject<SavedProject>().then((saved) => {
+      if (cancelled) return
+      if (saved) {
+        const restoredPhotos = saved.photos.map((photo) => ({
+          ...photo,
+          url: URL.createObjectURL(photo.blob),
+        }))
+        setPhotos(restoredPhotos)
+        setSelectedPhotoId(saved.selectedPhotoId)
+        setSelectedStyle(saved.selectedStyle)
+        setFilterIntensity(saved.filterIntensity)
+        setFilterMode(saved.filterMode)
+        setLayout(saved.layout)
+        setPhotoGap(saved.photoGap)
+        setTemplate(saved.template)
+        setFrame(saved.frame)
+        setFrameMode(saved.frameMode)
+        setFramePanelMode(saved.framePanelMode)
+        setFrameColor(saved.frameColor)
+        setFrameInnerColor(saved.frameInnerColor)
+        setFrameThickness(saved.frameThickness)
+        setCanvasFrame(saved.canvasFrame)
+        setCanvasFrameColor(saved.canvasFrameColor)
+        setCanvasFrameInnerColor(saved.canvasFrameInnerColor)
+        setCanvasFrameThickness(saved.canvasFrameThickness)
+        setCanvasFrameInset(saved.canvasFrameInset)
+        setClearOutsideFrame(saved.clearOutsideFrame)
+        setPolaroidStyle(saved.polaroidStyle)
+        setTextOverlay(saved.textOverlay)
+      }
+      projectLoadedRef.current = true
+    }).catch((error) => {
+      console.error('Не удалось восстановить проект:', error)
+      projectLoadedRef.current = true
+    })
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => {
+    if (!projectLoadedRef.current) return
+    const timeout = window.setTimeout(() => {
+      const project: SavedProject = {
+        photos: photos.map(({ url: _url, ...photo }) => photo),
+        selectedPhotoId,
+        selectedStyle,
+        filterIntensity,
+        filterMode,
+        layout,
+        photoGap,
+        template,
+        frame,
+        frameMode,
+        framePanelMode,
+        frameColor,
+        frameInnerColor,
+        frameThickness,
+        canvasFrame,
+        canvasFrameColor,
+        canvasFrameInnerColor,
+        canvasFrameThickness,
+        canvasFrameInset,
+        clearOutsideFrame,
+        polaroidStyle,
+        textOverlay,
+      }
+      saveProject(project).catch((error) => console.error('Не удалось сохранить проект:', error))
+    }, 500)
+    return () => window.clearTimeout(timeout)
+  }, [photos, selectedPhotoId, selectedStyle, filterIntensity, filterMode, layout, photoGap, template, frame, frameMode, framePanelMode, frameColor, frameInnerColor, frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor, canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay])
   useEffect(() => { if (photos.length <= 1 && filterMode !== 'all') setFilterMode('all') }, [photos.length, filterMode])
   useEffect(() => { if (photos.length <= 1 && layout !== 'grid') setLayout('grid') }, [photos.length, layout])
   useEffect(() => { if (photos.length <= 1 && framePanelMode !== 'canvas') setFramePanelMode('canvas') }, [photos.length, framePanelMode])
@@ -99,6 +198,7 @@ function App() {
     const additions = acceptedFiles.map((file) => ({
       id: Date.now() + Math.random(),
       url: URL.createObjectURL(file),
+      blob: file,
       name: file.name,
       rotation: 0,
       scale: 100,
