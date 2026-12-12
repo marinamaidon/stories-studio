@@ -1116,3 +1116,39 @@ button {
 /* Typography picker previews fonts with a stronger, clearer sample */
 .font-preview-select { font-weight: 700; font-size: 15px; }
 .font-preview-select option { font-weight: 700; font-size: 15px; }
+
+
+/* Optional transparent area outside the overall frame */
+.frame-clear-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  color: #51483f;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.frame-clear-toggle input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #786252;
+}
+.canvas-clear-mask {
+  position: absolute;
+  z-index: 15;
+  inset: 0;
+  pointer-events: none;
+}
+.canvas-clear-mask span {
+  position: absolute;
+  display: block;
+  background-color: #f3f0ec;
+  background-image: linear-gradient(45deg, #d9d4ce 25%, transparent 25%, transparent 75%, #d9d4ce 75%), linear-gradient(45deg, #d9d4ce 25%, transparent 25%, transparent 75%, #d9d4ce 75%);
+  background-position: 0 0, 6px 6px;
+  background-size: 12px 12px;
+}
+.canvas-clear-mask span:nth-child(1) { inset: 0 0 auto; height: var(--clear-inset); }
+.canvas-clear-mask span:nth-child(2) { inset: auto 0 0; height: var(--clear-inset); }
+.canvas-clear-mask span:nth-child(3) { top: var(--clear-inset); bottom: var(--clear-inset); left: 0; width: var(--clear-inset); }
+.canvas-clear-mask span:nth-child(4) { top: var(--clear-inset); right: 0; bottom: var(--clear-inset); width: var(--clear-inset); }
