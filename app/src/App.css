@@ -427,3 +427,16 @@ button {
 
 .filter-mode-options { margin-bottom: 10px; }
 .filter-mode-options .tool-option { flex: 1 1 auto; }
+
+
+/* Additional story frame presets */
+.frame-black { padding: 14px; background: #242321; }
+.frame-cream { padding: 14px; background: #e8ddc9; }
+.frame-color { padding: 14px; background: #c77b68; }
+.frame-double {
+  padding: 18px;
+  background: #fffdfa;
+  box-shadow: inset 0 0 0 5px #fffdfa, inset 0 0 0 7px #8d7562, 0 8px 28px rgba(48, 39, 31, .12);
+}
+.frame-rounded { padding: 10px; border-radius: 24px; }
+.frame-rounded .canvas-photo { border-radius: 13px; }
