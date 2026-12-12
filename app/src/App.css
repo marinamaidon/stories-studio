@@ -1174,3 +1174,56 @@ button {
 .sticker-glyph:hover { border-color:#9a8170; background:#f8f3ed; }
 .sticker-favorite { position:absolute; top:-4px; right:-3px; width:17px; height:17px; padding:0; border:0; border-radius:50%; background:#fffdfa; color:#9a8170; font-size:13px; line-height:17px; cursor:pointer; }
 .sticker-favorite.active { color:#b65345; }
+
+
+/* Mobile-first PWA refinements */
+@media (max-width: 600px) {
+  html, body, #root { width: 100%; min-width: 320px; overflow-x: hidden; }
+  body { min-height: 100dvh; }
+  .app {
+    width: 100%;
+    max-width: 100%;
+    padding: max(14px, env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom));
+  }
+  .header { padding-bottom: 14px; }
+  .header h1 { font-size: 21px; }
+  .header span { max-width: 110px; text-align: right; line-height: 1.4; }
+  .editor-welcome { padding-bottom: 28px; }
+  .welcome { padding: 48px 4px; }
+  .welcome h2 { font-size: clamp(38px, 11vw, 54px); }
+  .description { font-size: 13px; }
+  .editor-workspace {
+    width: 100%;
+    margin-bottom: 28px;
+    padding: 12px;
+    border-left: 0;
+    border-right: 0;
+  }
+  .editor-topline { gap: 8px; margin-bottom: 16px; }
+  .editor-topline h3 { font-size: 22px; }
+  .editor-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .preview-column { width: 100%; }
+  .story-canvas { width: 100%; max-width: min(100%, 340px); }
+  .iphone-frame { width: min(100%, 290px); }
+  .editor-tools { width: 100%; min-width: 0; gap: 14px; }
+  .tool-section { min-width: 0; padding-bottom: 14px; }
+  .tool-options { gap: 7px; }
+  .tool-option, .add-photo-button, .export-button {
+    min-height: 40px;
+    padding: 9px 10px;
+    touch-action: manipulation;
+  }
+  .sticker-glyph-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sticker-glyph { min-height: 42px; }
+  .story-text-input, .font-select, .range-control input { font-size: 16px; }
+  .editor-actions { display: grid; grid-template-columns: 1fr; }
+  .editor-actions > button { width: 100%; min-height: 44px; }
+  .project-manager { min-width: 0; }
+  .project-manager select { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 380px) {
+  .app { padding-left: 9px; padding-right: 9px; }
+  .editor-workspace { padding: 9px; }
+  .sticker-glyph-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tool-option { font-size: 11px; }
+}
