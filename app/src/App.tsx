@@ -125,7 +125,7 @@ function App() {
   const [framePanelMode, setFramePanelMode] = useState<'canvas' | 'all' | 'selected'>('canvas')
   const [frameColor, setFrameColor] = useState('#ffffff')
   const [frameThickness, setFrameThickness] = useState(14)
-  const [canvasFrame, setCanvasFrame] = useState<'none' | 'double' | 'square' | 'rounded'>('none')
+  const [canvasFrame, setCanvasFrame] = useState<'none' | 'double' | 'square' | 'rounded' | 'polaroid'>('none')
   const [canvasFrameColor, setCanvasFrameColor] = useState('#ffffff')
   const [canvasFrameThickness, setCanvasFrameThickness] = useState(18)
   const [polaroidStyle, setPolaroidStyle] = useState<'classic' | 'wide' | 'compact'>('classic')
@@ -620,7 +620,7 @@ function App() {
                           }} />
                         </div>
                         {layout === 'free' && selectedPhotoId === photo.id && <><span className="photo-resize-handle resize-nw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'nw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-n" onPointerDown={(event) => handleResizePointerDown(event, photo, 'n')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-ne" onPointerDown={(event) => handleResizePointerDown(event, photo, 'ne')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-e" onPointerDown={(event) => handleResizePointerDown(event, photo, 'e')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-se" onPointerDown={(event) => handleResizePointerDown(event, photo, 'se')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-s" onPointerDown={(event) => handleResizePointerDown(event, photo, 's')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-sw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'sw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-w" onPointerDown={(event) => handleResizePointerDown(event, photo, 'w')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-move-handle" role="button" aria-label="Переместить фотографию" onPointerDown={(event) => handleFreePhotoPointerDown(event, photo)} onPointerMove={handleFreePhotoPointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp}>✥</span></>}
-                        {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
+                        <span className={`photo-selection-label ${selectedPhotoId === photo.id ? 'selected' : ''}`}>Фото {index + 1}{selectedPhotoId === photo.id ? ' · выбрано' : ''}</span>
                       </button>
                     ))}
                     {canvasFrame !== 'none' && <div className={`canvas-frame-overlay canvas-frame-${canvasFrame}`} style={{ '--canvas-frame-color': canvasFrameColor, '--canvas-frame-size': `${canvasFrameThickness}px` } as React.CSSProperties} />}
@@ -670,27 +670,28 @@ function App() {
                   <button className={framePanelMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('all'); setFrameMode('all') }}>Индивидуальная ко всем</button>
                   <button className={framePanelMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('selected'); setFrameMode('selected') }} disabled={!selectedPhoto}>Индивидуальная</button>
                 </div>
+                <label className="range-control">Вид рамки
+                  <select className="font-select" value={framePanelMode === 'canvas' ? canvasFrame : frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none'} onChange={(event) => {
+                    const value = event.target.value as 'none' | 'double' | 'square' | 'rounded' | 'polaroid'
+                    if (framePanelMode === 'canvas') setCanvasFrame(value)
+                    else if (frameMode === 'all') setFrame(value)
+                    else updateSelected({ frameStyle: value })
+                  }}>
+                    <option value="none">Без рамки</option>
+                    <option value="square">Классическая</option>
+                    <option value="double">Двойная</option>
+                    <option value="rounded">Скруглённая</option>
+                    <option value="polaroid">Polaroid</option>
+                  </select>
+                </label>
                 {framePanelMode === 'canvas' ? <>
-                  <p className="position-hint">Рамка охватывает весь холст, а не отдельные фотографии.</p>
-                  <div className="tool-options">
-                    <button className={canvasFrame === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('none')}>Нет</button>
-                    <button className={canvasFrame === 'square' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('square')}>Классическая</button>
-                    <button className={canvasFrame === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('double')}>Двойная</button>
-                    <button className={canvasFrame === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('rounded')}>Скруглённая</button>
-                  </div>
+                  <p className="position-hint">Общая рамка охватывает весь холст и все фотографии.</p>
                   {canvasFrame !== 'none' && <>
                     <label className="range-control">Толщина <output>{canvasFrameThickness}px</output><input type="range" min="2" max="60" value={canvasFrameThickness} onChange={(event) => setCanvasFrameThickness(Number(event.target.value))} /></label>
                     <ColorControl label="Цвет общей рамки" value={canvasFrameColor} onChange={setCanvasFrameColor} className="frame-color-control" />
                   </>}
                 </> : <>
-                  <div className="tool-options">
-                    <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('none') : updateSelected({ frameStyle: 'none' })}>Нет</button>
-                    <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('double') : updateSelected({ frameStyle: 'double' })}>Двойная</button>
-                    <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'square' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('square') : updateSelected({ frameStyle: 'square' })}>Квадратная</button>
-                    <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('rounded') : updateSelected({ frameStyle: 'rounded' })}>Скруглённая</button>
-                    <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'polaroid' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('polaroid') : updateSelected({ frameStyle: 'polaroid' })}>Polaroid</button>
-                  </div>
-                  {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'none' && <>
+                  {((frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'none') && <>
                     <label className="range-control">Толщина рамки <output>{frameMode === 'all' ? frameThickness : selectedPhoto?.frameThickness ?? 14}px</output><input type="range" min="2" max="42" value={frameMode === 'all' ? frameThickness : selectedPhoto?.frameThickness ?? 14} onChange={(event) => frameMode === 'all' ? setFrameThickness(Number(event.target.value)) : updateSelected({ frameThickness: Number(event.target.value) })} /></label>
                     {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'polaroid' && <ColorControl label="Цвет рамки" value={frameMode === 'all' ? frameColor : selectedPhoto?.frameColor ?? '#ffffff'} onChange={(value) => frameMode === 'all' ? setFrameColor(value) : updateSelected({ frameColor: value })} className="frame-color-control" />}
                   </>}
@@ -704,7 +705,6 @@ function App() {
                   </>}
                 </>}
               </div>
-
               <div className="tool-section text-tool-section">
                 <h4>Текст на истории</h4>
                 {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: 'Твоя надпись', font: textFonts[0].value, size: 48, color: '#000000', opacity: 100, outlineColor: '#ffffff', outlineWidth: 0, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
