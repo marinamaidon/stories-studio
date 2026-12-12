@@ -436,7 +436,7 @@ function App() {
 
     if (textOverlay?.value.trim()) {
       context.save()
-      context.font = `600 ${textOverlay.size * (width / 430)}px ${textOverlay.font}`
+      context.font = `700 ${textOverlay.size * (width / 430)}px ${textOverlay.font}`
       context.textAlign = textOverlay.align
       context.textBaseline = 'middle'
       context.globalAlpha = textOverlay.opacity / 100
@@ -538,7 +538,7 @@ function App() {
                       </button>
                     ))}
                     {canvasFrame !== 'none' && <div className={`canvas-frame-overlay canvas-frame-${canvasFrame}`} style={{ '--canvas-frame-color': canvasOuterPreview ?? canvasFrameColor, '--canvas-frame-inner-color': canvasInnerPreview ?? canvasFrameInnerColor, '--canvas-frame-size': `${canvasFrameThickness}px`, '--canvas-frame-inset': `${canvasFrameInset}px` } as React.CSSProperties} />}
-                    {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, color: textColorPreview ?? textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align, WebkitTextStroke: `${textOverlay.outlineWidth}px ${textOutlinePreview ?? textOverlay.outlineColor}` }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
+                    {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, fontWeight: 700, color: textColorPreview ?? textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align, WebkitTextStroke: `${textOverlay.outlineWidth}px ${textOutlinePreview ?? textOverlay.outlineColor}` }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
                     {photos.length === 0 && <span>Твоя история 9:16</span>}
                   </div>
                 </div>
@@ -584,10 +584,12 @@ function App() {
                   <button className={filterMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('all')}>Ко всем фото</button>
                   <button className={filterMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('selected')} disabled={photos.length <= 1 || !selectedPhoto}>К выбранному</button>
                 </div>
-                <div className="tool-options filter-options">
-                  {styles.map((style) => <button key={style.id} className={activeFilterStyle === style.id ? 'tool-option active' : 'tool-option'} onClick={() => applyFilterStyle(style.id)}>{style.name}</button>)}
-                  <button className={!activeFilterStyle ? 'tool-option active' : 'tool-option'} onClick={() => applyFilterStyle(null)}>Без фильтра</button>
-                </div>
+                <label className="range-control">Вариант фильтра
+                  <select className="font-select" value={activeFilterStyle ?? ''} onChange={(event) => applyFilterStyle((event.target.value || null) as StyleId | null)}>
+                    <option value="">Без фильтра</option>
+                    {styles.map((style) => <option key={style.id} value={style.id}>{style.name} · {style.description}</option>)}
+                  </select>
+                </label>
                 {activeFilterStyle && <label className="range-control">Интенсивность <output>{activeFilterIntensity}%</output><input type="range" min="0" max="100" value={activeFilterIntensity} onChange={(event) => applyFilterIntensity(Number(event.target.value))} /></label>}
               </div>
 
@@ -640,7 +642,7 @@ function App() {
                 <h4>Текст на истории</h4>
                 {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: 'Твоя надпись', font: textFonts[0].value, size: 48, color: '#000000', opacity: 100, outlineColor: '#ffffff', outlineWidth: 0, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
                   <textarea className="story-text-input" value={textOverlay.value} onFocus={() => { if (textOverlay.value === 'Твоя надпись') setTextOverlay({ ...textOverlay, value: '' }) }} onChange={(event) => setTextOverlay({ ...textOverlay, value: event.target.value })} placeholder="Напиши что-нибудь..." rows={3} />
-                  <label className="range-control">Шрифт<select className="font-select" value={textOverlay.font} onChange={(event) => setTextOverlay({ ...textOverlay, font: event.target.value })}>{textFonts.map((font) => <option key={font.label} value={font.value}>{font.label}</option>)}</select></label>
+                  <label className="range-control">Шрифт<select className="font-select font-preview-select" value={textOverlay.font} style={{ fontFamily: textOverlay.font, fontWeight: 700, fontSize: '15px' }} onChange={(event) => setTextOverlay({ ...textOverlay, font: event.target.value })}>{textFonts.map((font) => <option key={font.label} value={font.value} style={{ fontFamily: font.value, fontWeight: 700, fontSize: '15px' }}>{font.label}</option>)}</select></label>
                   <label className="range-control">Размер <output>{textOverlay.size}</output><input type="range" min="14" max="120" value={textOverlay.size} onChange={(event) => setTextOverlay({ ...textOverlay, size: Number(event.target.value) })} /></label>
                   <div className="text-style-row"><ColorControl label="Цвет текста" value={textOverlay.color} onChange={(value) => setTextOverlay({ ...textOverlay, color: value })} onPreview={setTextColorPreview} /><label className="text-opacity-label">Непрозрачность <output>{textOverlay.opacity}%</output><input type="range" min="0" max="100" value={textOverlay.opacity} onChange={(event) => setTextOverlay({ ...textOverlay, opacity: Number(event.target.value) })} /></label></div>
                   <div className="text-style-row"><ColorControl label="Цвет обводки" value={textOverlay.outlineColor} onChange={(value) => setTextOverlay({ ...textOverlay, outlineColor: value })} onPreview={setTextOutlinePreview} /><label className="text-opacity-label">Толщина обводки <output>{textOverlay.outlineWidth}px</output><input type="range" min="0" max="4" step="0.5" value={textOverlay.outlineWidth} onChange={(event) => setTextOverlay({ ...textOverlay, outlineWidth: Number(event.target.value) })} /></label></div>
