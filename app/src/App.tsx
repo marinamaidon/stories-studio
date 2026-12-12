@@ -672,7 +672,7 @@ function App() {
                   <button className={layout === 'free' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('free')} disabled={photos.length <= 1}>Свободно</button>
                 </div>
               </div>
-              <div className={`tool-section ${photos.length <= 1 ? 'tool-section-disabled' : ''}`}>
+              <div className={`tool-section ${photos.length < 2 || layout !== 'grid' ? 'tool-section-disabled' : ''}`}>
                 <h4>Шаблон композиции</h4>
                 <div className="tool-options">
                   <button className={template === 'classic' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('classic')} disabled={layout !== 'grid' || photos.length < 2}>Равные фото</button>
@@ -686,7 +686,7 @@ function App() {
                 <h4>Фильтр</h4>
                 <div className="tool-options filter-mode-options">
                   <button className={filterMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('all')}>Ко всем фото</button>
-                  {photos.length > 1 && <button className={filterMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('selected')} disabled={!selectedPhoto}>К выбранному</button>}
+                  <button className={filterMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('selected')} disabled={photos.length <= 1 || !selectedPhoto}>К выбранному</button>
                 </div>
                 <div className="tool-options filter-options">
                   {styles.map((style) => <button key={style.id} className={activeFilterStyle === style.id ? 'tool-option active' : 'tool-option'} onClick={() => applyFilterStyle(style.id)}>{style.name}</button>)}
