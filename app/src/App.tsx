@@ -561,6 +561,20 @@ function App() {
       setClearOutsideFrame(saved.clearOutsideFrame)
       setPolaroidStyle(saved.polaroidStyle)
       setTextOverlay(saved.textOverlay)
+      setBrightness(saved.brightness ?? 100)
+      setBlur(saved.blur ?? 0)
+      setContrast(saved.contrast ?? 100)
+      setSaturation(saved.saturation ?? 100)
+      setTemperature(saved.temperature ?? 0)
+      setTint(saved.tint ?? 0)
+      setFade(saved.fade ?? 0)
+      setHighlights(saved.highlights ?? 0)
+      setShadows(saved.shadows ?? 0)
+      setVignette(saved.vignette ?? 0)
+      setGrain(saved.grain ?? 0)
+      setSharpness(saved.sharpness ?? 0)
+      setDenoise(saved.denoise ?? 0)
+      setStickers(saved.stickers ?? [])
       setSelectedSavedProjectId(id)
     } catch (error) {
       console.error('Не удалось открыть проект:', error)
@@ -725,7 +739,7 @@ function App() {
       const fit = Math.min(imageCell.width / image.naturalWidth, imageCell.height / image.naturalHeight)
       const drawWidth = image.naturalWidth * fit
       const drawHeight = image.naturalHeight * fit
-      context.filter = [photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * 0.12}%)`, `blur(${blur}px)`, `contrast(${contrast + (highlights - shadows) * 0.1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * 0.35) + (tint * 0.25)}deg)`].join(' ')
+      context.filter = [photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * 0.12}%)`, `blur(${blur + denoise * 0.012}px)`, `contrast(${contrast + sharpness * 0.12 + (highlights - shadows) * 0.1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * 0.35) + (tint * 0.25)}deg)`].join(' ')
       context.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight)
       context.filter = 'none'
       if (fade > 0) { context.fillStyle = `rgba(255,255,255,${fade / 100 * .42})`; context.fillRect(-drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight) }
