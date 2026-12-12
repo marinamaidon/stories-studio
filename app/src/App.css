@@ -1267,3 +1267,17 @@ button {
   .install-card { align-items: flex-start; gap: 9px; padding: 11px; }
   .install-button { padding: 8px 10px; }
 }
+
+
+/* Clear connection status when working offline */
+.offline-notice {
+  max-width: 760px;
+  margin: 0 auto 18px;
+  padding: 11px 14px;
+  border: 1px solid #d9b8ad;
+  border-radius: 4px;
+  background: #fbf0ed;
+  color: #934f43;
+  font: 12px/1.5 'Manrope', Arial, sans-serif;
+  text-align: center;
+}
