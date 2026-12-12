@@ -13,6 +13,54 @@ const styles = [
 type StyleId = (typeof styles)[number]['id']
 type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; layerOrder: number; cropPositions: Record<'grid' | 'stack' | 'free', { x: number; y: number }>; freeX: number; freeY: number; width: number; height: number; frameStyle: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'; frameColor: string; frameThickness: number; filterStyle: StyleId | null; filterIntensity: number }
 type TextOverlay = { value: string; font: string; size: number; color: string; opacity: number; outlineColor: string; outlineWidth: number; x: number; y: number; align: 'left' | 'center' | 'right' }
+type TemplateId = 'classic' | 'focus' | 'editorial'
+
+function getGridComposition(count: number, template: TemplateId, width: number, height: number, gap: number) {
+  const placements: { column: string; row: string }[] = []
+  const cells: { x: number; y: number; width: number; height: number }[] = []
+  if (template === 'focus' && count > 1) {
+    const rows = count - 1
+    const leftWidth = (width - gap) * 1.35 / 2.35
+    const rightWidth = width - gap - leftWidth
+    const rowHeight = (height - gap * (rows - 1)) / rows
+    placements.push({ column: '1', row: `1 / span ${rows}` })
+    cells.push({ x: 0, y: 0, width: leftWidth, height })
+    for (let index = 1; index < count; index++) {
+      placements.push({ column: '2', row: String(index) })
+      cells.push({ x: leftWidth + gap, y: (index - 1) * (rowHeight + gap), width: rightWidth, height: rowHeight })
+    }
+    return { columns: '1.35fr 1fr', rows: `repeat(${rows}, minmax(0, 1fr))`, placements, cells }
+  }
+  if (template === 'editorial' && count > 1) {
+    const bottomCount = count - 1
+    const columns = Math.min(2, bottomCount)
+    const bottomRows = Math.ceil(bottomCount / columns)
+    const topHeight = (height - gap * bottomRows) * 1.2 / (1.2 + bottomRows)
+    const bottomHeight = (height - gap * bottomRows - topHeight) / bottomRows
+    const columnWidth = (width - gap * (columns - 1)) / columns
+    placements.push({ column: `1 / span ${columns}`, row: '1' })
+    cells.push({ x: 0, y: 0, width, height: topHeight })
+    for (let index = 1; index < count; index++) {
+      const slot = index - 1
+      const column = slot % columns
+      const row = Math.floor(slot / columns)
+      placements.push({ column: String(column + 1), row: String(row + 2) })
+      cells.push({ x: column * (columnWidth + gap), y: topHeight + gap + row * (bottomHeight + gap), width: columnWidth, height: bottomHeight })
+    }
+    return { columns: `repeat(${columns}, minmax(0, 1fr))`, rows: `1.2fr repeat(${bottomRows}, minmax(0, 1fr))`, placements, cells }
+  }
+  const columns = Math.min(2, count)
+  const rows = Math.ceil(count / columns)
+  const cellWidth = (width - gap * (columns - 1)) / columns
+  const cellHeight = (height - gap * (rows - 1)) / rows
+  for (let index = 0; index < count; index++) {
+    const column = index % columns
+    const row = Math.floor(index / columns)
+    placements.push({ column: String(column + 1), row: String(row + 1) })
+    cells.push({ x: column * (cellWidth + gap), y: row * (cellHeight + gap), width: cellWidth, height: cellHeight })
+  }
+  return { columns: `repeat(${columns}, minmax(0, 1fr))`, rows: `repeat(${rows}, minmax(0, 1fr))`, placements, cells }
+}
 
 function getStyleFilter(style: StyleId | null, intensity: number) {
   if (!style) return 'none'
@@ -52,6 +100,7 @@ function App() {
   const [filterIntensity, setFilterIntensity] = useState(70)
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all')
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
+  const [template, setTemplate] = useState<TemplateId>('classic')
   const [frame, setFrame] = useState<'none' | 'double' | 'square' | 'rounded' | 'polaroid'>('none')
   const [frameMode, setFrameMode] = useState<'all' | 'selected'>('all')
   const [frameColor, setFrameColor] = useState('#ffffff')
@@ -388,11 +437,7 @@ function App() {
         return { x: centerX - width / 2, y: centerY - height / 2, width, height }
       })
     } else {
-      const columns = 2
-      const rows = Math.ceil(photos.length / columns)
-      const cellWidth = (inner.width - gap) / columns
-      const cellHeight = (inner.height - gap * (rows - 1)) / rows
-      cells = photos.map((_, index) => ({ x: inner.x + (index % columns) * (cellWidth + gap), y: inner.y + Math.floor(index / columns) * (cellHeight + gap), width: cellWidth, height: cellHeight }))
+      cells = getGridComposition(photos.length, template, inner.width, inner.height, gap).cells
     }
 
     const exportItems = photos.map((photo, index) => ({ photo, cell: cells[index] })).sort((a, b) => a.photo.layerOrder - b.photo.layerOrder)
@@ -532,12 +577,12 @@ function App() {
               <div className={previewMode === 'iphone' ? 'iphone-frame' : 'plain-preview'}>
                 {previewMode === 'iphone' && <div className="iphone-island" />}
                 <div className="iphone-screen">
-                  <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-none`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor } as React.CSSProperties}>
+                  <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-none`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor, gridTemplateColumns: layout === 'grid' ? getGridComposition(photos.length, template, 100, 100, 0).columns : undefined, gridTemplateRows: layout === 'grid' ? getGridComposition(photos.length, template, 100, 100, 0).rows : undefined } as React.CSSProperties}>
                     {photos.map((photo, index) => (
                       <button
                         type="button"
                         key={photo.id}
-                        className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''} photo-frame-${frameMode === 'all' ? frame : photo.frameStyle}`} style={{ zIndex: photo.layerOrder, '--photo-frame-size': `${frameMode === 'all' ? frameThickness : photo.frameThickness}px`, '--photo-frame-color': frameMode === 'all' ? frameColor : photo.frameColor, '--free-x': `${photo.freeX}%`, '--free-y': `${photo.freeY}%`, '--photo-width': `${photo.width}%`, '--photo-height': `${photo.height}%`, '--free-base-x': `${(100 - Math.min(2, photos.length) * 46 - (Math.min(2, photos.length) - 1) * 3.25) / 2 + (index % Math.min(2, photos.length)) * 49.25 + 23 - 50}%`, '--free-base-y': `${(100 - Math.ceil(photos.length / Math.min(2, photos.length)) * 32 - (Math.ceil(photos.length / Math.min(2, photos.length)) - 1) * .73) / 2 + Math.floor(index / Math.min(2, photos.length)) * 32.73 + 16 - 50}%`, '--polaroid-bottom': `${(frameMode === 'all' ? frameThickness : photo.frameThickness) * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2)}px` } as React.CSSProperties}
+                        className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''} photo-frame-${frameMode === 'all' ? frame : photo.frameStyle}`} style={{ zIndex: photo.layerOrder, gridColumn: layout === 'grid' ? getGridComposition(photos.length, template, 100, 100, 0).placements[index]?.column : undefined, gridRow: layout === 'grid' ? getGridComposition(photos.length, template, 100, 100, 0).placements[index]?.row : undefined, '--photo-frame-size': `${frameMode === 'all' ? frameThickness : photo.frameThickness}px`, '--photo-frame-color': frameMode === 'all' ? frameColor : photo.frameColor, '--free-x': `${photo.freeX}%`, '--free-y': `${photo.freeY}%`, '--photo-width': `${photo.width}%`, '--photo-height': `${photo.height}%`, '--free-base-x': `${(100 - Math.min(2, photos.length) * 46 - (Math.min(2, photos.length) - 1) * 3.25) / 2 + (index % Math.min(2, photos.length)) * 49.25 + 23 - 50}%`, '--free-base-y': `${(100 - Math.ceil(photos.length / Math.min(2, photos.length)) * 32 - (Math.ceil(photos.length / Math.min(2, photos.length)) - 1) * .73) / 2 + Math.floor(index / Math.min(2, photos.length)) * 32.73 + 16 - 50}%`, '--polaroid-bottom': `${(frameMode === 'all' ? frameThickness : photo.frameThickness) * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2)}px` } as React.CSSProperties}
                         onClick={() => setSelectedPhotoId(photo.id)}
                         onPointerDown={(event) => handlePhotoPointerDown(event, photo)}
                         onPointerMove={handlePhotoPointerMove}
@@ -574,6 +619,15 @@ function App() {
                   <button className={layout === 'stack' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('stack')}>Стопка</button>
                   <button className={layout === 'free' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('free')}>Свободно</button>
                 </div>
+              </div>
+              <div className="tool-section">
+                <h4>Шаблон композиции</h4>
+                <div className="tool-options">
+                  <button className={template === 'classic' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('classic')} disabled={layout !== 'grid'}>Равные фото</button>
+                  <button className={template === 'focus' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('focus')} disabled={layout !== 'grid' || photos.length < 2}>Главное фото</button>
+                  <button className={template === 'editorial' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('editorial')} disabled={layout !== 'grid' || photos.length < 2}>Журнал</button>
+                </div>
+                <p className="position-hint">Шаблоны доступны в режиме «Сетка». Они меняют только расположение фотографий.</p>
               </div>
 
               <div className="tool-section">
