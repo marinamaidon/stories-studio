@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat:wght@400;500;600;700&family=Comfortaa:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Prata&family=Unbounded:wght@400;500;600;700&display=swap');
 
 :root {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Manrope', sans-serif;
   color: #292521;
   background: #f8f5f0;
   font-synthesis: none;
@@ -382,7 +382,7 @@ button {
   position: relative;
   cursor: pointer;
 }
-.canvas-photo img { width: 100%; height: 100%; display: block; object-fit: cover; transition: filter .2s ease; }
+.canvas-photo img { width: 100%; height: 100%; display: block; object-fit: contain; transition: filter .2s ease; }
 .canvas-photo:active img { transition: none; }
 .canvas-photo.is-selected { border-color: #9a7257; }
 .photo-selection-label { position: absolute; left: 7px; bottom: 7px; padding: 4px 7px; background: rgba(41, 37, 33, .72); color: white; font-size: 10px; }
@@ -595,4 +595,49 @@ button {
 }
 @media (max-width: 760px) {
   .iphone-frame { width: min(100%, 310px); }
+}
+
+
+/* Editorial + minimal luxury typography and export action */
+.header h1,
+.welcome h2,
+.editor-topline h3,
+.styles h3,
+.style-card {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+.header span,
+.eyebrow,
+.description,
+.upload-hint,
+.editor-tools,
+.tool-option,
+.add-photo-button,
+.export-button {
+  font-family: 'Manrope', Arial, sans-serif;
+}
+.upload-hint {
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: #9a8170;
+}
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.export-button {
+  align-self: flex-start;
+  border: 1px solid #b9a797;
+  background: #f5f0e9;
+  color: #39332e;
+  border-radius: 3px;
+  padding: 11px 16px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+.export-button:hover {
+  background: #ebe2d7;
+  border-color: #8d7562;
 }
