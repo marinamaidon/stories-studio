@@ -55,6 +55,8 @@ function App() {
   const [frame, setFrame] = useState<'none' | 'white' | 'black' | 'cream' | 'color' | 'double' | 'rounded' | 'film' | 'polaroid'>('none')
   const [frameColor, setFrameColor] = useState('#c77b68')
   const [frameIntensity, setFrameIntensity] = useState(100)
+  const [frameThickness, setFrameThickness] = useState(14)
+  const [polaroidStyle, setPolaroidStyle] = useState<'classic' | 'wide' | 'compact'>('classic')
   const [textOverlay, setTextOverlay] = useState<TextOverlay | null>(null)
 
   const photosRef = useRef<PhotoItem[]>([])
@@ -189,7 +191,7 @@ function App() {
             <span>{photos.length} / 6 фото</span>
           </div>
           <div className="editor-layout">
-            <div className={`story-canvas layout-${layout} frame-${frame}`} style={frame === 'color' ? { backgroundColor: hexToRgba(frameColor, frameIntensity / 100) } : undefined}>
+            <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-${frame} polaroid-${polaroidStyle}`} style={{ '--frame-size': `${frameThickness}px`, ...(frame === 'color' ? { backgroundColor: hexToRgba(frameColor, frameIntensity / 100) } : {}) } as React.CSSProperties}>
               {photos.map((photo, index) => (
                 <button
                   type="button"
@@ -249,12 +251,23 @@ function App() {
                   <button className={frame === 'film' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('film')}>Film</button>
                   <button className={frame === 'polaroid' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('polaroid')}>Polaroid</button>
                 </div>
+                {frame !== 'none' && <>
+                  <label className="range-control">Толщина рамки <output>{frameThickness}px</output><input type="range" min="2" max="42" value={frameThickness} onChange={(event) => setFrameThickness(Number(event.target.value))} /></label>
+                </>}
+                {frame === 'polaroid' && <>
+                  <p className="palette-label">Вариант Polaroid</p>
+                  <div className="tool-options">
+                    <button className={polaroidStyle === 'classic' ? 'tool-option active' : 'tool-option'} onClick={() => setPolaroidStyle('classic')}>Классика</button>
+                    <button className={polaroidStyle === 'wide' ? 'tool-option active' : 'tool-option'} onClick={() => setPolaroidStyle('wide')}>Широкое поле</button>
+                    <button className={polaroidStyle === 'compact' ? 'tool-option active' : 'tool-option'} onClick={() => setPolaroidStyle('compact')}>Компактная</button>
+                  </div>
+                </>}
                 {frame === 'color' && <>
                   <p className="palette-label">Цвет рамки</p>
                   <div className="frame-palette">
                     {framePalette.map((color) => <button key={color} type="button" className={frameColor === color ? 'palette-swatch active' : 'palette-swatch'} style={{ backgroundColor: color }} onClick={() => setFrameColor(color)} aria-label={`Выбрать цвет ${color}`} title={color} />)}
                   </div>
-                  <label className="range-control">Интенсивность <output>{frameIntensity}%</output><input type="range" min="10" max="100" value={frameIntensity} onChange={(event) => setFrameIntensity(Number(event.target.value))} /></label>
+                  <label className="range-control">Интенсивность цвета <output>{frameIntensity}%</output><input type="range" min="10" max="100" value={frameIntensity} onChange={(event) => setFrameIntensity(Number(event.target.value))} /></label>
                 </>}
               </div>
 
