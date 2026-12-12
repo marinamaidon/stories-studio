@@ -39,6 +39,12 @@ type SavedProject = {
   blur?: number
   contrast?: number
   saturation?: number
+  temperature?: number
+  tint?: number
+  fade?: number
+  highlights?: number
+  shadows?: number
+  vignette?: number
 }
 
 function App() {
@@ -54,6 +60,12 @@ function App() {
   const [blur, setBlur] = useState(0)
   const [contrast, setContrast] = useState(100)
   const [saturation, setSaturation] = useState(100)
+  const [temperature, setTemperature] = useState(0)
+  const [tint, setTint] = useState(0)
+  const [fade, setFade] = useState(0)
+  const [highlights, setHighlights] = useState(0)
+  const [shadows, setShadows] = useState(0)
+  const [vignette, setVignette] = useState(0)
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all')
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
   const [photoGap, setPhotoGap] = useState(10)
@@ -164,6 +176,12 @@ function App() {
         setBlur(saved.blur ?? 0)
         setContrast(saved.contrast ?? 100)
         setSaturation(saved.saturation ?? 100)
+        setTemperature(saved.temperature ?? 0)
+        setTint(saved.tint ?? 0)
+        setFade(saved.fade ?? 0)
+        setHighlights(saved.highlights ?? 0)
+        setShadows(saved.shadows ?? 0)
+        setVignette(saved.vignette ?? 0)
         setFilterMode(saved.filterMode)
         setLayout(saved.layout)
         setPhotoGap(saved.photoGap)
@@ -220,11 +238,12 @@ function App() {
         polaroidStyle,
         textOverlay,
         stickers,
+        brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette,
       }
       saveProject(project).catch((error) => console.error('Не удалось сохранить проект:', error))
     }, 500)
     return () => window.clearTimeout(timeout)
-  }, [photos, selectedPhotoId, selectedStyle, filterIntensity, brightness, blur, contrast, saturation, filterMode, layout, photoGap, template, frame, frameMode, framePanelMode, frameColor, frameInnerColor, frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor, canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay, stickers])
+  }, [photos, selectedPhotoId, selectedStyle, filterIntensity, brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, filterMode, layout, photoGap, template, frame, frameMode, framePanelMode, frameColor, frameInnerColor, frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor, canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay, stickers])
   useEffect(() => { if (photos.length <= 1 && filterMode !== 'all') setFilterMode('all') }, [photos.length, filterMode])
   useEffect(() => { if (photos.length <= 1 && layout !== 'grid') setLayout('grid') }, [photos.length, layout])
   useEffect(() => { if (photos.length <= 1 && framePanelMode !== 'canvas') setFramePanelMode('canvas') }, [photos.length, framePanelMode])
@@ -696,8 +715,11 @@ function App() {
       const fit = Math.min(imageCell.width / image.naturalWidth, imageCell.height / image.naturalHeight)
       const drawWidth = image.naturalWidth * fit
       const drawHeight = image.naturalHeight * fit
-      context.filter = [photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness}%)`, `blur(${blur}px)`, `contrast(${contrast}%)`, `saturate(${saturation}%)`].join(' ')
+      context.filter = [photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * 0.12}%)`, `blur(${blur}px)`, `contrast(${contrast + (highlights - shadows) * 0.1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * 0.35) + (tint * 0.25)}deg)`].join(' ')
       context.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight)
+      context.filter = 'none'
+      if (fade > 0) { context.fillStyle = `rgba(255,255,255,${fade / 100 * .42})`; context.fillRect(-drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight) }
+      if (vignette > 0) { const radius = Math.max(drawWidth, drawHeight) * .72; const gradient = context.createRadialGradient(0, 0, radius * (1 - vignette / 100 * .72), 0, 0, radius); gradient.addColorStop(0, 'rgba(20,15,12,0)'); gradient.addColorStop(1, `rgba(20,15,12,${vignette / 100 * .78})`); context.fillStyle = gradient; context.fillRect(-drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight) }
       context.restore()
     }
 
@@ -872,6 +894,7 @@ function App() {
                             top: `calc(50% + ${photo.cropPositions[layout].y}%)`,
                             transform: `translate(-50%, -50%) rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
                           }} />
+                          {(fade > 0 || vignette > 0) && <div className="photo-adjustment-overlay" style={{ backgroundImage: `linear-gradient(rgba(255,255,255,${fade / 100 * .42}), rgba(255,255,255,${fade / 100 * .42})), radial-gradient(ellipse at center, transparent ${100 - vignette * .62}%, rgba(20,15,12,${vignette / 100 * .78}) 100%)` }} />}
                         </div>
                         {layout === 'free' && <><span className="photo-resize-handle resize-nw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'nw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-n" onPointerDown={(event) => handleResizePointerDown(event, photo, 'n')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-ne" onPointerDown={(event) => handleResizePointerDown(event, photo, 'ne')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-e" onPointerDown={(event) => handleResizePointerDown(event, photo, 'e')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-se" onPointerDown={(event) => handleResizePointerDown(event, photo, 'se')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-s" onPointerDown={(event) => handleResizePointerDown(event, photo, 's')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-sw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'sw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-w" onPointerDown={(event) => handleResizePointerDown(event, photo, 'w')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-move-handle" role="button" aria-label="Переместить фотографию" onPointerDown={(event) => handleFreePhotoPointerDown(event, photo)} onPointerMove={handleFreePhotoPointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp}>✥</span></>}
                         <span className={`photo-selection-label ${selectedPhotoId === photo.id ? 'selected' : ''}`}>Фото {index + 1}{selectedPhotoId === photo.id ? ' · выбрано' : ''}</span>
@@ -939,7 +962,13 @@ function App() {
                   <label className="range-control">Размытие <output>{blur}px</output><input type="range" min="0" max="8" step=".5" value={blur} onChange={(event) => setBlur(Number(event.target.value))} /></label>
                   <label className="range-control">Контраст <output>{contrast}%</output><input type="range" min="50" max="150" value={contrast} onChange={(event) => setContrast(Number(event.target.value))} /></label>
                   <label className="range-control">Насыщенность <output>{saturation}%</output><input type="range" min="0" max="180" value={saturation} onChange={(event) => setSaturation(Number(event.target.value))} /></label>
-                  <button className="tool-option" onClick={() => { setBrightness(100); setBlur(0); setContrast(100); setSaturation(100) }}>Сбросить коррекцию</button>
+                  <label className="range-control">Температура <output>{temperature > 0 ? '+' : ''}{temperature}</output><input type="range" min="-50" max="50" value={temperature} onChange={(event) => setTemperature(Number(event.target.value))} /></label>
+                  <label className="range-control">Оттенок <output>{tint > 0 ? '+' : ''}{tint}</output><input type="range" min="-50" max="50" value={tint} onChange={(event) => setTint(Number(event.target.value))} /></label>
+                  <label className="range-control">Выцветание <output>{fade}%</output><input type="range" min="0" max="100" value={fade} onChange={(event) => setFade(Number(event.target.value))} /></label>
+                  <label className="range-control">Светлые участки <output>{highlights > 0 ? '+' : ''}{highlights}</output><input type="range" min="-50" max="50" value={highlights} onChange={(event) => setHighlights(Number(event.target.value))} /></label>
+                  <label className="range-control">Тени <output>{shadows > 0 ? '+' : ''}{shadows}</output><input type="range" min="-50" max="50" value={shadows} onChange={(event) => setShadows(Number(event.target.value))} /></label>
+                  <label className="range-control">Виньетка <output>{vignette}%</output><input type="range" min="0" max="100" value={vignette} onChange={(event) => setVignette(Number(event.target.value))} /></label>
+                  <button className="tool-option" onClick={() => { setBrightness(100); setBlur(0); setContrast(100); setSaturation(100); setTemperature(0); setTint(0); setFade(0); setHighlights(0); setShadows(0); setVignette(0) }}>Сбросить коррекцию</button>
                 </div>
               </details>
 
