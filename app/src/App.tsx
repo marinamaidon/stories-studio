@@ -159,6 +159,7 @@ function App() {
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
   useEffect(() => { if (photos.length <= 1 && filterMode !== 'all') setFilterMode('all') }, [photos.length, filterMode])
   useEffect(() => { if (photos.length <= 1 && layout !== 'grid') setLayout('grid') }, [photos.length, layout])
+  useEffect(() => { if (photos.length <= 1 && framePanelMode !== 'canvas') setFramePanelMode('canvas') }, [photos.length, framePanelMode])
 
   const selectedPhoto = photos.find((photo) => photo.id === selectedPhotoId) ?? null
   const overlappingPhotos = (() => {
@@ -698,8 +699,8 @@ function App() {
                 <h4>Рамка</h4>
                 <div className="tool-options filter-mode-options">
                   <button className={framePanelMode === 'canvas' ? 'tool-option active' : 'tool-option'} onClick={() => setFramePanelMode('canvas')}>Общая</button>
-                  <button className={framePanelMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('all'); setFrameMode('all') }}>Индивидуальная ко всем</button>
-                  <button className={framePanelMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('selected'); setFrameMode('selected') }} disabled={!selectedPhoto}>Индивидуальная</button>
+                  <button className={framePanelMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('all'); setFrameMode('all') }} disabled={photos.length <= 1}>Индивидуальная ко всем</button>
+                  <button className={framePanelMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('selected'); setFrameMode('selected') }} disabled={photos.length <= 1 || !selectedPhoto}>Индивидуальная</button>
                 </div>
                 <label className="range-control"><strong>Вид рамки</strong>
                   <select className="font-select" value={framePanelMode === 'canvas' ? canvasFrame : frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none'} onChange={(event) => {
