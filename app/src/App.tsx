@@ -85,7 +85,8 @@ function App() {
   }
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []).filter((file) => file.type.startsWith('image/'))
+    const imageExtensions = /\.(avif|bmp|gif|heic|heif|jpe?g|png|tiff?|webp)$/i
+    const files = Array.from(event.target.files ?? []).filter((file) => file.type.startsWith('image/') || (!file.type && imageExtensions.test(file.name)))
     if (!files.length) {
       if (event.target.files?.length) window.alert('Выбери файлы изображений.')
       event.target.value = ''
