@@ -1227,3 +1227,43 @@ button {
   .sticker-glyph-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .tool-option { font-size: 11px; }
 }
+
+
+/* Mobile app installation prompt */
+.install-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 auto 22px;
+  padding: 13px 15px;
+  border: 1px solid #ded5cb;
+  border-radius: 5px;
+  background: #fffdfa;
+}
+.install-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: #51483f;
+  font: 12px/1.45 'Manrope', Arial, sans-serif;
+}
+.install-card-copy strong { font-size: 13px; color: #39332e; }
+.install-card-copy span { color: #827a72; }
+.install-card-copy .install-help { margin-top: 4px; color: #51483f; }
+.install-button {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid #8d7562;
+  border-radius: 4px;
+  background: #786252;
+  color: #fffaf4;
+  font: 600 11px 'Manrope', Arial, sans-serif;
+  cursor: pointer;
+}
+@media (max-width: 420px) {
+  .install-card { align-items: flex-start; gap: 9px; padding: 11px; }
+  .install-button { padding: 8px 10px; }
+}
