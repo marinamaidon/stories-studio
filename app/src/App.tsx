@@ -162,6 +162,110 @@ function App() {
     textDragRef.current = null
   }
 
+  async function exportStory() {
+    const width = 1080
+    const height = 1920
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext('2d')
+    if (!context) return
+
+    await document.fonts.ready
+    const padding = frame === 'none' ? 0 : frameThickness * (width / 430)
+    const polaroidBottom = frame === 'polaroid' ? padding * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2) : padding
+    context.fillStyle = frame === 'none' ? '#eee9e2' : frame === 'polaroid' ? '#ffffff' : frameColor
+    context.fillRect(0, 0, width, height)
+
+    const inner = { x: padding, y: padding, width: width - padding * 2, height: height - padding - polaroidBottom }
+    const gap = 14
+    let cells: { x: number; y: number; width: number; height: number }[] = []
+    if (photos.length === 1) {
+      cells = [inner]
+    } else if (layout === 'stack') {
+      const cellHeight = (inner.height - gap * (photos.length - 1)) / photos.length
+      cells = photos.map((_, index) => ({ x: inner.x, y: inner.y + index * (cellHeight + gap), width: inner.width, height: cellHeight }))
+    } else if (layout === 'free') {
+      const cellWidth = inner.width * .46
+      const cellHeight = inner.height * .32
+      const columns = Math.min(2, photos.length)
+      const rows = Math.ceil(photos.length / columns)
+      const totalHeight = rows * cellHeight + (rows - 1) * gap
+      cells = photos.map((_, index) => {
+        const row = Math.floor(index / columns)
+        const column = index % columns
+        return { x: inner.x + (inner.width - columns * cellWidth - (columns - 1) * gap) / 2 + column * (cellWidth + gap), y: inner.y + (inner.height - totalHeight) / 2 + row * (cellHeight + gap), width: cellWidth, height: cellHeight }
+      })
+    } else {
+      const columns = 2
+      const rows = Math.ceil(photos.length / columns)
+      const cellWidth = (inner.width - gap) / columns
+      const cellHeight = (inner.height - gap * (rows - 1)) / rows
+      cells = photos.map((_, index) => ({ x: inner.x + (index % columns) * (cellWidth + gap), y: inner.y + Math.floor(index / columns) * (cellHeight + gap), width: cellWidth, height: cellHeight }))
+    }
+
+    for (let index = 0; index < photos.length; index += 1) {
+      const photo = photos[index]
+      const cell = cells[index]
+      const image = new Image()
+      image.src = photo.url
+      await new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve()
+        image.onerror = () => reject(new Error('Не удалось загрузить одно из фото для экспорта.'))
+      })
+      context.save()
+      if (frame === 'rounded') {
+        context.beginPath()
+        context.roundRect(cell.x, cell.y, cell.width, cell.height, 28)
+        context.clip()
+      } else {
+        context.beginPath()
+        context.rect(cell.x, cell.y, cell.width, cell.height)
+        context.clip()
+      }
+      context.translate(cell.x + cell.width / 2 + (photo.positionX / 100) * cell.width, cell.y + cell.height / 2 + (photo.positionY / 100) * cell.height)
+      context.rotate(photo.rotation * Math.PI / 180)
+      context.scale(photo.scale / 100, photo.scale / 100)
+      const fit = Math.min(cell.width / image.naturalWidth, cell.height / image.naturalHeight)
+      const drawWidth = image.naturalWidth * fit
+      const drawHeight = image.naturalHeight * fit
+      context.filter = frame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity)
+      context.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight)
+      context.restore()
+    }
+
+    if (textOverlay?.value.trim()) {
+      context.save()
+      context.font = `600 ${textOverlay.size * (width / 430)}px ${textOverlay.font}`
+      context.textAlign = textOverlay.align
+      context.textBaseline = 'middle'
+      context.globalAlpha = textOverlay.opacity / 100
+      context.lineWidth = textOverlay.outlineWidth * (width / 430)
+      context.strokeStyle = textOverlay.outlineColor
+      context.fillStyle = textOverlay.color
+      const lines = textOverlay.value.split('\\n')
+      const lineHeight = textOverlay.size * (width / 430) * 1.15
+      const x = (textOverlay.x / 100) * width
+      const y = (textOverlay.y / 100) * height
+      lines.forEach((line, index) => {
+        const lineY = y + (index - (lines.length - 1) / 2) * lineHeight
+        if (textOverlay.outlineWidth > 0) context.strokeText(line, x, lineY)
+        context.fillText(line, x, lineY, width * .88)
+      })
+      context.restore()
+    }
+
+    canvas.toBlob((blob) => {
+      if (!blob) return
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'stories-studio-story.png'
+      link.click()
+      URL.revokeObjectURL(url)
+    }, 'image/png')
+  }
+
   function removeSelected() {
     if (!selectedPhoto) return
     URL.revokeObjectURL(selectedPhoto.url)
@@ -185,7 +289,7 @@ function App() {
           {photos.length ? 'Добавить фотографии' : 'Загрузить фотографии'}
         </button>
         <input ref={fileInputRef} className="file-input" type="file" accept="image/*" multiple onChange={handlePhotoChange} aria-label="Выбрать фотографии" />
-        <p className="upload-hint">Можно добавить до 6 фотографий в одну историю.</p>
+        <p className="upload-hint">Твоя история начинается здесь.</p>
       </section>
 
       {photos.length > 0 && (
@@ -308,7 +412,7 @@ function App() {
                   <button className="tool-option danger-option" onClick={removeSelected}>Удалить фото</button>
                 </div>
               </div>}
-              <button className="add-photo-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6}>＋ Добавить фото</button>
+              <div className="editor-actions"><button className="add-photo-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6}>＋ Добавить фото</button><button className="export-button" onClick={exportStory}>Экспорт PNG · 1080 × 1920</button></div>
             </aside>
           </div>
         </section>
