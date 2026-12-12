@@ -178,7 +178,7 @@ function App() {
       freeY: Math.max(-45, Math.min(45, drag.positionY + deltaY)),
     } : {
       ...photo,
-      cropPositions: { ...photo.cropPositions, [layout]: { x: Math.max(-100, Math.min(100, drag.positionX + deltaX)), y: Math.max(-100, Math.min(100, drag.positionY + deltaY)) } },
+      cropPositions: { ...photo.cropPositions, [layout]: { x: Math.max(-Math.max(100, (photo.scale - 100) / 2), Math.min(Math.max(100, (photo.scale - 100) / 2), drag.positionX + deltaX)), y: Math.max(-Math.max(100, (photo.scale - 100) / 2), Math.min(Math.max(100, (photo.scale - 100) / 2), drag.positionY + deltaY)) } },
     }) : photo))
   }
 
@@ -276,7 +276,7 @@ function App() {
     const deltaX = ((event.clientX - drag.pointerX) / bounds.width) * 100
     const deltaY = ((event.clientY - drag.pointerY) / bounds.height) * 100
     cropDragRef.current = { ...drag, pointerX: event.clientX, pointerY: event.clientY, positionX: drag.positionX + deltaX, positionY: drag.positionY + deltaY }
-    setPhotos((current) => current.map((photo) => photo.id === drag.id ? { ...photo, cropPositions: { ...photo.cropPositions, [layout]: { x: Math.max(-100, Math.min(100, drag.positionX + deltaX)), y: Math.max(-100, Math.min(100, drag.positionY + deltaY)) } } } : photo))
+    setPhotos((current) => current.map((photo) => photo.id === drag.id ? { ...photo, cropPositions: { ...photo.cropPositions, [layout]: { x: Math.max(-Math.max(100, (photo.scale - 100) / 2), Math.min(Math.max(100, (photo.scale - 100) / 2), drag.positionX + deltaX)), y: Math.max(-Math.max(100, (photo.scale - 100) / 2), Math.min(Math.max(100, (photo.scale - 100) / 2), drag.positionY + deltaY)) } } } : photo))
   }
 
   function handleCropPointerUp(event: React.PointerEvent<HTMLDivElement>) {
