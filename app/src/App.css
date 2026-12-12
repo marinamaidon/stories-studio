@@ -361,7 +361,7 @@ button {
   display: grid;
   gap: 7px;
   overflow: visible;
-  background: #eee9e2;
+  background: #ffffff;
   position: relative;
   box-shadow: 0 8px 28px rgba(48, 39, 31, .12);
 }
@@ -884,7 +884,7 @@ button {
 .story-canvas {
   gap: 10px;
   padding: 12px;
-  background: #d8cec3;
+  background: #ffffff;
 }
 .canvas-photo {
   border: 1px solid rgba(81, 67, 56, .28);
