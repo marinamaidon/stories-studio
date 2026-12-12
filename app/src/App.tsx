@@ -207,15 +207,8 @@ function App() {
     const vertical = drag.corner.includes('s') ? dy : drag.corner.includes('n') ? -dy : 0
     setPhotos((current) => current.map((photo) => {
       if (photo.id !== drag.id) return photo
-      const index = current.findIndex((item) => item.id === drag.id)
-      const columns = Math.min(2, current.length)
-      const rows = Math.ceil(current.length / columns)
-      const baseX = (100 - columns * 46 - (columns - 1) * 3.25) / 2 + (index % columns) * 49.25 + 23 - 50
-      const baseY = (100 - rows * 32 - (rows - 1) * .73) / 2 + Math.floor(index / columns) * 32.73 + 16 - 50
-      const centerX = 50 + baseX + photo.freeX
-      const centerY = 50 + baseY + photo.freeY
-      const maxWidth = Math.max(15, Math.min(95, centerX * 2, (100 - centerX) * 2))
-      const maxHeight = Math.max(12, Math.min(85, centerY * 2, (100 - centerY) * 2))
+      const maxWidth = 300
+      const maxHeight = 300
       return { ...photo, width: Math.max(15, Math.min(maxWidth, drag.width + horizontal)), height: Math.max(12, Math.min(maxHeight, drag.height + vertical)) }
     }))
   }
