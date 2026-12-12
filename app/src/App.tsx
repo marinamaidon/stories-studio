@@ -60,7 +60,7 @@ function App() {
   const [textOverlay, setTextOverlay] = useState<TextOverlay | null>(null)
 
   const photosRef = useRef<PhotoItem[]>([])
-  const dragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
+  const dragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number; rotation: number } | null>(null)
   const textDragRef = useRef<{ pointerX: number; pointerY: number; x: number; y: number } | null>(null)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
@@ -115,6 +115,7 @@ function App() {
       pointerY: event.clientY,
       positionX: photo.positionX,
       positionY: photo.positionY,
+      rotation: photo.rotation,
     }
   }
 
@@ -122,8 +123,11 @@ function App() {
     const drag = dragRef.current
     if (!drag) return
     const bounds = event.currentTarget.getBoundingClientRect()
-    const deltaX = ((event.clientX - drag.pointerX) / bounds.width) * 100
-    const deltaY = ((event.clientY - drag.pointerY) / bounds.height) * 100
+    const screenX = ((event.clientX - drag.pointerX) / bounds.width) * 100
+    const screenY = ((event.clientY - drag.pointerY) / bounds.height) * 100
+    const angle = (drag.rotation * Math.PI) / 180
+    const deltaX = screenX * Math.cos(angle) + screenY * Math.sin(angle)
+    const deltaY = -screenX * Math.sin(angle) + screenY * Math.cos(angle)
     setPhotos((current) => current.map((photo) => photo.id === drag.id ? {
       ...photo,
       positionX: Math.max(0, Math.min(100, drag.positionX - deltaX)),
@@ -212,6 +216,7 @@ function App() {
                   {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
                 </button>
               ))}
+              {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, color: textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
               {photos.length === 0 && <span>Твоя история 9:16</span>}
             </div>
 
@@ -273,8 +278,8 @@ function App() {
 
               <div className="tool-section">
                 <h4>Текст на истории</h4>
-                {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: 'Твоя надпись', font: textFonts[0].value, size: 34, color: '#ffffff', opacity: 100, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
-                  <textarea className="story-text-input" value={textOverlay.value} onChange={(event) => setTextOverlay({ ...textOverlay, value: event.target.value })} placeholder="Напиши что-нибудь..." rows={3} />
+                {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: '', font: textFonts[0].value, size: 34, color: '#000000', opacity: 100, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
+                  <textarea className="story-text-input" value={textOverlay.value} onFocus={() => { if (textOverlay.value === 'Твоя надпись') setTextOverlay({ ...textOverlay, value: '' }) }} onChange={(event) => setTextOverlay({ ...textOverlay, value: event.target.value })} placeholder="Напиши что-нибудь..." rows={3} />
                   <label className="range-control">Шрифт<select className="font-select" value={textOverlay.font} onChange={(event) => setTextOverlay({ ...textOverlay, font: event.target.value })}>{textFonts.map((font) => <option key={font.label} value={font.value}>{font.label}</option>)}</select></label>
                   <label className="range-control">Размер <output>{textOverlay.size}</output><input type="range" min="14" max="72" value={textOverlay.size} onChange={(event) => setTextOverlay({ ...textOverlay, size: Number(event.target.value) })} /></label>
                   <div className="text-style-row"><label className="color-input-label">Цвет текста <input type="color" value={textOverlay.color} onChange={(event) => setTextOverlay({ ...textOverlay, color: event.target.value })} /></label><label className="text-opacity-label">Прозрачность <input type="range" min="20" max="100" value={textOverlay.opacity} onChange={(event) => setTextOverlay({ ...textOverlay, opacity: Number(event.target.value) })} /></label></div>
