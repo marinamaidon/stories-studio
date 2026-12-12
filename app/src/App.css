@@ -883,7 +883,7 @@ button {
 /* Clear photo separation and persistent photo numbering */
 .story-canvas {
   gap: 10px;
-  padding: 12px;
+  padding: 0;
   background: #ffffff;
 }
 .canvas-photo {
