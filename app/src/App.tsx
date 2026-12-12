@@ -157,6 +157,7 @@ function App() {
   const pinchDragRef = useRef<{ id: number; distance: number; scale: number; pointerIds: [number, number] } | null>(null)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
+  useEffect(() => { if (photos.length <= 1 && filterMode !== 'all') setFilterMode('all') }, [photos.length, filterMode])
 
   const selectedPhoto = photos.find((photo) => photo.id === selectedPhotoId) ?? null
   const overlappingPhotos = (() => {
@@ -683,7 +684,7 @@ function App() {
                 <h4>Фильтр</h4>
                 <div className="tool-options filter-mode-options">
                   <button className={filterMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('all')}>Ко всем фото</button>
-                  <button className={filterMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('selected')} disabled={!selectedPhoto}>К выбранному</button>
+                  {photos.length > 1 && <button className={filterMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('selected')} disabled={!selectedPhoto}>К выбранному</button>}
                 </div>
                 <div className="tool-options filter-options">
                   {styles.map((style) => <button key={style.id} className={activeFilterStyle === style.id ? 'tool-option active' : 'tool-option'} onClick={() => applyFilterStyle(style.id)}>{style.name}</button>)}
