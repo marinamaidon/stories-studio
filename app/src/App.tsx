@@ -27,7 +27,8 @@ function App() {
   const [canvasFrameColor, setCanvasFrameColor] = useState('#ffffff')
   const [canvasFrameInnerColor, setCanvasFrameInnerColor] = useState('#8d7562')
   const [canvasFrameThickness, setCanvasFrameThickness] = useState(18)
-  const [canvasFrameInset, setCanvasFrameInset] = useState(12)
+  const [canvasFrameInset, setCanvasFrameInset] = useState(0)
+  const [clearOutsideFrame, setClearOutsideFrame] = useState(false)
   const [canvasOuterPreview, setCanvasOuterPreview] = useState<string | null>(null)
   const [canvasInnerPreview, setCanvasInnerPreview] = useState<string | null>(null)
   const [photoOuterPreview, setPhotoOuterPreview] = useState<string | null>(null)
@@ -434,6 +435,17 @@ function App() {
       context.restore()
     }
 
+    if (clearOutsideFrame && canvasFrame !== 'none' && canvasFrameInset > 0) {
+      const inset = canvasFrameInset * (width / 430)
+      context.save()
+      context.globalCompositeOperation = 'destination-out'
+      context.fillRect(0, 0, width, inset)
+      context.fillRect(0, height - inset, width, inset)
+      context.fillRect(0, inset, inset, height - inset * 2)
+      context.fillRect(width - inset, inset, inset, height - inset * 2)
+      context.restore()
+    }
+
     if (textOverlay?.value.trim()) {
       context.save()
       context.font = `700 ${textOverlay.size * (width / 430)}px ${textOverlay.font}`
@@ -537,6 +549,7 @@ function App() {
                         <span className={`photo-selection-label ${selectedPhotoId === photo.id ? 'selected' : ''}`}>Фото {index + 1}{selectedPhotoId === photo.id ? ' · выбрано' : ''}</span>
                       </button>
                     ))}
+                    {clearOutsideFrame && canvasFrame !== 'none' && canvasFrameInset > 0 && <div className="canvas-clear-mask" style={{ '--clear-inset': `${canvasFrameInset}px` } as React.CSSProperties} aria-hidden="true"><span /><span /><span /><span /></div>}
                     {canvasFrame !== 'none' && <div className={`canvas-frame-overlay canvas-frame-${canvasFrame}`} style={{ '--canvas-frame-color': canvasOuterPreview ?? canvasFrameColor, '--canvas-frame-inner-color': canvasInnerPreview ?? canvasFrameInnerColor, '--canvas-frame-size': `${canvasFrameThickness}px`, '--canvas-frame-inset': `${canvasFrameInset}px` } as React.CSSProperties} />}
                     {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, fontWeight: 700, color: textColorPreview ?? textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align, WebkitTextStroke: `${textOverlay.outlineWidth}px ${textOutlinePreview ?? textOverlay.outlineColor}` }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
                     {photos.length === 0 && <span>Твоя история 9:16</span>}
@@ -621,6 +634,7 @@ function App() {
                     <ColorControl label="Внешний цвет" value={canvasFrameColor} onChange={setCanvasFrameColor} onPreview={setCanvasOuterPreview} className="frame-color-control" />
                     {canvasFrame === 'double' && <ColorControl label="Внутренний цвет" value={canvasFrameInnerColor} onChange={setCanvasFrameInnerColor} onPreview={setCanvasInnerPreview} className="frame-color-control" />}
                     <label className="range-control">Отступ от края холста <output>{canvasFrameInset}px</output><input type="range" min="0" max="48" value={canvasFrameInset} onChange={(event) => setCanvasFrameInset(Number(event.target.value))} /></label>
+                    <label className="frame-clear-toggle"><input type="checkbox" checked={clearOutsideFrame} onChange={(event) => setClearOutsideFrame(event.target.checked)} /> Делать область за рамкой прозрачной</label>
                   </>}
                 </> : <>
                   {((frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'none') && <>
