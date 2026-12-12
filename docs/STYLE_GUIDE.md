@@ -107,9 +107,10 @@ All color pickers follow one shared interaction pattern:
 2. Hovering or previewing a candidate color updates the live preview only.
 3. Preview changes are temporary and must not overwrite the saved value.
 4. **OK** applies and saves the draft color, then closes the picker.
-5. Closing with the X or choosing Cancel discards the draft and restores the saved color.
-6. Show the HEX value beside the color control so it can be copied and pasted into another color field.
-7. Validate HEX input before enabling OK.
+5. Closing with the X discards the draft and restores the saved color. There is no separate Cancel button.
+6. Keep the picker compact: show a small color trigger in the settings panel and open the palette only on demand.
+7. Show the HEX value inside the palette so it can be copied and pasted into another color field.
+8. Validate HEX input before enabling OK.
 
 Use the same panel layout, button placement, close behavior, and spacing for frame colors, text color, and text outline color.
 
@@ -138,7 +139,7 @@ Before merging a UI change, check:
 - Does the same control look and behave the same in every relevant section?
 - Are labels and boundaries clear when several photos are loaded?
 - Does the preview match the exported result?
-- Does Cancel or closing a temporary panel leave saved settings unchanged?
+- Does closing a temporary panel with the X leave saved settings unchanged?
 - Does the layout remain usable on a narrow screen?
 
 If a new design rule is needed, update this document and then apply it consistently across the app.
