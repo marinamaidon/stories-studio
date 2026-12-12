@@ -641,3 +641,15 @@ button {
   background: #ebe2d7;
   border-color: #8d7562;
 }
+
+
+.upload-error {
+  max-width: 440px;
+  margin: 12px auto 0;
+  padding: 10px 13px;
+  border: 1px solid #d9b8ad;
+  background: #fbf0ed;
+  color: #934f43;
+  font-size: 12px;
+  line-height: 1.5;
+}
