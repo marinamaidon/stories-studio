@@ -34,7 +34,7 @@ function App() {
   const [filterIntensity, setFilterIntensity] = useState(70)
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all')
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
-  const [frame, setFrame] = useState<'none' | 'white' | 'film' | 'polaroid'>('none')
+  const [frame, setFrame] = useState<'none' | 'white' | 'black' | 'cream' | 'color' | 'double' | 'rounded' | 'film' | 'polaroid'>('none')
 
   const photosRef = useRef<PhotoItem[]>([])
   const dragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
@@ -196,6 +196,11 @@ function App() {
                 <div className="tool-options">
                   <button className={frame === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('none')}>Нет</button>
                   <button className={frame === 'white' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('white')}>Белая</button>
+                  <button className={frame === 'black' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('black')}>Чёрная</button>
+                  <button className={frame === 'cream' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('cream')}>Кремовая</button>
+                  <button className={frame === 'color' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('color')}>Цветная</button>
+                  <button className={frame === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('double')}>Двойная</button>
+                  <button className={frame === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('rounded')}>Скруглённая</button>
                   <button className={frame === 'film' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('film')}>Film</button>
                   <button className={frame === 'polaroid' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('polaroid')}>Polaroid</button>
                 </div>
