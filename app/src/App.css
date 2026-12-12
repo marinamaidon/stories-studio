@@ -377,7 +377,7 @@ button {
   height: 100%;
   padding: 0;
   border: 2px solid transparent;
-  background: #ddd5ca;
+  background: var(--frame-color, #ddd5ca);
   overflow: hidden;
   position: relative;
   cursor: pointer;
