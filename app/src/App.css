@@ -675,7 +675,6 @@ button {
 
 
 /* Distinguish moving a photo from moving its crop inside the frame */
-.canvas-photo { position: relative; }
 .photo-image-viewport {
   position: absolute;
   inset: var(--photo-frame-size, 0px);
