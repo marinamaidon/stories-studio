@@ -103,6 +103,7 @@ function App() {
   const [template, setTemplate] = useState<TemplateId>('classic')
   const [frame, setFrame] = useState<'none' | 'double' | 'square' | 'rounded' | 'polaroid'>('none')
   const [frameMode, setFrameMode] = useState<'all' | 'selected'>('all')
+  const [framePanelMode, setFramePanelMode] = useState<'canvas' | 'all' | 'selected'>('all')
   const [frameColor, setFrameColor] = useState('#ffffff')
   const [frameThickness, setFrameThickness] = useState(14)
   const [canvasFrame, setCanvasFrame] = useState<'none' | 'double' | 'square' | 'rounded'>('none')
@@ -646,43 +647,42 @@ function App() {
               <div className="tool-section">
                 <h4>Рамка</h4>
                 <div className="tool-options filter-mode-options">
-                  <button className={frameMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => setFrameMode('all')}>Ко всем фото</button>
-                  <button className={frameMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFrameMode('selected')} disabled={!selectedPhoto}>К выбранному</button>
+                  <button className={framePanelMode === 'canvas' ? 'tool-option active' : 'tool-option'} onClick={() => setFramePanelMode('canvas')}>Общая</button>
+                  <button className={framePanelMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('all'); setFrameMode('all') }}>Индивидуальная ко всем</button>
+                  <button className={framePanelMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('selected'); setFrameMode('selected') }} disabled={!selectedPhoto}>Индивидуальная</button>
                 </div>
-                <div className="tool-options">
-                  <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('none') : updateSelected({ frameStyle: 'none' })}>Нет</button>
-                  <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('double') : updateSelected({ frameStyle: 'double' })}>Двойная</button>
-                  <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'square' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('square') : updateSelected({ frameStyle: 'square' })}>Квадратная</button>
-                  <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('rounded') : updateSelected({ frameStyle: 'rounded' })}>Скруглённая</button>
-                  <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'polaroid' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('polaroid') : updateSelected({ frameStyle: 'polaroid' })}>Polaroid</button>
-                </div>
-                {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'none' && <>
-                  <label className="range-control">Толщина рамки <output>{frameMode === 'all' ? frameThickness : selectedPhoto?.frameThickness ?? 14}px</output><input type="range" min="2" max="42" value={frameMode === 'all' ? frameThickness : selectedPhoto?.frameThickness ?? 14} onChange={(event) => frameMode === 'all' ? setFrameThickness(Number(event.target.value)) : updateSelected({ frameThickness: Number(event.target.value) })} /></label>
-                  {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'polaroid' && <label className="color-input-label frame-color-control">Цвет рамки <input type="color" value={frameMode === 'all' ? frameColor : selectedPhoto?.frameColor ?? '#ffffff'} onChange={(event) => frameMode === 'all' ? setFrameColor(event.target.value) : updateSelected({ frameColor: event.target.value })} /></label>}
-                </>}
-                {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'polaroid' && <>
-                  <p className="palette-label">Вариант Polaroid</p>
+                {framePanelMode === 'canvas' ? <>
+                  <p className="position-hint">Рамка охватывает весь холст, а не отдельные фотографии.</p>
                   <div className="tool-options">
-                    <button className={polaroidStyle === 'classic' ? 'tool-option active' : 'tool-option'} onClick={() => setPolaroidStyle('classic')}>Классика</button>
-                    <button className={polaroidStyle === 'wide' ? 'tool-option active' : 'tool-option'} onClick={() => setPolaroidStyle('wide')}>Широкое поле</button>
-                    <button className={polaroidStyle === 'compact' ? 'tool-option active' : 'tool-option'} onClick={() => setPolaroidStyle('compact')}>Компактная</button>
+                    <button className={canvasFrame === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('none')}>Нет</button>
+                    <button className={canvasFrame === 'square' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('square')}>Классическая</button>
+                    <button className={canvasFrame === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('double')}>Двойная</button>
+                    <button className={canvasFrame === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('rounded')}>Скруглённая</button>
                   </div>
-                </>}
-
-              </div>
-
-              <div className="tool-section">
-                <h4>Общая рамка коллажа</h4>
-                <p className="position-hint">Рамка охватывает весь холст, а не отдельные фотографии.</p>
-                <div className="tool-options">
-                  <button className={canvasFrame === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('none')}>Нет</button>
-                  <button className={canvasFrame === 'square' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('square')}>Классическая</button>
-                  <button className={canvasFrame === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('double')}>Двойная</button>
-                  <button className={canvasFrame === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => setCanvasFrame('rounded')}>Скруглённая</button>
-                </div>
-                {canvasFrame !== 'none' && <>
-                  <label className="range-control">Толщина <output>{canvasFrameThickness}px</output><input type="range" min="2" max="60" value={canvasFrameThickness} onChange={(event) => setCanvasFrameThickness(Number(event.target.value))} /></label>
-                  <label className="color-input-label frame-color-control">Цвет общей рамки <input type="color" value={canvasFrameColor} onChange={(event) => setCanvasFrameColor(event.target.value)} /></label>
+                  {canvasFrame !== 'none' && <>
+                    <label className="range-control">Толщина <output>{canvasFrameThickness}px</output><input type="range" min="2" max="60" value={canvasFrameThickness} onChange={(event) => setCanvasFrameThickness(Number(event.target.value))} /></label>
+                    <label className="color-input-label frame-color-control">Цвет общей рамки <input type="color" value={canvasFrameColor} onChange={(event) => setCanvasFrameColor(event.target.value)} /></label>
+                  </>}
+                </> : <>
+                  <div className="tool-options">
+                    <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('none') : updateSelected({ frameStyle: 'none' })}>Нет</button>
+                    <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('double') : updateSelected({ frameStyle: 'double' })}>Двойная</button>
+                    <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'square' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('square') : updateSelected({ frameStyle: 'square' })}>Квадратная</button>
+                    <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('rounded') : updateSelected({ frameStyle: 'rounded' })}>Скруглённая</button>
+                    <button className={(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'polaroid' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('polaroid') : updateSelected({ frameStyle: 'polaroid' })}>Polaroid</button>
+                  </div>
+                  {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'none' && <>
+                    <label className="range-control">Толщина рамки <output>{frameMode === 'all' ? frameThickness : selectedPhoto?.frameThickness ?? 14}px</output><input type="range" min="2" max="42" value={frameMode === 'all' ? frameThickness : selectedPhoto?.frameThickness ?? 14} onChange={(event) => frameMode === 'all' ? setFrameThickness(Number(event.target.value)) : updateSelected({ frameThickness: Number(event.target.value) })} /></label>
+                    {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'polaroid' && <label className="color-input-label frame-color-control">Цвет рамки <input type="color" value={frameMode === 'all' ? frameColor : selectedPhoto?.frameColor ?? '#ffffff'} onChange={(event) => frameMode === 'all' ? setFrameColor(event.target.value) : updateSelected({ frameColor: event.target.value })} /></label>}
+                  </>}
+                  {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'polaroid' && <>
+                    <p className="palette-label">Вариант Polaroid</p>
+                    <div className="tool-options">
+                      <button className={polaroidStyle === 'classic' ? 'tool-option active' : 'tool-option'} onClick={() => setPolaroidStyle('classic')}>Классика</button>
+                      <button className={polaroidStyle === 'wide' ? 'tool-option active' : 'tool-option'} onClick={() => setPolaroidStyle('wide')}>Широкое поле</button>
+                      <button className={polaroidStyle === 'compact' ? 'tool-option active' : 'tool-option'} onClick={() => setPolaroidStyle('compact')}>Компактная</button>
+                    </div>
+                  </>}
                 </>}
               </div>
 
