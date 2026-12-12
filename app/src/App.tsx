@@ -55,9 +55,10 @@ function App() {
   const [frameThickness, setFrameThickness] = useState(14)
   const [polaroidStyle, setPolaroidStyle] = useState<'classic' | 'wide' | 'compact'>('classic')
   const [textOverlay, setTextOverlay] = useState<TextOverlay | null>(null)
+  const [previewMode, setPreviewMode] = useState<'canvas' | 'iphone'>('canvas')
 
   const photosRef = useRef<PhotoItem[]>([])
-  const dragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number; rotation: number } | null>(null)
+  const dragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number; rotation: number; scale: number } | null>(null)
   const textDragRef = useRef<{ pointerX: number; pointerY: number; x: number; y: number } | null>(null)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
@@ -113,6 +114,7 @@ function App() {
       positionX: photo.positionX,
       positionY: photo.positionY,
       rotation: photo.rotation,
+      scale: photo.scale,
     }
   }
 
@@ -123,8 +125,9 @@ function App() {
     const deltaScreenX = event.clientX - drag.pointerX
     const deltaScreenY = event.clientY - drag.pointerY
     const angle = (drag.rotation * Math.PI) / 180
-    const localX = deltaScreenX * Math.cos(angle) + deltaScreenY * Math.sin(angle)
-    const localY = -deltaScreenX * Math.sin(angle) + deltaScreenY * Math.cos(angle)
+    const scaleFactor = Math.max(0.1, drag.scale / 100)
+    const localX = (deltaScreenX * Math.cos(angle) + deltaScreenY * Math.sin(angle)) / scaleFactor
+    const localY = (-deltaScreenX * Math.sin(angle) + deltaScreenY * Math.cos(angle)) / scaleFactor
     const deltaX = (localX / bounds.width) * 100
     const deltaY = (localY / bounds.height) * 100
     setPhotos((current) => current.map((photo) => photo.id === drag.id ? {
@@ -198,7 +201,15 @@ function App() {
             <span>{photos.length} / 6 фото</span>
           </div>
           <div className="editor-layout">
-            <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-${frame} polaroid-${polaroidStyle}`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor } as React.CSSProperties}>
+            <div className="preview-column">
+              <div className="preview-switch" role="group" aria-label="Режим предпросмотра">
+                <button className={previewMode === 'canvas' ? 'tool-option active' : 'tool-option'} onClick={() => setPreviewMode('canvas')}>Холст</button>
+                <button className={previewMode === 'iphone' ? 'tool-option active' : 'tool-option'} onClick={() => setPreviewMode('iphone')}>iPhone</button>
+              </div>
+              <div className={previewMode === 'iphone' ? 'iphone-frame' : 'iphone-frame iphone-frame-hidden'}>
+                <div className="iphone-island" />
+                <div className="iphone-screen">
+                  <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-${frame} polaroid-${polaroidStyle}`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor } as React.CSSProperties}>
               {photos.map((photo, index) => (
                 <button
                   type="button"
@@ -220,7 +231,19 @@ function App() {
                 </button>
               ))}
               {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, color: textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align, WebkitTextStroke: `${textOverlay.outlineWidth}px ${textOverlay.outlineColor}` }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
-              {photos.length === 0 && <span>Твоя история 9:16</span>}
+                  {photos.length === 0 && <span>Твоя история 9:16</span>}
+                  </div>
+                </div>
+              </div>
+              {previewMode === 'canvas' && <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-${frame} polaroid-${polaroidStyle}`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor } as React.CSSProperties}>
+                {photos.map((photo, index) => (
+                  <button type="button" key={photo.id} className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''}`} onClick={() => setSelectedPhotoId(photo.id)} onPointerDown={(event) => handlePhotoPointerDown(event, photo)} onPointerMove={handlePhotoPointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} aria-label={`Выбрать фото ${index + 1}: ${photo.name}. Перетаскивай, чтобы изменить кадрирование.`}>
+                    <img src={photo.url} alt={photo.name} draggable={false} style={{ filter: frame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), objectPosition: `${photo.positionX}% ${photo.positionY}%`, transform: `rotate(${photo.rotation}deg) scale(${photo.scale / 100})` }} />
+                    {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
+                  </button>
+                ))}
+                {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, color: textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align, WebkitTextStroke: `${textOverlay.outlineWidth}px ${textOverlay.outlineColor}` }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
+              </div>}
             </div>
 
             <aside className="editor-tools">
