@@ -656,7 +656,7 @@ button {
 
 /* Free composition: photos can be moved independently */
 .layout-free { position: relative; display: block; overflow: hidden; }
-.layout-free .canvas-photo { position: absolute; left: calc(50% + var(--free-x, 0%)); top: calc(50% + var(--free-y, 0%)); width: 46%; height: 32%; transform: translate(-50%, -50%); }
+.layout-free .canvas-photo { position: absolute; left: calc(50% + var(--free-base-x, 0%) + var(--free-x, 0%)); top: calc(50% + var(--free-base-y, 0%) + var(--free-y, 0%)); width: 46%; height: 32%; transform: translate(-50%, -50%); }
 
 /* Frames can be applied to all photos or configured per photo */
 .canvas-photo[class*="photo-frame-"] { padding: var(--photo-frame-size, 14px); background: var(--photo-frame-color, #fff); }
@@ -736,3 +736,32 @@ button {
   color: #9a8170;
   font-size: 11px;
 }
+
+
+/* Preserve the complete photo in short stack cells instead of cropping it */
+.photo-image-viewport img {
+  object-fit: contain;
+}
+
+/* Explicit handle for moving a photo card in free layout */
+.photo-move-handle {
+  position: absolute;
+  z-index: 8;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 50%;
+  background: rgba(41,37,33,.78);
+  color: #fff;
+  font-size: 19px;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  box-shadow: 0 2px 7px rgba(0,0,0,.2);
+}
+.photo-move-handle:active { cursor: grabbing; }
