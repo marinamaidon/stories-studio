@@ -663,7 +663,7 @@ button {
 .canvas-photo.photo-frame-none { padding: 0; background: transparent; }
 .canvas-photo.photo-frame-rounded { border-radius: 20px; }
 .canvas-photo.photo-frame-rounded img { border-radius: 12px; }
-.canvas-photo.photo-frame-polaroid { padding: var(--photo-frame-size, 14px) var(--photo-frame-size, 14px) var(--polaroid-bottom, 58px); background: #fff; }
+.canvas-photo.photo-frame-polaroid { padding: var(--photo-frame-size, 14px) var(--photo-frame-size, 14px) var(--polaroid-bottom, 58px); background: var(--photo-frame-color, #fff); }
 .canvas-photo.photo-frame-double { box-shadow: inset 0 0 0 3px var(--photo-frame-color, #fff), inset 0 0 0 5px #8d7562; }
 
 /* Upload limit dialog */
