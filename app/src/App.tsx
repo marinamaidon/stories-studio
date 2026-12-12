@@ -77,6 +77,7 @@ function App() {
   const pinchDragRef = useRef<{ id: number; distance: number; scale: number; pointerIds: [number, number] } | null>(null)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
+  useEffect(() => { void refreshSavedProjects() }, [])
 
   useEffect(() => {
     let cancelled = false
