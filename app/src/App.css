@@ -1111,3 +1111,8 @@ button {
   outline: none;
   box-shadow: inset 0 0 0 calc(var(--canvas-frame-size, 18px) / 2) var(--canvas-frame-inner-color, #8d7562);
 }
+
+
+/* Typography picker previews fonts with a stronger, clearer sample */
+.font-preview-select { font-weight: 700; font-size: 15px; }
+.font-preview-select option { font-weight: 700; font-size: 15px; }
