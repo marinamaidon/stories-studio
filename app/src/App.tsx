@@ -145,14 +145,16 @@ function App() {
 
   function handleTextPointerMove(event: React.PointerEvent<HTMLDivElement>) {
     const drag = textDragRef.current
-    if (!drag || !textOverlay) return
+    if (!drag) return
     const bounds = event.currentTarget.parentElement?.getBoundingClientRect()
     if (!bounds) return
-    setTextOverlay({
-      ...textOverlay,
-      x: Math.max(-30, Math.min(130, drag.x + ((event.clientX - drag.pointerX) / bounds.width) * 100)),
-      y: Math.max(-30, Math.min(130, drag.y + ((event.clientY - drag.pointerY) / bounds.height) * 100)),
-    })
+    const deltaX = (event.movementX / bounds.width) * 100
+    const deltaY = (event.movementY / bounds.height) * 100
+    setTextOverlay((current) => current ? {
+      ...current,
+      x: Math.max(-100, Math.min(200, current.x + deltaX)),
+      y: Math.max(-100, Math.min(200, current.y + deltaY)),
+    } : current)
   }
 
   function handleTextPointerUp() {
