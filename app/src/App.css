@@ -1087,3 +1087,11 @@ button {
 .frame-description {
   margin: 8px 0 12px;
 }
+
+
+.tool-section-disabled {
+  opacity: .48;
+}
+.tool-section-disabled .tool-options {
+  pointer-events: none;
+}
