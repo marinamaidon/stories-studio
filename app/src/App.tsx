@@ -275,8 +275,13 @@ function App() {
     const bounds = event.currentTarget.getBoundingClientRect()
     const deltaX = ((event.clientX - drag.pointerX) / bounds.width) * 100
     const deltaY = ((event.clientY - drag.pointerY) / bounds.height) * 100
-    cropDragRef.current = { ...drag, pointerX: event.clientX, pointerY: event.clientY, positionX: drag.positionX + deltaX, positionY: drag.positionY + deltaY }
-    setPhotos((current) => current.map((photo) => photo.id === drag.id ? { ...photo, cropPositions: { ...photo.cropPositions, [layout]: { x: Math.max(-Math.max(100, (photo.scale - 100) / 2), Math.min(Math.max(100, (photo.scale - 100) / 2), drag.positionX + deltaX)), y: Math.max(-Math.max(100, (photo.scale - 100) / 2), Math.min(Math.max(100, (photo.scale - 100) / 2), drag.positionY + deltaY)) } } } : photo))
+    const activePhoto = photos.find((photo) => photo.id === drag.id)
+    if (!activePhoto) return
+    const panLimit = Math.max(100, (activePhoto.scale - 100) / 2)
+    const nextX = Math.max(-panLimit, Math.min(panLimit, drag.positionX + deltaX))
+    const nextY = Math.max(-panLimit, Math.min(panLimit, drag.positionY + deltaY))
+    cropDragRef.current = { ...drag, pointerX: event.clientX, pointerY: event.clientY, positionX: nextX, positionY: nextY }
+    setPhotos((current) => current.map((photo) => photo.id === drag.id ? { ...photo, cropPositions: { ...photo.cropPositions, [layout]: { x: nextX, y: nextY } } } : photo))
   }
 
   function handleCropPointerUp(event: React.PointerEvent<HTMLDivElement>) {
