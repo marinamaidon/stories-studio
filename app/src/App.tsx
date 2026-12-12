@@ -58,7 +58,7 @@ function App() {
   const [previewMode, setPreviewMode] = useState<'canvas' | 'iphone'>('canvas')
 
   const photosRef = useRef<PhotoItem[]>([])
-  const dragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number; rotation: number; scale: number } | null>(null)
+  const dragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
   const textDragRef = useRef<{ pointerX: number; pointerY: number; x: number; y: number } | null>(null)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
@@ -90,8 +90,8 @@ function App() {
       name: file.name,
       rotation: 0,
       scale: 100,
-      positionX: 50,
-      positionY: 50,
+      positionX: 0,
+      positionY: 0,
       filterStyle: null,
       filterIntensity: 70,
     }))
@@ -113,8 +113,6 @@ function App() {
       pointerY: event.clientY,
       positionX: photo.positionX,
       positionY: photo.positionY,
-      rotation: photo.rotation,
-      scale: photo.scale,
     }
   }
 
@@ -124,16 +122,12 @@ function App() {
     const bounds = event.currentTarget.getBoundingClientRect()
     const deltaScreenX = event.clientX - drag.pointerX
     const deltaScreenY = event.clientY - drag.pointerY
-    const angle = (drag.rotation * Math.PI) / 180
-    const scaleFactor = Math.max(0.1, drag.scale / 100)
-    const localX = (deltaScreenX * Math.cos(angle) + deltaScreenY * Math.sin(angle)) / scaleFactor
-    const localY = (-deltaScreenX * Math.sin(angle) + deltaScreenY * Math.cos(angle)) / scaleFactor
-    const deltaX = (localX / bounds.width) * 100
-    const deltaY = (localY / bounds.height) * 100
+    const deltaX = (deltaScreenX / bounds.width) * 100
+    const deltaY = (deltaScreenY / bounds.height) * 100
     setPhotos((current) => current.map((photo) => photo.id === drag.id ? {
       ...photo,
-      positionX: Math.max(0, Math.min(100, drag.positionX - deltaX)),
-      positionY: Math.max(0, Math.min(100, drag.positionY - deltaY)),
+      positionX: Math.max(-100, Math.min(100, drag.positionX + deltaX)),
+      positionY: Math.max(-100, Math.min(100, drag.positionY + deltaY)),
     } : photo))
   }
 
@@ -224,8 +218,10 @@ function App() {
                       >
                         <img src={photo.url} alt={photo.name} draggable={false} style={{
                           filter: frame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
-                          objectPosition: `${photo.positionX}% ${photo.positionY}%`,
-                          transform: `rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
+                          position: 'absolute',
+                          left: `calc(50% + ${photo.positionX}%)`,
+                          top: `calc(50% + ${photo.positionY}%)`,
+                          transform: `translate(-50%, -50%) rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
                         }} />
                         {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
                       </button>
