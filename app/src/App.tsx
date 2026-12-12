@@ -159,8 +159,8 @@ function App() {
       id: photo.id,
       pointerX: event.clientX,
       pointerY: event.clientY,
-      positionX: layout === 'free' ? photo.freeX : photo.positionX,
-      positionY: layout === 'free' ? photo.freeY : photo.positionY,
+      positionX: layout === 'free' ? photo.freeX : photo.cropPositions[layout].x,
+      positionY: layout === 'free' ? photo.freeY : photo.cropPositions[layout].y,
     }
   }
 
@@ -178,8 +178,7 @@ function App() {
       freeY: Math.max(-45, Math.min(45, drag.positionY + deltaY)),
     } : {
       ...photo,
-      positionX: Math.max(-100, Math.min(100, drag.positionX + deltaX)),
-      positionY: Math.max(-100, Math.min(100, drag.positionY + deltaY)),
+      cropPositions: { ...photo.cropPositions, [layout]: { x: Math.max(-100, Math.min(100, drag.positionX + deltaX)), y: Math.max(-100, Math.min(100, drag.positionY + deltaY)) } },
     }) : photo))
   }
 
