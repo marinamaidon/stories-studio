@@ -339,8 +339,16 @@ function App() {
     context.fillStyle = '#eee9e2'
     context.fillRect(0, 0, width, height)
 
-    const inner = { x: 0, y: 0, width, height }
-    const gap = 14
+    // Match the preview canvas: 430px design width, 12px inner padding and 10px gaps.
+    const previewScale = width / 430
+    const canvasPadding = 12 * previewScale
+    const inner = {
+      x: canvasPadding,
+      y: canvasPadding,
+      width: width - canvasPadding * 2,
+      height: height - canvasPadding * 2,
+    }
+    const gap = 10 * previewScale
     let cells: { x: number; y: number; width: number; height: number }[] = []
     if (photos.length === 1 && layout !== 'free') {
       cells = [inner]
@@ -403,7 +411,7 @@ function App() {
       context.translate(imageCell.x + imageCell.width / 2 + (photo.cropPositions[layout].x / 100) * imageCell.width, imageCell.y + imageCell.height / 2 + (photo.cropPositions[layout].y / 100) * imageCell.height)
       context.rotate(photo.rotation * Math.PI / 180)
       context.scale(photo.scale / 100, photo.scale / 100)
-      const fit = Math.min(imageCell.width / image.naturalWidth, imageCell.height / image.naturalHeight)
+      const fit = Math.max(imageCell.width / image.naturalWidth, imageCell.height / image.naturalHeight)
       const drawWidth = image.naturalWidth * fit
       const drawHeight = image.naturalHeight * fit
       context.filter = photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity)
