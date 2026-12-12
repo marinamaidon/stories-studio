@@ -886,8 +886,8 @@ function App() {
             </div>
 
             <aside className="editor-tools">
-              <div className="tool-section">
-                <h4>Макет коллажа</h4>
+              <details className="tool-section">
+                <summary>Макет коллажа<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <div className="tool-options">
                   <button className={layout === 'grid' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('grid')}>Сетка</button>
                   <button className={layout === 'stack' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('stack')} disabled={photos.length <= 1}>Стопка</button>
@@ -897,7 +897,7 @@ function App() {
                   <span>Расстояние между фото <output>{photoGap}px</output></span>
                   <input type="range" min="0" max="30" step="1" value={photoGap} disabled={photos.length < 2 || layout === 'free'} onChange={(event) => setPhotoGap(Number(event.target.value))} />
                 </label>
-              </div>
+              </details>
               <div className={`tool-section ${photos.length < 2 || layout !== 'grid' ? 'tool-section-disabled' : ''}`}>
                 <h4>Шаблон композиции</h4>
                 <div className="tool-options">
@@ -908,8 +908,8 @@ function App() {
                 <p className="position-hint template-hint">Шаблоны доступны в режиме «Сетка». Они меняют только расположение фотографий.</p>
               </div>
 
-              <div className="tool-section">
-                <h4>Фильтр</h4>
+              <details className="tool-section">
+                <summary>Фильтр<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <div className="tool-options filter-mode-options">
                   <button className={filterMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('all')}>Ко всем фото</button>
                   <button className={filterMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('selected')} disabled={photos.length <= 1 || !selectedPhoto}>К выбранному</button>
@@ -921,10 +921,10 @@ function App() {
                   </select>
                 </label>
                 {activeFilterStyle && <label className="range-control">Интенсивность <output>{activeFilterIntensity}%</output><input type="range" min="0" max="100" value={activeFilterIntensity} onChange={(event) => applyFilterIntensity(Number(event.target.value))} /></label>}
-              </div>
+              </details>
 
-              <div className="tool-section">
-                <h4>Рамка</h4>
+              <details className="tool-section">
+                <summary>Рамка<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <div className="tool-options filter-mode-options">
                   <button className={framePanelMode === 'canvas' ? 'tool-option active' : 'tool-option'} onClick={() => setFramePanelMode('canvas')}>Общая</button>
                   <button className={framePanelMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('all'); setFrameMode('all') }} disabled={photos.length <= 1}>Индивидуальная ко всем</button>
@@ -968,16 +968,16 @@ function App() {
                     </div>
                   </>}
                 </>}
-              </div>
-              <div className="tool-section sticker-library"><h4>Библиотека элементов</h4>
+              </details>
+              <details className="tool-section sticker-library"><summary>Библиотека элементов<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <input className="story-text-input sticker-search" value={stickerSearch} onChange={(event) => setStickerSearch(event.target.value)} placeholder="Поиск элементов..." />
                 <div className="tool-options sticker-library-tabs"><button className={!showStickerFavorites ? 'tool-option active' : 'tool-option'} onClick={() => setShowStickerFavorites(false)}>Категории</button><button className={showStickerFavorites ? 'tool-option active' : 'tool-option'} onClick={() => setShowStickerFavorites(true)}>♡ Избранное ({stickerFavorites.length})</button></div>
                 {!showStickerFavorites && !stickerSearch && <div className="sticker-category-list">{stickerCategories.map((category) => <button key={category.id} className={stickerCategory === category.id ? 'tool-option active' : 'tool-option'} onClick={() => setStickerCategory(category.id)}>{category.icon} {category.name}</button>)}</div>}
                 {stickerCategories.filter((category) => showStickerFavorites ? true : stickerSearch ? true : category.id === stickerCategory).map((category) => <div key={category.id}>{category.groups.map((group) => { const items = group.items.filter((item) => (!showStickerFavorites || stickerFavorites.includes(item)) && (!stickerSearch || item.toLowerCase().includes(stickerSearch.toLowerCase()))); if (!items.length) return null; return <div key={group.id}><p className="position-hint">{group.name}</p><div className="sticker-glyph-grid">{items.map((item, index) => <div className="sticker-glyph-cell" key={item + index}><button className="sticker-glyph" onClick={() => addSticker(item)}>{item}</button><button className={stickerFavorites.includes(item) ? 'sticker-favorite active' : 'sticker-favorite'} onClick={() => setStickerFavorites((current) => current.includes(item) ? current.filter((value) => value !== item) : [...current, item])}>♡</button></div>)}</div></div> })}</div>)}
                 {showStickerFavorites && stickerFavorites.length === 0 && <p className="position-hint">Пока пусто. Добавляй элементы в избранное кнопкой ♡.</p>}
-                {selectedStickerId !== null && stickers.some((item) => item.id === selectedStickerId) && <><label className="range-control">Размер <output>{stickers.find((item) => item.id === selectedStickerId)?.size}px</output><input type="range" min="18" max="180" value={stickers.find((item) => item.id === selectedStickerId)?.size ?? 54} onChange={(event) => updateSticker(selectedStickerId, { size: Number(event.target.value) })} /></label><div className="tool-options"><button className="tool-option" onClick={() => updateSticker(selectedStickerId, { rotation: (stickers.find((item) => item.id === selectedStickerId)?.rotation ?? 0) + 15 })}>↻ Повернуть</button><button className="tool-option danger-option" onClick={() => { setStickers((current) => current.filter((item) => item.id !== selectedStickerId)); setSelectedStickerId(null) }}>Удалить элемент</button></div></>}</div>
-              <div className="tool-section text-tool-section">
-                <h4>Текст на истории</h4>
+                {selectedStickerId !== null && stickers.some((item) => item.id === selectedStickerId) && <><label className="range-control">Размер <output>{stickers.find((item) => item.id === selectedStickerId)?.size}px</output><input type="range" min="18" max="180" value={stickers.find((item) => item.id === selectedStickerId)?.size ?? 54} onChange={(event) => updateSticker(selectedStickerId, { size: Number(event.target.value) })} /></label><div className="tool-options"><button className="tool-option" onClick={() => updateSticker(selectedStickerId, { rotation: (stickers.find((item) => item.id === selectedStickerId)?.rotation ?? 0) + 15 })}>↻ Повернуть</button><button className="tool-option danger-option" onClick={() => { setStickers((current) => current.filter((item) => item.id !== selectedStickerId)); setSelectedStickerId(null) }}>Удалить элемент</button></div></>}</details>
+              <details className="tool-section text-tool-section">
+                <summary>Текст на истории<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: 'Твоя надпись', font: textFonts[0].value, size: 48, color: '#000000', opacity: 100, outlineColor: '#ffffff', outlineWidth: 0, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
                   <textarea className="story-text-input" value={textOverlay.value} onFocus={() => { if (textOverlay.value === 'Твоя надпись') setTextOverlay({ ...textOverlay, value: '' }) }} onChange={(event) => setTextOverlay({ ...textOverlay, value: event.target.value })} placeholder="Напиши что-нибудь..." rows={3} />
                   <label className="range-control">Шрифт<select className="font-select font-preview-select" value={textOverlay.font} style={{ fontFamily: textOverlay.font, fontWeight: 700, fontSize: '15px' }} onChange={(event) => setTextOverlay({ ...textOverlay, font: event.target.value })}>{textFonts.map((font) => <option key={font.label} value={font.value} style={{ fontFamily: font.value, fontWeight: 700, fontSize: '15px' }}>{font.label}</option>)}</select></label>
@@ -992,16 +992,16 @@ function App() {
                   </div>
                   <p className="position-hint">Надпись можно перетаскивать по холсту и выносить за его края.</p>
                 </>}
-              </div>
+              </details>
 
-              {selectedPhoto && <div className="tool-section">
-                <h4>Слои фотографий</h4>
+              {selectedPhoto && <details className="tool-section">
+                <summary>Слои фотографий<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <p className="position-hint">{selectedPhotoOverlaps ? 'Фотографии перекрываются. Можно изменить порядок наложения.' : 'Управление слоями станет доступно, когда фотографии будут перекрываться.'}</p>
                 <div className="tool-options">
                   <button className="tool-option" onClick={() => setPhotos((current) => { const overlappingIds = new Set(overlappingPhotos.map((photo) => photo.id)); const max = Math.max(selectedPhoto.layerOrder, ...current.filter((photo) => overlappingIds.has(photo.id)).map((photo) => photo.layerOrder)); return current.map((photo) => photo.id === selectedPhoto.id ? { ...photo, layerOrder: max + 1 } : photo) })} disabled={!selectedPhotoOverlaps || overlappingPhotos.every((photo) => selectedPhoto.layerOrder > photo.layerOrder)}>↑ На передний план</button>
                   <button className="tool-option" onClick={() => setPhotos((current) => { const overlappingIds = new Set(overlappingPhotos.map((photo) => photo.id)); const ordered = [...current].sort((a, b) => a.layerOrder - b.layerOrder).filter((photo) => photo.id !== selectedPhoto.id); const firstOverlap = ordered.findIndex((photo) => overlappingIds.has(photo.id)); ordered.splice(firstOverlap < 0 ? 0 : firstOverlap, 0, current.find((photo) => photo.id === selectedPhoto.id)!); const layerById = new Map(ordered.map((photo, index) => [photo.id, index])); return current.map((photo) => ({ ...photo, layerOrder: layerById.get(photo.id) ?? photo.layerOrder })) })} disabled={!selectedPhotoOverlaps || overlappingPhotos.every((photo) => selectedPhoto.layerOrder < photo.layerOrder)}>↓ На задний план</button>
                 </div>
-              </div>}
+              </details>}
 
               <div className="editor-actions"><button className="add-photo-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6}>＋ Добавить фото</button><button className="export-button" onClick={exportStory}>Экспорт PNG · 1080 × 1920</button></div>
             </aside>
