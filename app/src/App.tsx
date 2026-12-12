@@ -90,6 +90,25 @@ const textFonts = [
 ]
 
 
+type ColorControlProps = { label: string; value: string; onChange: (value: string) => void; className?: string }
+
+function ColorControl({ label, value, onChange, className = '' }: ColorControlProps) {
+  const [draft, setDraft] = useState(value)
+  useEffect(() => setDraft(value), [value])
+  const isValid = /^#[0-9a-fA-F]{6}$/.test(draft)
+
+  return (
+    <div className={`color-control ${className}`}>
+      <label className="color-control-label">{label}
+        <input type="color" value={isValid ? draft : value} onChange={(event) => setDraft(event.target.value)} />
+      </label>
+      <input className="color-hex-input" aria-label={`HEX-код: ${label}`} value={draft} maxLength={7} spellCheck={false} onChange={(event) => setDraft(event.target.value)} />
+      <button type="button" className="color-confirm-button" onClick={() => onChange(draft)} disabled={!isValid}>ОК</button>
+      <button type="button" className="color-cancel-button" onClick={() => setDraft(value)}>Отмена</button>
+    </div>
+  )
+}
+
 function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [photos, setPhotos] = useState<PhotoItem[]>([])
@@ -661,7 +680,7 @@ function App() {
                   </div>
                   {canvasFrame !== 'none' && <>
                     <label className="range-control">Толщина <output>{canvasFrameThickness}px</output><input type="range" min="2" max="60" value={canvasFrameThickness} onChange={(event) => setCanvasFrameThickness(Number(event.target.value))} /></label>
-                    <label className="color-input-label frame-color-control">Цвет общей рамки <input type="color" value={canvasFrameColor} onChange={(event) => setCanvasFrameColor(event.target.value)} /></label>
+                    <ColorControl label="Цвет общей рамки" value={canvasFrameColor} onChange={setCanvasFrameColor} className="frame-color-control" />
                   </>}
                 </> : <>
                   <div className="tool-options">
@@ -673,7 +692,7 @@ function App() {
                   </div>
                   {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'none' && <>
                     <label className="range-control">Толщина рамки <output>{frameMode === 'all' ? frameThickness : selectedPhoto?.frameThickness ?? 14}px</output><input type="range" min="2" max="42" value={frameMode === 'all' ? frameThickness : selectedPhoto?.frameThickness ?? 14} onChange={(event) => frameMode === 'all' ? setFrameThickness(Number(event.target.value)) : updateSelected({ frameThickness: Number(event.target.value) })} /></label>
-                    {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'polaroid' && <label className="color-input-label frame-color-control">Цвет рамки <input type="color" value={frameMode === 'all' ? frameColor : selectedPhoto?.frameColor ?? '#ffffff'} onChange={(event) => frameMode === 'all' ? setFrameColor(event.target.value) : updateSelected({ frameColor: event.target.value })} /></label>}
+                    {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'polaroid' && <ColorControl label="Цвет рамки" value={frameMode === 'all' ? frameColor : selectedPhoto?.frameColor ?? '#ffffff'} onChange={(value) => frameMode === 'all' ? setFrameColor(value) : updateSelected({ frameColor: value })} className="frame-color-control" />}
                   </>}
                   {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'polaroid' && <>
                     <p className="palette-label">Вариант Polaroid</p>
@@ -692,8 +711,8 @@ function App() {
                   <textarea className="story-text-input" value={textOverlay.value} onFocus={() => { if (textOverlay.value === 'Твоя надпись') setTextOverlay({ ...textOverlay, value: '' }) }} onChange={(event) => setTextOverlay({ ...textOverlay, value: event.target.value })} placeholder="Напиши что-нибудь..." rows={3} />
                   <label className="range-control">Шрифт<select className="font-select" value={textOverlay.font} onChange={(event) => setTextOverlay({ ...textOverlay, font: event.target.value })}>{textFonts.map((font) => <option key={font.label} value={font.value}>{font.label}</option>)}</select></label>
                   <label className="range-control">Размер <output>{textOverlay.size}</output><input type="range" min="14" max="120" value={textOverlay.size} onChange={(event) => setTextOverlay({ ...textOverlay, size: Number(event.target.value) })} /></label>
-                  <div className="text-style-row"><label className="color-input-label">Цвет текста <input type="color" value={textOverlay.color} onChange={(event) => setTextOverlay({ ...textOverlay, color: event.target.value })} /></label><label className="text-opacity-label">Прозрачность <output>{textOverlay.opacity}%</output><input type="range" min="0" max="100" value={textOverlay.opacity} onChange={(event) => setTextOverlay({ ...textOverlay, opacity: Number(event.target.value) })} /></label></div>
-                  <div className="text-style-row"><label className="color-input-label">Цвет обводки <input type="color" value={textOverlay.outlineColor} onChange={(event) => setTextOverlay({ ...textOverlay, outlineColor: event.target.value })} /></label><label className="text-opacity-label">Толщина обводки <output>{textOverlay.outlineWidth}px</output><input type="range" min="0" max="4" step="0.5" value={textOverlay.outlineWidth} onChange={(event) => setTextOverlay({ ...textOverlay, outlineWidth: Number(event.target.value) })} /></label></div>
+                  <div className="text-style-row"><ColorControl label="Цвет текста" value={textOverlay.color} onChange={(value) => setTextOverlay({ ...textOverlay, color: value })} /><label className="text-opacity-label">Прозрачность <output>{textOverlay.opacity}%</output><input type="range" min="0" max="100" value={textOverlay.opacity} onChange={(event) => setTextOverlay({ ...textOverlay, opacity: Number(event.target.value) })} /></label></div>
+                  <div className="text-style-row"><ColorControl label="Цвет обводки" value={textOverlay.outlineColor} onChange={(value) => setTextOverlay({ ...textOverlay, outlineColor: value })} /><label className="text-opacity-label">Толщина обводки <output>{textOverlay.outlineWidth}px</output><input type="range" min="0" max="4" step="0.5" value={textOverlay.outlineWidth} onChange={(event) => setTextOverlay({ ...textOverlay, outlineWidth: Number(event.target.value) })} /></label></div>
                   <div className="tool-options text-align-options">
                     <button className={textOverlay.align === 'left' ? 'tool-option active' : 'tool-option'} onClick={() => setTextOverlay({ ...textOverlay, align: 'left' })}>Слева</button>
                     <button className={textOverlay.align === 'center' ? 'tool-option active' : 'tool-option'} onClick={() => setTextOverlay({ ...textOverlay, align: 'center' })}>По центру</button>
