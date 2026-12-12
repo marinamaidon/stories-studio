@@ -180,9 +180,21 @@ function App() {
     if (!bounds) return
     const dx = ((event.clientX - drag.pointerX) / bounds.width) * 100
     const dy = ((event.clientY - drag.pointerY) / bounds.height) * 100
-    const horizontal = drag.corner.endsWith('e') ? dx : -dx
-    const vertical = drag.corner.startsWith('s') ? dy : -dy
-    setPhotos((current) => current.map((photo) => photo.id === drag.id ? { ...photo, width: Math.max(15, Math.min(95, drag.width + horizontal)), height: Math.max(12, Math.min(85, drag.height + vertical)) } : photo))
+    const horizontal = drag.corner.includes('e') ? dx : drag.corner.includes('w') ? -dx : 0
+    const vertical = drag.corner.includes('s') ? dy : drag.corner.includes('n') ? -dy : 0
+    setPhotos((current) => current.map((photo) => {
+      if (photo.id !== drag.id) return photo
+      const index = current.findIndex((item) => item.id === drag.id)
+      const columns = Math.min(2, current.length)
+      const rows = Math.ceil(current.length / columns)
+      const baseX = (100 - columns * 46 - (columns - 1) * 3.25) / 2 + (index % columns) * 49.25 + 23 - 50
+      const baseY = (100 - rows * 32 - (rows - 1) * .73) / 2 + Math.floor(index / columns) * 32.73 + 16 - 50
+      const centerX = 50 + baseX + photo.freeX
+      const centerY = 50 + baseY + photo.freeY
+      const maxWidth = Math.max(15, Math.min(95, centerX * 2, (100 - centerX) * 2))
+      const maxHeight = Math.max(12, Math.min(85, centerY * 2, (100 - centerY) * 2))
+      return { ...photo, width: Math.max(15, Math.min(maxWidth, drag.width + horizontal)), height: Math.max(12, Math.min(maxHeight, drag.height + vertical)) }
+    }))
   }
 
   function handleFreePhotoPointerDown(event: React.PointerEvent<HTMLSpanElement>, photo: PhotoItem) {
@@ -476,7 +488,7 @@ function App() {
                             transform: `translate(-50%, -50%) rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
                           }} />
                         </div>
-                        {layout === 'free' && selectedPhotoId === photo.id && <><span className="photo-resize-handle resize-nw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'nw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-ne" onPointerDown={(event) => handleResizePointerDown(event, photo, 'ne')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-sw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'sw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-se" onPointerDown={(event) => handleResizePointerDown(event, photo, 'se')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-move-handle" role="button" aria-label="Переместить фотографию" onPointerDown={(event) => handleFreePhotoPointerDown(event, photo)} onPointerMove={handleFreePhotoPointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp}>✥</span></>}
+                        {layout === 'free' && selectedPhotoId === photo.id && <>{<span className="photo-resize-handle resize-nw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'nw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-n" onPointerDown={(event) => handleResizePointerDown(event, photo, 'n')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-ne" onPointerDown={(event) => handleResizePointerDown(event, photo, 'ne')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-e" onPointerDown={(event) => handleResizePointerDown(event, photo, 'e')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-se" onPointerDown={(event) => handleResizePointerDown(event, photo, 'se')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-s" onPointerDown={(event) => handleResizePointerDown(event, photo, 's')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-sw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'sw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-w" onPointerDown={(event) => handleResizePointerDown(event, photo, 'w')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-move-handle" role="button" aria-label="Переместить фотографию" onPointerDown={(event) => handleFreePhotoPointerDown(event, photo)} onPointerMove={handleFreePhotoPointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp}>✥</span></>}
                         {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
                       </button>
                     ))}
