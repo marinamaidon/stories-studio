@@ -286,7 +286,7 @@ function App() {
     const inner = { x: 0, y: 0, width, height }
     const gap = 14
     let cells: { x: number; y: number; width: number; height: number }[] = []
-    if (photos.length === 1) {
+    if (photos.length === 1 && layout !== 'free') {
       cells = [inner]
     } else if (layout === 'stack') {
       const cellHeight = (inner.height - gap * (photos.length - 1)) / photos.length
