@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ColorControl } from './components/ColorControl'
 import './App.css'
 import { getGridComposition, type TemplateId } from './utils/gridComposition'
-import { colorSwatches, getStyleFilter, styles, textFonts, type PhotoItem, type StyleId, type TextOverlay } from './editorConfig'
+import { getStyleFilter, styles, textFonts, type PhotoItem, type StyleId, type TextOverlay } from './editorConfig'
 
 function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
