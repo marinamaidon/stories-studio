@@ -45,6 +45,7 @@ const textFonts = [
 function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [photos, setPhotos] = useState<PhotoItem[]>([])
+  const [uploadError, setUploadError] = useState('')
   const [selectedPhotoId, setSelectedPhotoId] = useState<number | null>(null)
   const [selectedStyle, setSelectedStyle] = useState<StyleId | null>(null)
   const [filterIntensity, setFilterIntensity] = useState(70)
@@ -84,7 +85,14 @@ function App() {
       event.target.value = ''
       return
     }
-    const additions = files.slice(0, Math.max(0, 6 - photos.length)).map((file) => ({
+    const remainingSlots = 6 - photos.length
+    if (files.length > remainingSlots) {
+      setUploadError(`Можно добавить не более 6 фотографий. Сейчас в истории уже ${photos.length}, свободно мест: ${remainingSlots}.`)
+      event.target.value = ''
+      return
+    }
+    setUploadError('')
+    const additions = files.map((file) => ({
       id: Date.now() + Math.random(),
       url: URL.createObjectURL(file),
       name: file.name,
@@ -271,6 +279,7 @@ function App() {
     URL.revokeObjectURL(selectedPhoto.url)
     const remaining = photos.filter((photo) => photo.id !== selectedPhoto.id)
     setPhotos(remaining)
+    setUploadError('')
     setSelectedPhotoId(remaining[0]?.id ?? null)
   }
 
@@ -290,6 +299,7 @@ function App() {
         </button>
         <input ref={fileInputRef} className="file-input" type="file" accept="image/*" multiple onChange={handlePhotoChange} aria-label="Выбрать фотографии" />
         <p className="upload-hint">Твоя история начинается здесь.</p>
+        {uploadError && <p className="upload-error" role="alert">{uploadError}</p>}
       </section>
 
       {photos.length > 0 && (
