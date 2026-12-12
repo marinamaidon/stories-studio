@@ -7,6 +7,10 @@ import { deleteNamedProject, listProjects, loadNamedProject, loadProject, rename
 import { stickerCategories } from './stickerCatalog'
 
 type StickerItem = { id: number; value: string; x: number; y: number; size: number; rotation: number }
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
+}
 type SavedProject = {
   photos: Array<Omit<PhotoItem, 'url'>>
   selectedPhotoId: number | null
@@ -75,6 +79,9 @@ function App() {
   const [previewMode, setPreviewMode] = useState<'canvas' | 'iphone'>('canvas')
   const [savedProjects, setSavedProjects] = useState<ProjectSummary[]>([])
   const [selectedSavedProjectId, setSelectedSavedProjectId] = useState('')
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
+  const [showIosInstallHelp, setShowIosInstallHelp] = useState(false)
+  const [isAppInstalled, setIsAppInstalled] = useState(false)
 
   const projectLoadedRef = useRef(false)
   const photosRef = useRef<PhotoItem[]>([])
@@ -87,6 +94,34 @@ function App() {
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
   useEffect(() => { void refreshSavedProjects() }, [])
+
+  useEffect(() => {
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+      || (navigator as Navigator & { standalone?: boolean }).standalone === true
+    setIsAppInstalled(isStandalone)
+    const handleBeforeInstall = (event: Event) => {
+      event.preventDefault()
+      setInstallPrompt(event as InstallPromptEvent)
+    }
+    const handleInstalled = () => {
+      setIsAppInstalled(true)
+      setInstallPrompt(null)
+    }
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall)
+    window.addEventListener('appinstalled', handleInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall)
+      window.removeEventListener('appinstalled', handleInstalled)
+    }
+  }, [])
+
+  const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent)
+  async function installApp() {
+    if (!installPrompt) return
+    await installPrompt.prompt()
+    await installPrompt.userChoice
+    setInstallPrompt(null)
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -729,6 +764,19 @@ function App() {
         <h1>Stories Studio</h1>
         <span>YOUR CREATIVE SPACE</span>
       </header>
+
+      {!isAppInstalled && (installPrompt || isIosDevice) && (
+        <section className="install-card" aria-label="Установка Stories Studio">
+          <div className="install-card-copy">
+            <strong>Stories Studio на телефоне</strong>
+            <span>{isIosDevice ? 'Добавь приложение на главный экран для быстрого доступа.' : 'Установи приложение, чтобы открывать его отдельно от браузера.'}</span>
+            {showIosInstallHelp && isIosDevice && <span className="install-help">В Safari нажми «Поделиться», затем выбери «На экран Домой».</span>}
+          </div>
+          {installPrompt
+            ? <button className="install-button" onClick={() => void installApp()}>Установить</button>
+            : <button className="install-button" onClick={() => setShowIosInstallHelp((value) => !value)}>{showIosInstallHelp ? 'Скрыть' : 'Как установить'}</button>}
+        </section>
+      )}
 
       <section className="welcome editor-welcome">
         <p className="eyebrow">CREATE SOMETHING BEAUTIFUL</p>
