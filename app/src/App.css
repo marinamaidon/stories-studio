@@ -1157,3 +1157,20 @@ button {
 .canvas-clear-mask span:nth-child(2) { inset: auto 0 0; height: var(--clear-inset); }
 .canvas-clear-mask span:nth-child(3) { top: var(--clear-inset); bottom: var(--clear-inset); left: 0; width: var(--clear-inset); }
 .canvas-clear-mask span:nth-child(4) { top: var(--clear-inset); right: 0; bottom: var(--clear-inset); width: var(--clear-inset); }
+
+
+/* Sticker library and movable canvas decorations */
+.story-sticker { position:absolute; z-index:12; min-width:28px; min-height:28px; display:grid; place-items:center; padding:2px; cursor:grab; touch-action:none; user-select:none; line-height:1; text-shadow:0 1px 3px rgba(0,0,0,.12); }
+.story-sticker:active { cursor:grabbing; }
+.story-sticker.selected { outline:1px dashed #9a8170; outline-offset:4px; }
+.sticker-search { margin:8px 0 12px; }
+.sticker-library-tabs { margin-bottom:12px; }
+.sticker-category-list { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 15px; }
+.sticker-category-list .tool-option { padding:7px 9px; }
+.sticker-group-list { display:flex; flex-direction:column; gap:10px; }
+.sticker-glyph-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
+.sticker-glyph-cell { position:relative; min-width:0; }
+.sticker-glyph { width:100%; min-height:43px; border:1px solid #eee7df; border-radius:4px; background:#fff; font-size:23px; cursor:pointer; }
+.sticker-glyph:hover { border-color:#9a8170; background:#f8f3ed; }
+.sticker-favorite { position:absolute; top:-4px; right:-3px; width:17px; height:17px; padding:0; border:0; border-radius:50%; background:#fffdfa; color:#9a8170; font-size:13px; line-height:17px; cursor:pointer; }
+.sticker-favorite.active { color:#b65345; }
