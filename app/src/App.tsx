@@ -11,7 +11,7 @@ const styles = [
 ] as const
 
 type StyleId = (typeof styles)[number]['id']
-type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; positionX: number; positionY: number; freeX: number; freeY: number; frameStyle: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'; frameColor: string; frameThickness: number; filterStyle: StyleId | null; filterIntensity: number }
+type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; positionX: number; positionY: number; freeX: number; freeY: number; width: number; height: number; frameStyle: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'; frameColor: string; frameThickness: number; filterStyle: StyleId | null; filterIntensity: number }
 type TextOverlay = { value: string; font: string; size: number; color: string; opacity: number; outlineColor: string; outlineWidth: number; x: number; y: number; align: 'left' | 'center' | 'right' }
 
 function getStyleFilter(style: StyleId | null, intensity: number) {
@@ -67,6 +67,7 @@ function App() {
   const dragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
   const cropDragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
   const textDragRef = useRef<{ pointerX: number; pointerY: number; x: number; y: number } | null>(null)
+  const resizeDragRef = useRef<{ id: number; pointerX: number; pointerY: number; width: number; height: number; corner: string } | null>(null)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
 
@@ -103,6 +104,8 @@ function App() {
       positionY: 0,
       freeX: 0,
       freeY: 0,
+      width: 46,
+      height: 32,
       frameStyle: 'none' as const,
       frameColor: '#ffffff',
       frameThickness: 14,
@@ -160,6 +163,26 @@ function App() {
 
   function handlePhotoPointerUp() {
     dragRef.current = null
+    resizeDragRef.current = null
+  }
+
+  function handleResizePointerDown(event: React.PointerEvent<HTMLSpanElement>, photo: PhotoItem, corner: string) {
+    event.stopPropagation()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    setSelectedPhotoId(photo.id)
+    resizeDragRef.current = { id: photo.id, pointerX: event.clientX, pointerY: event.clientY, width: photo.width, height: photo.height, corner }
+  }
+
+  function handleResizePointerMove(event: React.PointerEvent<HTMLSpanElement>) {
+    const drag = resizeDragRef.current
+    if (!drag) return
+    const bounds = event.currentTarget.parentElement?.parentElement?.getBoundingClientRect()
+    if (!bounds) return
+    const dx = ((event.clientX - drag.pointerX) / bounds.width) * 100
+    const dy = ((event.clientY - drag.pointerY) / bounds.height) * 100
+    const horizontal = drag.corner.endsWith('e') ? dx : -dx
+    const vertical = drag.corner.startsWith('s') ? dy : -dy
+    setPhotos((current) => current.map((photo) => photo.id === drag.id ? { ...photo, width: Math.max(15, Math.min(95, drag.width + horizontal)), height: Math.max(12, Math.min(85, drag.height + vertical)) } : photo))
   }
 
   function handleFreePhotoPointerDown(event: React.PointerEvent<HTMLSpanElement>, photo: PhotoItem) {
@@ -269,15 +292,21 @@ function App() {
       const cellHeight = (inner.height - gap * (photos.length - 1)) / photos.length
       cells = photos.map((_, index) => ({ x: inner.x, y: inner.y + index * (cellHeight + gap), width: inner.width, height: cellHeight }))
     } else if (layout === 'free') {
-      const cellWidth = inner.width * .46
-      const cellHeight = inner.height * .32
+      const baseCellWidth = inner.width * .46
+      const baseCellHeight = inner.height * .32
+      const cellWidth = baseCellWidth
+      const cellHeight = baseCellHeight
       const columns = Math.min(2, photos.length)
       const rows = Math.ceil(photos.length / columns)
       const totalHeight = rows * cellHeight + (rows - 1) * gap
       cells = photos.map((_, index) => {
         const row = Math.floor(index / columns)
         const column = index % columns
-        return { x: inner.x + (inner.width - columns * cellWidth - (columns - 1) * gap) / 2 + column * (cellWidth + gap) + (photos[index].freeX / 100) * inner.width, y: inner.y + (inner.height - totalHeight) / 2 + row * (cellHeight + gap) + (photos[index].freeY / 100) * inner.height, width: cellWidth, height: cellHeight }
+        const width = inner.width * photos[index].width / 100
+        const height = inner.height * photos[index].height / 100
+        const centerX = inner.x + (inner.width - columns * baseCellWidth - (columns - 1) * gap) / 2 + column * (baseCellWidth + gap) + baseCellWidth / 2 + (photos[index].freeX / 100) * inner.width
+        const centerY = inner.y + (inner.height - totalHeight) / 2 + row * (baseCellHeight + gap) + baseCellHeight / 2 + (photos[index].freeY / 100) * inner.height
+        return { x: centerX - width / 2, y: centerY - height / 2, width, height }
       })
     } else {
       const columns = 2
@@ -430,7 +459,7 @@ function App() {
                       <button
                         type="button"
                         key={photo.id}
-                        className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''} photo-frame-${frameMode === 'all' ? frame : photo.frameStyle}`} style={{ '--photo-frame-size': `${frameMode === 'all' ? frameThickness : photo.frameThickness}px`, '--photo-frame-color': frameMode === 'all' ? frameColor : photo.frameColor, '--free-x': `${photo.freeX}%`, '--free-y': `${photo.freeY}%`, '--free-base-x': `${(100 - Math.min(2, photos.length) * 46 - (Math.min(2, photos.length) - 1) * 3.25) / 2 + (index % Math.min(2, photos.length)) * 49.25 + 23 - 50}%`, '--free-base-y': `${(100 - Math.ceil(photos.length / Math.min(2, photos.length)) * 32 - (Math.ceil(photos.length / Math.min(2, photos.length)) - 1) * .73) / 2 + Math.floor(index / Math.min(2, photos.length)) * 32.73 + 16 - 50}%`, '--polaroid-bottom': `${(frameMode === 'all' ? frameThickness : photo.frameThickness) * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2)}px` } as React.CSSProperties}
+                        className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''} photo-frame-${frameMode === 'all' ? frame : photo.frameStyle}`} style={{ '--photo-frame-size': `${frameMode === 'all' ? frameThickness : photo.frameThickness}px`, '--photo-frame-color': frameMode === 'all' ? frameColor : photo.frameColor, '--free-x': `${photo.freeX}%`, '--free-y': `${photo.freeY}%`, '--photo-width': `${photo.width}%`, '--photo-height': `${photo.height}%`, '--free-base-x': `${(100 - Math.min(2, photos.length) * 46 - (Math.min(2, photos.length) - 1) * 3.25) / 2 + (index % Math.min(2, photos.length)) * 49.25 + 23 - 50}%`, '--free-base-y': `${(100 - Math.ceil(photos.length / Math.min(2, photos.length)) * 32 - (Math.ceil(photos.length / Math.min(2, photos.length)) - 1) * .73) / 2 + Math.floor(index / Math.min(2, photos.length)) * 32.73 + 16 - 50}%`, '--polaroid-bottom': `${(frameMode === 'all' ? frameThickness : photo.frameThickness) * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2)}px` } as React.CSSProperties}
                         onClick={() => setSelectedPhotoId(photo.id)}
                         onPointerDown={(event) => handlePhotoPointerDown(event, photo)}
                         onPointerMove={handlePhotoPointerMove}
@@ -447,7 +476,7 @@ function App() {
                             transform: `translate(-50%, -50%) rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
                           }} />
                         </div>
-                        {layout === 'free' && selectedPhotoId === photo.id && <span className="photo-move-handle" role="button" aria-label="Переместить фотографию" onPointerDown={(event) => handleFreePhotoPointerDown(event, photo)} onPointerMove={handleFreePhotoPointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp}>✥</span>}
+                        {layout === 'free' && selectedPhotoId === photo.id && <><span className="photo-resize-handle resize-nw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'nw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-ne" onPointerDown={(event) => handleResizePointerDown(event, photo, 'ne')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-sw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'sw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-se" onPointerDown={(event) => handleResizePointerDown(event, photo, 'se')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-move-handle" role="button" aria-label="Переместить фотографию" onPointerDown={(event) => handleFreePhotoPointerDown(event, photo)} onPointerMove={handleFreePhotoPointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp}>✥</span></>}
                         {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
                       </button>
                     ))}
