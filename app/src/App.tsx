@@ -340,45 +340,36 @@ function App() {
     context.fillStyle = '#ffffff'
     context.fillRect(0, 0, width, height)
 
-    // Derive export dimensions from the actual preview canvas size.
-    const previewWidth = storyCanvasRef.current?.getBoundingClientRect().width || 430
-    const previewScale = width / previewWidth
-    const canvasPadding = 12 * previewScale
-    const inner = {
-      x: canvasPadding,
-      y: canvasPadding,
-      width: width - canvasPadding * 2,
-      height: height - canvasPadding * 2,
-    }
-    const gap = 10 * previewScale
-    let cells: { x: number; y: number; width: number; height: number }[] = []
-    if (photos.length === 1 && layout !== 'free') {
-      cells = [inner]
-    } else if (layout === 'stack') {
-      const cellHeight = (inner.height - gap * (photos.length - 1)) / photos.length
-      cells = photos.map((_, index) => ({ x: inner.x, y: inner.y + index * (cellHeight + gap), width: inner.width, height: cellHeight }))
-    } else if (layout === 'free') {
-      const baseCellWidth = inner.width * .46
-      const baseCellHeight = inner.height * .32
-      const cellHeight = baseCellHeight
-      const columns = Math.min(2, photos.length)
-      const rows = Math.ceil(photos.length / columns)
-      const totalHeight = rows * cellHeight + (rows - 1) * gap
-      cells = photos.map((_, index) => {
-        const row = Math.floor(index / columns)
-        const column = index % columns
-        const width = inner.width * photos[index].width / 100
-        const height = inner.height * photos[index].height / 100
-        const centerX = inner.x + (inner.width - columns * baseCellWidth - (columns - 1) * gap) / 2 + column * (baseCellWidth + gap) + baseCellWidth / 2 + (photos[index].freeX / 100) * inner.width
-        const centerY = inner.y + (inner.height - totalHeight) / 2 + row * (baseCellHeight + gap) + baseCellHeight / 2 + (photos[index].freeY / 100) * inner.height
-        return { x: centerX - width / 2, y: centerY - height / 2, width, height }
-      })
-    } else {
-      cells = getGridComposition(photos.length, template, inner.width, inner.height, gap).cells
-    }
+    // Use the real preview element rectangles so export follows the exact CSS grid and frame insets.
+    const previewCanvas = storyCanvasRef.current
+    if (!previewCanvas) return
+    const canvasRect = previewCanvas.getBoundingClientRect()
+    const scaleX = width / canvasRect.width
+    const scaleY = height / canvasRect.height
+    const previewItems = Array.from(previewCanvas.querySelectorAll<HTMLButtonElement>('.canvas-photo')).map((element) => {
+      const cellRect = element.getBoundingClientRect()
+      const viewport = element.querySelector<HTMLElement>('.photo-image-viewport')
+      const viewportRect = viewport?.getBoundingClientRect() ?? cellRect
+      return {
+        cell: {
+          x: (cellRect.left - canvasRect.left) * scaleX,
+          y: (cellRect.top - canvasRect.top) * scaleY,
+          width: cellRect.width * scaleX,
+          height: cellRect.height * scaleY,
+        },
+        imageCell: {
+          x: (viewportRect.left - canvasRect.left) * scaleX,
+          y: (viewportRect.top - canvasRect.top) * scaleY,
+          width: viewportRect.width * scaleX,
+          height: viewportRect.height * scaleY,
+        },
+      }
+    })
+    if (previewItems.length !== photos.length) return
+    const cells = previewItems.map((item) => item.cell)
 
-    const exportItems = photos.map((photo, index) => ({ photo, cell: cells[index] })).sort((a, b) => a.photo.layerOrder - b.photo.layerOrder)
-    for (const { photo, cell } of exportItems) {
+    const exportItems = photos.map((photo, index) => ({ photo, ...previewItems[index] })).sort((a, b) => a.photo.layerOrder - b.photo.layerOrder)
+    for (const { photo, cell, imageCell } of exportItems) {
       const image = new Image()
       image.src = photo.url
       await new Promise<void>((resolve, reject) => {
@@ -388,18 +379,17 @@ function App() {
       const photoFrame = frameMode === 'all' ? frame : photo.frameStyle
       const photoFrameColor = frameMode === 'all' ? frameColor : photo.frameColor
       const photoFrameInnerColor = frameMode === 'all' ? frameInnerColor : photo.frameInnerColor
-      const photoFrameThickness = (frameMode === 'all' ? frameThickness : photo.frameThickness) * (width / 430)
+      const photoFrameThickness = (frameMode === 'all' ? frameThickness : photo.frameThickness) * scaleX
       const bottomSpace = photoFrame === 'none' ? 0 : photoFrame === 'polaroid' ? photoFrameThickness * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2) : photoFrameThickness
       context.save()
       context.fillStyle = photoFrameColor
       if (photoFrame !== 'none') context.fillRect(cell.x, cell.y, cell.width, cell.height)
       if (photoFrame === 'double') {
         context.strokeStyle = photoFrameInnerColor
-        context.lineWidth = 5 * (width / 430)
+        context.lineWidth = 5 * scaleX
         context.strokeRect(cell.x + photoFrameThickness / 2, cell.y + photoFrameThickness / 2, cell.width - photoFrameThickness, cell.height - photoFrameThickness)
       }
-      const inset = photoFrame === 'none' ? 0 : photoFrameThickness
-      const imageCell = { x: cell.x + inset, y: cell.y + inset, width: cell.width - inset * 2, height: cell.height - inset - bottomSpace }
+      // imageCell comes from the actual preview viewport, including borders and frame padding.
       if (photoFrame === 'rounded') {
         context.beginPath()
         context.roundRect(imageCell.x, imageCell.y, imageCell.width, imageCell.height, 28)
