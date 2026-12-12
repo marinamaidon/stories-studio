@@ -649,6 +649,15 @@ function App() {
                 </div>
               </div>
               {selectedPhoto && <p className="selected-file-name preview-selected-file">{selectedPhoto.name}</p>}
+              {selectedPhoto && <div className="tool-section">
+                <h4>Выбранная фотография</h4>
+                <p className="position-hint">Перетаскивай фото, чтобы кадрировать. Масштаб меняется ползунком, кнопками или жестом двумя пальцами.</p>
+                <label className="range-control">Масштаб <output>{Math.round(selectedPhoto.scale)}%</output><input type="range" min="10" max="1000" value={selectedPhoto.scale} onChange={(event) => updateSelected({ scale: Number(event.target.value) })} /></label><div className="tool-options zoom-controls"><button className="tool-option" onClick={() => updateSelected({ scale: Math.max(10, selectedPhoto.scale / 1.15) })} aria-label="Уменьшить масштаб">−</button><button className="tool-option" onClick={() => updateSelected({ scale: Math.min(1000, selectedPhoto.scale * 1.15) })} aria-label="Увеличить масштаб">＋</button></div>
+                <div className="tool-options photo-action-controls">
+                  <button className="tool-option" onClick={() => updateSelected({ rotation: selectedPhoto.rotation - 90 })}>↶ Повернуть</button>
+                  <button className="tool-option danger-option" onClick={removeSelected}>Удалить фото</button>
+                </div>
+              </div>}
             </div>
 
             <aside className="editor-tools">
@@ -755,15 +764,6 @@ function App() {
                 </div>
               </div>}
 
-              {selectedPhoto && <div className="tool-section">
-                <h4>Выбранная фотография</h4>
-                <p className="position-hint">Перетаскивай фото, чтобы кадрировать. Масштаб меняется ползунком, кнопками или жестом двумя пальцами.</p>
-                <label className="range-control">Масштаб <output>{Math.round(selectedPhoto.scale)}%</output><input type="range" min="10" max="1000" value={selectedPhoto.scale} onChange={(event) => updateSelected({ scale: Number(event.target.value) })} /></label><div className="tool-options zoom-controls"><button className="tool-option" onClick={() => updateSelected({ scale: Math.max(10, selectedPhoto.scale / 1.15) })} aria-label="Уменьшить масштаб">−</button><button className="tool-option" onClick={() => updateSelected({ scale: Math.min(1000, selectedPhoto.scale * 1.15) })} aria-label="Увеличить масштаб">＋</button></div>
-                <div className="tool-options photo-action-controls">
-                  <button className="tool-option" onClick={() => updateSelected({ rotation: selectedPhoto.rotation - 90 })}>↶ Повернуть</button>
-                  <button className="tool-option danger-option" onClick={removeSelected}>Удалить фото</button>
-                </div>
-              </div>}
               <div className="editor-actions"><button className="add-photo-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6}>＋ Добавить фото</button><button className="export-button" onClick={exportStory}>Экспорт PNG · 1080 × 1920</button></div>
             </aside>
           </div>
