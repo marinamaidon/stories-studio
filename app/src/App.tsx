@@ -12,6 +12,7 @@ const styles = [
 
 type StyleId = (typeof styles)[number]['id']
 type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; positionX: number; positionY: number; filterStyle: StyleId | null; filterIntensity: number }
+type TextOverlay = { value: string; font: string; size: number; color: string; opacity: number; x: number; y: number; align: 'left' | 'center' | 'right' }
 
 function getStyleFilter(style: StyleId | null, intensity: number) {
   if (!style) return 'none'
@@ -26,6 +27,23 @@ function getStyleFilter(style: StyleId | null, intensity: number) {
   }
 }
 
+const textFonts = [
+  { label: 'Playfair Display', value: "'Playfair Display', Georgia, serif" },
+  { label: 'Cormorant', value: "'Cormorant Garamond', Georgia, serif" },
+  { label: 'Caveat', value: "'Caveat', cursive" },
+  { label: 'Montserrat', value: "'Montserrat', Arial, sans-serif" },
+  { label: 'DM Sans', value: "'DM Sans', Arial, sans-serif" },
+]
+const framePalette = ['#242321', '#f7f2e9', '#c77b68', '#b7a0bd', '#8e9b82', '#d5a84f', '#7d91a8', '#ffffff']
+
+function hexToRgba(hex: string, alpha: number) {
+  const value = hex.replace('#', '')
+  const red = parseInt(value.slice(0, 2), 16)
+  const green = parseInt(value.slice(2, 4), 16)
+  const blue = parseInt(value.slice(4, 6), 16)
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`
+}
+
 function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [photos, setPhotos] = useState<PhotoItem[]>([])
@@ -35,9 +53,13 @@ function App() {
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all')
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
   const [frame, setFrame] = useState<'none' | 'white' | 'black' | 'cream' | 'color' | 'double' | 'rounded' | 'film' | 'polaroid'>('none')
+  const [frameColor, setFrameColor] = useState('#c77b68')
+  const [frameIntensity, setFrameIntensity] = useState(100)
+  const [textOverlay, setTextOverlay] = useState<TextOverlay | null>(null)
 
   const photosRef = useRef<PhotoItem[]>([])
   const dragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
+  const textDragRef = useRef<{ pointerX: number; pointerY: number; x: number; y: number } | null>(null)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
 
@@ -144,7 +166,7 @@ function App() {
             <span>{photos.length} / 6 фото</span>
           </div>
           <div className="editor-layout">
-            <div className={`story-canvas layout-${layout} frame-${frame}`}>
+            <div className={`story-canvas layout-${layout} frame-${frame}`} style={frame === 'color' ? { backgroundColor: hexToRgba(frameColor, frameIntensity / 100) } : undefined}>
               {photos.map((photo, index) => (
                 <button
                   type="button"
@@ -204,6 +226,30 @@ function App() {
                   <button className={frame === 'film' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('film')}>Film</button>
                   <button className={frame === 'polaroid' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('polaroid')}>Polaroid</button>
                 </div>
+                {frame === 'color' && <>
+                  <p className="palette-label">Цвет рамки</p>
+                  <div className="frame-palette">
+                    {framePalette.map((color) => <button key={color} type="button" className={frameColor === color ? 'palette-swatch active' : 'palette-swatch'} style={{ backgroundColor: color }} onClick={() => setFrameColor(color)} aria-label={`Выбрать цвет ${color}`} title={color} />)}
+                  </div>
+                  <label className="range-control">Интенсивность <output>{frameIntensity}%</output><input type="range" min="10" max="100" value={frameIntensity} onChange={(event) => setFrameIntensity(Number(event.target.value))} /></label>
+                </>}
+              </div>
+
+              <div className="tool-section">
+                <h4>Текст на истории</h4>
+                {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: 'Твоя надпись', font: textFonts[0].value, size: 34, color: '#ffffff', opacity: 100, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
+                  <textarea className="story-text-input" value={textOverlay.value} onChange={(event) => setTextOverlay({ ...textOverlay, value: event.target.value })} placeholder="Напиши что-нибудь..." rows={3} />
+                  <label className="range-control">Шрифт<select className="font-select" value={textOverlay.font} onChange={(event) => setTextOverlay({ ...textOverlay, font: event.target.value })}>{textFonts.map((font) => <option key={font.label} value={font.value}>{font.label}</option>)}</select></label>
+                  <label className="range-control">Размер <output>{textOverlay.size}</output><input type="range" min="14" max="72" value={textOverlay.size} onChange={(event) => setTextOverlay({ ...textOverlay, size: Number(event.target.value) })} /></label>
+                  <div className="text-style-row"><label className="color-input-label">Цвет текста <input type="color" value={textOverlay.color} onChange={(event) => setTextOverlay({ ...textOverlay, color: event.target.value })} /></label><label className="text-opacity-label">Прозрачность <input type="range" min="20" max="100" value={textOverlay.opacity} onChange={(event) => setTextOverlay({ ...textOverlay, opacity: Number(event.target.value) })} /></label></div>
+                  <div className="tool-options text-align-options">
+                    <button className={textOverlay.align === 'left' ? 'tool-option active' : 'tool-option'} onClick={() => setTextOverlay({ ...textOverlay, align: 'left' })}>Слева</button>
+                    <button className={textOverlay.align === 'center' ? 'tool-option active' : 'tool-option'} onClick={() => setTextOverlay({ ...textOverlay, align: 'center' })}>По центру</button>
+                    <button className={textOverlay.align === 'right' ? 'tool-option active' : 'tool-option'} onClick={() => setTextOverlay({ ...textOverlay, align: 'right' })}>Справа</button>
+                    <button className="tool-option danger-option" onClick={() => setTextOverlay(null)}>Удалить текст</button>
+                  </div>
+                  <p className="position-hint">Надпись можно перетаскивать прямо по холсту.</p>
+                </>}
               </div>
 
               {selectedPhoto && <div className="tool-section">
