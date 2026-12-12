@@ -11,7 +11,7 @@ const styles = [
 ] as const
 
 type StyleId = (typeof styles)[number]['id']
-type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; layerOrder: number; positionX: number; positionY: number; freeX: number; freeY: number; width: number; height: number; frameStyle: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'; frameColor: string; frameThickness: number; filterStyle: StyleId | null; filterIntensity: number }
+type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; layerOrder: number; cropPositions: Record<'grid' | 'stack' | 'free', { x: number; y: number }>; freeX: number; freeY: number; width: number; height: number; frameStyle: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'; frameColor: string; frameThickness: number; filterStyle: StyleId | null; filterIntensity: number }
 type TextOverlay = { value: string; font: string; size: number; color: string; opacity: number; outlineColor: string; outlineWidth: number; x: number; y: number; align: 'left' | 'center' | 'right' }
 
 function getStyleFilter(style: StyleId | null, intensity: number) {
@@ -123,8 +123,7 @@ function App() {
       rotation: 0,
       scale: 100,
       layerOrder: 0,
-      positionX: 0,
-      positionY: 0,
+      cropPositions: { grid: { x: 0, y: 0 }, stack: { x: 0, y: 0 }, free: { x: 0, y: 0 } },
       freeX: 0,
       freeY: 0,
       width: 46,
@@ -258,7 +257,7 @@ function App() {
       pinchDragRef.current = { id: photo.id, distance, scale: photo.scale }
       cropDragRef.current = null
     } else {
-      cropDragRef.current = { id: photo.id, pointerX: event.clientX, pointerY: event.clientY, positionX: photo.positionX, positionY: photo.positionY }
+      cropDragRef.current = { id: photo.id, pointerX: event.clientX, pointerY: event.clientY, positionX: photo.cropPositions[layout].x, positionY: photo.cropPositions[layout].y }
     }
   }
 
@@ -278,7 +277,7 @@ function App() {
     const deltaX = ((event.clientX - drag.pointerX) / bounds.width) * 100
     const deltaY = ((event.clientY - drag.pointerY) / bounds.height) * 100
     cropDragRef.current = { ...drag, pointerX: event.clientX, pointerY: event.clientY, positionX: drag.positionX + deltaX, positionY: drag.positionY + deltaY }
-    setPhotos((current) => current.map((photo) => photo.id === drag.id ? { ...photo, positionX: Math.max(-100, Math.min(100, drag.positionX + deltaX)), positionY: Math.max(-100, Math.min(100, drag.positionY + deltaY)) } : photo))
+    setPhotos((current) => current.map((photo) => photo.id === drag.id ? { ...photo, cropPositions: { ...photo.cropPositions, [layout]: { x: Math.max(-100, Math.min(100, drag.positionX + deltaX)), y: Math.max(-100, Math.min(100, drag.positionY + deltaY)) } } } : photo))
   }
 
   function handleCropPointerUp(event: React.PointerEvent<HTMLDivElement>) {
@@ -401,7 +400,7 @@ function App() {
         context.rect(imageCell.x, imageCell.y, imageCell.width, imageCell.height)
         context.clip()
       }
-      context.translate(imageCell.x + imageCell.width / 2 + (photo.positionX / 100) * imageCell.width, imageCell.y + imageCell.height / 2 + (photo.positionY / 100) * imageCell.height)
+      context.translate(imageCell.x + imageCell.width / 2 + (photo.cropPositions[layout].x / 100) * imageCell.width, imageCell.y + imageCell.height / 2 + (photo.cropPositions[layout].y / 100) * imageCell.height)
       context.rotate(photo.rotation * Math.PI / 180)
       context.scale(photo.scale / 100, photo.scale / 100)
       const fit = Math.min(imageCell.width / image.naturalWidth, imageCell.height / image.naturalHeight)
@@ -524,8 +523,8 @@ function App() {
                           <img src={photo.url} alt={photo.name} draggable={false} style={{
                             filter: (frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
                             position: 'absolute',
-                            left: `calc(50% + ${photo.positionX}%)`,
-                            top: `calc(50% + ${photo.positionY}%)`,
+                            left: `calc(50% + ${photo.cropPositions[layout].x}%)`,
+                            top: `calc(50% + ${photo.cropPositions[layout].y}%)`,
                             transform: `translate(-50%, -50%) rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
                           }} />
                         </div>
