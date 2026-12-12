@@ -819,3 +819,8 @@ button {
 .text-tool-section .text-align-options .tool-option {
   flex: 1 1 105px;
 }
+
+
+/* Spacing for template hint and selected-photo actions */
+.template-hint { margin: 8px 0 10px; }
+.photo-action-controls { margin-top: 10px; }
