@@ -162,6 +162,28 @@ function App() {
     dragRef.current = null
   }
 
+  function handleFreePhotoPointerDown(event: React.PointerEvent<HTMLSpanElement>, photo: PhotoItem) {
+    event.stopPropagation()
+    setSelectedPhotoId(photo.id)
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dragRef.current = { id: photo.id, pointerX: event.clientX, pointerY: event.clientY, positionX: photo.freeX, positionY: photo.freeY }
+  }
+
+  function handleFreePhotoPointerMove(event: React.PointerEvent<HTMLSpanElement>) {
+    const drag = dragRef.current
+    if (!drag) return
+    const bounds = event.currentTarget.parentElement?.parentElement?.getBoundingClientRect()
+    if (!bounds) return
+    const deltaX = ((event.clientX - drag.pointerX) / bounds.width) * 100
+    const deltaY = ((event.clientY - drag.pointerY) / bounds.height) * 100
+    dragRef.current = { ...drag, pointerX: event.clientX, pointerY: event.clientY, positionX: drag.positionX + deltaX, positionY: drag.positionY + deltaY }
+    setPhotos((current) => current.map((photo) => photo.id === drag.id ? {
+      ...photo,
+      freeX: Math.max(-27, Math.min(27, drag.positionX + deltaX)),
+      freeY: Math.max(-34, Math.min(34, drag.positionY + deltaY)),
+    } : photo))
+  }
+
   function handleCropPointerDown(event: React.PointerEvent<HTMLDivElement>, photo: PhotoItem) {
     event.stopPropagation()
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -403,7 +425,7 @@ function App() {
                       <button
                         type="button"
                         key={photo.id}
-                        className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''} photo-frame-${frameMode === 'all' ? frame : photo.frameStyle}`} style={{ '--photo-frame-size': `${frameMode === 'all' ? frameThickness : photo.frameThickness}px`, '--photo-frame-color': frameMode === 'all' ? frameColor : photo.frameColor, '--free-x': `${photo.freeX}%`, '--free-y': `${photo.freeY}%`, '--polaroid-bottom': `${(frameMode === 'all' ? frameThickness : photo.frameThickness) * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2)}px` } as React.CSSProperties}
+                        className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''} photo-frame-${frameMode === 'all' ? frame : photo.frameStyle}`} style={{ '--photo-frame-size': `${frameMode === 'all' ? frameThickness : photo.frameThickness}px`, '--photo-frame-color': frameMode === 'all' ? frameColor : photo.frameColor, '--free-x': `${photo.freeX}%`, '--free-y': `${photo.freeY}%`, '--free-base-x': `${(100 - Math.min(2, photos.length) * 46 - (Math.min(2, photos.length) - 1) * 3.25) / 2 + (index % Math.min(2, photos.length)) * 49.25 + 23 - 50}%`, '--free-base-y': `${(100 - Math.ceil(photos.length / Math.min(2, photos.length)) * 32 - (Math.ceil(photos.length / Math.min(2, photos.length)) - 1) * .73) / 2 + Math.floor(index / Math.min(2, photos.length)) * 32.73 + 16 - 50}%`, '--polaroid-bottom': `${(frameMode === 'all' ? frameThickness : photo.frameThickness) * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2)}px` } as React.CSSProperties}
                         onClick={() => setSelectedPhotoId(photo.id)}
                         onPointerDown={(event) => handlePhotoPointerDown(event, photo)}
                         onPointerMove={handlePhotoPointerMove}
@@ -420,6 +442,7 @@ function App() {
                             transform: `translate(-50%, -50%) rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
                           }} />
                         </div>
+                        {layout === 'free' && selectedPhotoId === photo.id && <span className="photo-move-handle" role="button" aria-label="Переместить фотографию" onPointerDown={(event) => handleFreePhotoPointerDown(event, photo)} onPointerMove={handleFreePhotoPointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp}>✥</span>}
                         {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
                       </button>
                     ))}
