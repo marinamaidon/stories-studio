@@ -717,8 +717,10 @@ function App() {
           <div className="project-manager" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 16 }}>
             <button className="tool-option" onClick={saveNamedCurrentProject}>Сохранить копию</button>
             <select className="font-select" aria-label="Сохранённые проекты" value={selectedSavedProjectId} onFocus={refreshSavedProjects} onChange={(event) => { setSelectedSavedProjectId(event.target.value); if (event.target.value) openSavedProject(event.target.value) }}>
-              <option value="">Мои проекты</option>
-              {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+              <option value="" disabled hidden>Мои проекты</option>
+              <optgroup label="Мои проекты">
+                {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+              </optgroup>
             </select>
             <button className="tool-option" onClick={renameSavedProject} disabled={!selectedSavedProjectId}>Переименовать</button>
             <button className="tool-option" onClick={removeSavedProject} disabled={!selectedSavedProjectId}>Удалить</button>
