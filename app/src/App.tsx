@@ -491,7 +491,7 @@ function App() {
       const photoFrameThickness = (frameMode === 'all' ? frameThickness : photo.frameThickness) * (width / 430)
       const bottomSpace = photoFrame === 'polaroid' ? photoFrameThickness * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2) : photoFrameThickness
       context.save()
-      context.fillStyle = photoFrame === 'polaroid' ? '#ffffff' : photoFrameColor
+      context.fillStyle = photoFrameColor
       if (photoFrame !== 'none') context.fillRect(cell.x, cell.y, cell.width, cell.height)
       if (photoFrame === 'double') {
         context.strokeStyle = photoFrameInnerColor
