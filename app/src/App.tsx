@@ -627,7 +627,7 @@ function App() {
                   <button className={template === 'focus' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('focus')} disabled={layout !== 'grid' || photos.length < 2}>Главное фото</button>
                   <button className={template === 'editorial' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('editorial')} disabled={layout !== 'grid' || photos.length < 2}>Журнал</button>
                 </div>
-                <p className="position-hint">Шаблоны доступны в режиме «Сетка». Они меняют только расположение фотографий.</p>
+                <p className="position-hint template-hint">Шаблоны доступны в режиме «Сетка». Они меняют только расположение фотографий.</p>
               </div>
 
               <div className="tool-section">
@@ -718,7 +718,7 @@ function App() {
                 <p className="selected-file-name">{selectedPhoto.name}</p>
                 <p className="position-hint">Перетаскивай фото, чтобы кадрировать. Масштаб меняется ползунком, кнопками или жестом двумя пальцами.</p>
                 <label className="range-control">Масштаб <output>{Math.round(selectedPhoto.scale)}%</output><input type="range" min="10" max="1000" value={selectedPhoto.scale} onChange={(event) => updateSelected({ scale: Number(event.target.value) })} /></label><div className="tool-options zoom-controls"><button className="tool-option" onClick={() => updateSelected({ scale: Math.max(10, selectedPhoto.scale / 1.15) })} aria-label="Уменьшить масштаб">−</button><button className="tool-option" onClick={() => updateSelected({ scale: Math.min(1000, selectedPhoto.scale * 1.15) })} aria-label="Увеличить масштаб">＋</button></div>
-                <div className="tool-options">
+                <div className="tool-options photo-action-controls">
                   <button className="tool-option" onClick={() => updateSelected({ rotation: selectedPhoto.rotation - 90 })}>↶ Повернуть</button>
                   <button className="tool-option danger-option" onClick={removeSelected}>Удалить фото</button>
                 </div>
