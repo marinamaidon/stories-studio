@@ -35,6 +35,10 @@ type SavedProject = {
   polaroidStyle: 'classic' | 'wide' | 'compact'
   textOverlay: TextOverlay | null
   stickers?: StickerItem[]
+  brightness?: number
+  blur?: number
+  contrast?: number
+  saturation?: number
 }
 
 function App() {
@@ -46,6 +50,10 @@ function App() {
   const [selectedPhotoId, setSelectedPhotoId] = useState<number | null>(null)
   const [selectedStyle, setSelectedStyle] = useState<StyleId | null>(null)
   const [filterIntensity, setFilterIntensity] = useState(70)
+  const [brightness, setBrightness] = useState(100)
+  const [blur, setBlur] = useState(0)
+  const [contrast, setContrast] = useState(100)
+  const [saturation, setSaturation] = useState(100)
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all')
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
   const [photoGap, setPhotoGap] = useState(10)
@@ -152,6 +160,10 @@ function App() {
         setSelectedPhotoId(saved.selectedPhotoId)
         setSelectedStyle(saved.selectedStyle)
         setFilterIntensity(saved.filterIntensity)
+        setBrightness(saved.brightness ?? 100)
+        setBlur(saved.blur ?? 0)
+        setContrast(saved.contrast ?? 100)
+        setSaturation(saved.saturation ?? 100)
         setFilterMode(saved.filterMode)
         setLayout(saved.layout)
         setPhotoGap(saved.photoGap)
@@ -212,7 +224,7 @@ function App() {
       saveProject(project).catch((error) => console.error('Не удалось сохранить проект:', error))
     }, 500)
     return () => window.clearTimeout(timeout)
-  }, [photos, selectedPhotoId, selectedStyle, filterIntensity, filterMode, layout, photoGap, template, frame, frameMode, framePanelMode, frameColor, frameInnerColor, frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor, canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay, stickers])
+  }, [photos, selectedPhotoId, selectedStyle, filterIntensity, brightness, blur, contrast, saturation, filterMode, layout, photoGap, template, frame, frameMode, framePanelMode, frameColor, frameInnerColor, frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor, canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay, stickers])
   useEffect(() => { if (photos.length <= 1 && filterMode !== 'all') setFilterMode('all') }, [photos.length, filterMode])
   useEffect(() => { if (photos.length <= 1 && layout !== 'grid') setLayout('grid') }, [photos.length, layout])
   useEffect(() => { if (photos.length <= 1 && framePanelMode !== 'canvas') setFramePanelMode('canvas') }, [photos.length, framePanelMode])
@@ -684,7 +696,7 @@ function App() {
       const fit = Math.min(imageCell.width / image.naturalWidth, imageCell.height / image.naturalHeight)
       const drawWidth = image.naturalWidth * fit
       const drawHeight = image.naturalHeight * fit
-      context.filter = photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity)
+      context.filter = [photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness}%)`, `blur(${blur}px)`, `contrast(${contrast}%)`, `saturate(${saturation}%)`].join(' ')
       context.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight)
       context.restore()
     }
@@ -854,7 +866,7 @@ function App() {
                       >
                         <div className="photo-image-viewport" onPointerDown={(event) => handleCropPointerDown(event, photo)} onPointerMove={handleCropPointerMove} onPointerUp={handleCropPointerUp} onPointerCancel={handleCropPointerUp}>
                           <img src={photo.url} alt={photo.name} draggable={false} style={{
-                            filter: (frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
+                            filter: [(frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness}%)`, `blur(${blur}px)`, `contrast(${contrast}%)`, `saturate(${saturation}%)`].join(' '),
                             position: 'absolute',
                             left: `calc(50% + ${photo.cropPositions[layout].x}%)`,
                             top: `calc(50% + ${photo.cropPositions[layout].y}%)`,
@@ -921,6 +933,14 @@ function App() {
                   </select>
                 </label>
                 {activeFilterStyle && <label className="range-control">Интенсивность <output>{activeFilterIntensity}%</output><input type="range" min="0" max="100" value={activeFilterIntensity} onChange={(event) => applyFilterIntensity(Number(event.target.value))} /></label>}
+                <div className="filter-adjustments">
+                  <strong>Ручная коррекция</strong>
+                  <label className="range-control">Яркость <output>{brightness}%</output><input type="range" min="50" max="150" value={brightness} onChange={(event) => setBrightness(Number(event.target.value))} /></label>
+                  <label className="range-control">Размытие <output>{blur}px</output><input type="range" min="0" max="8" step=".5" value={blur} onChange={(event) => setBlur(Number(event.target.value))} /></label>
+                  <label className="range-control">Контраст <output>{contrast}%</output><input type="range" min="50" max="150" value={contrast} onChange={(event) => setContrast(Number(event.target.value))} /></label>
+                  <label className="range-control">Насыщенность <output>{saturation}%</output><input type="range" min="0" max="180" value={saturation} onChange={(event) => setSaturation(Number(event.target.value))} /></label>
+                  <button className="tool-option" onClick={() => { setBrightness(100); setBlur(0); setContrast(100); setSaturation(100) }}>Сбросить коррекцию</button>
+                </div>
               </details>
 
               <details className="tool-section">
