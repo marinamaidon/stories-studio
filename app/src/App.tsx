@@ -714,7 +714,7 @@ function App() {
                   </select>
                 </label>
                 {framePanelMode === 'canvas' ? <>
-                  <p className="position-hint">Общая рамка охватывает весь холст и все фотографии.</p>
+                  <p className="position-hint frame-description">Общая рамка охватывает весь холст и все фотографии.</p>
                   {canvasFrame !== 'none' && <>
                     <label className="range-control">Толщина <output>{canvasFrameThickness}px</output><input type="range" min="2" max="60" value={canvasFrameThickness} onChange={(event) => setCanvasFrameThickness(Number(event.target.value))} /></label>
                     <ColorControl label="Внешний цвет" value={canvasFrameColor} onChange={setCanvasFrameColor} onPreview={setCanvasOuterPreview} className="frame-color-control" />
