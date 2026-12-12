@@ -435,17 +435,6 @@ function App() {
       context.restore()
     }
 
-    if (clearOutsideFrame && canvasFrame !== 'none' && canvasFrameInset > 0) {
-      const inset = canvasFrameInset * (width / 430)
-      context.save()
-      context.globalCompositeOperation = 'destination-out'
-      context.fillRect(0, 0, width, inset)
-      context.fillRect(0, height - inset, width, inset)
-      context.fillRect(0, inset, inset, height - inset * 2)
-      context.fillRect(width - inset, inset, inset, height - inset * 2)
-      context.restore()
-    }
-
     if (textOverlay?.value.trim()) {
       context.save()
       context.font = `700 ${textOverlay.size * (width / 430)}px ${textOverlay.font}`
@@ -464,6 +453,17 @@ function App() {
         if (textOverlay.outlineWidth > 0) context.strokeText(line, x, lineY)
         context.fillText(line, x, lineY, width * .88)
       })
+      context.restore()
+    }
+
+    if (clearOutsideFrame && canvasFrame !== 'none' && canvasFrameInset > 0) {
+      const inset = canvasFrameInset * (width / 430)
+      context.save()
+      context.globalCompositeOperation = 'destination-out'
+      context.fillRect(0, 0, width, inset)
+      context.fillRect(0, height - inset, width, inset)
+      context.fillRect(0, inset, inset, height - inset * 2)
+      context.fillRect(width - inset, inset, inset, height - inset * 2)
       context.restore()
     }
 
