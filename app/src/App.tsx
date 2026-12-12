@@ -1028,7 +1028,7 @@ function App() {
                   <strong>HSL · Общая коррекция цвета</strong>
                   <label className="range-control">Оттенок <output>{hslHue > 0 ? '+' : ''}{hslHue}°</output><input type="range" min="-180" max="180" value={hslHue} onChange={(event) => setHslHue(Number(event.target.value))} /></label>
                   <label className="range-control">Насыщенность HSL <output>{hslSaturation > 0 ? '+' : ''}{hslSaturation}</output><input type="range" min="-100" max="100" value={hslSaturation} onChange={(event) => setHslSaturation(Number(event.target.value))} /></label>
-                  <label className="range-control">Светлота HSL <output>{hslLightness > 0 ? '+' : ''}{hslLightness}</output><input type="range" min="-50" max="50" value={hslLightness > 0 ? '+' : ''}{hslLightness} onChange={(event) => setHslLightness(Number(event.target.value))} /></label>
+                  <label className="range-control">Светлота HSL <output>{hslLightness > 0 ? '+' : ''}{hslLightness}</output><input type="range" min="-50" max="50" value={hslLightness} onChange={(event) => setHslLightness(Number(event.target.value))} /></label>
                   <strong>Детализация</strong>
                   <label className="range-control">Зернистость <output>{grain}%</output><input type="range" min="0" max="100" value={grain} onChange={(event) => setGrain(Number(event.target.value))} /></label>
                   <label className="range-control">Резкость <output>{sharpness}%</output><input type="range" min="0" max="100" value={sharpness} onChange={(event) => setSharpness(Number(event.target.value))} /></label>
