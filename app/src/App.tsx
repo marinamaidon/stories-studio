@@ -148,8 +148,10 @@ function App() {
     if (!drag) return
     const bounds = event.currentTarget.parentElement?.getBoundingClientRect()
     if (!bounds) return
-    const deltaX = (event.movementX / bounds.width) * 100
-    const deltaY = (event.movementY / bounds.height) * 100
+    const deltaX = ((event.clientX - drag.pointerX) / bounds.width) * 100
+    const deltaY = ((event.clientY - drag.pointerY) / bounds.height) * 100
+    drag.pointerX = event.clientX
+    drag.pointerY = event.clientY
     setTextOverlay((current) => current ? {
       ...current,
       x: Math.max(-100, Math.min(200, current.x + deltaX)),
