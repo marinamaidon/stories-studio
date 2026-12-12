@@ -423,3 +423,7 @@ button {
 .canvas-photo:active { cursor: grabbing; }
 .canvas-photo img { pointer-events: none; user-select: none; }
 .position-hint { margin: -2px 0 10px; color: #827a72; font-size: 11px; line-height: 1.5; }
+
+
+.filter-mode-options { margin-bottom: 10px; }
+.filter-mode-options .tool-option { flex: 1 1 auto; }
