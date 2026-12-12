@@ -136,6 +136,11 @@ function App() {
 
   useEffect(() => {
     let cancelled = false
+    if (navigator.storage?.persist) {
+      navigator.storage.persist().catch((error) => {
+        console.warn('Не удалось закрепить локальное хранилище:', error)
+      })
+    }
     loadProject<SavedProject>().then((saved) => {
       if (cancelled) return
       if (saved) {
