@@ -783,3 +783,39 @@ button {
 
 .zoom-controls { margin-top: 8px; }
 .zoom-controls .tool-option { min-width: 42px; font-size: 18px; line-height: 1; }
+
+
+/* Clear spacing and responsive wrapping in text settings */
+.text-tool-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.text-tool-section > h4 { margin: 0; }
+.text-tool-section .story-text-input,
+.text-tool-section .range-control,
+.text-tool-section .text-style-row,
+.text-tool-section .text-align-options,
+.text-tool-section > .tool-option,
+.text-tool-section > .position-hint {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.text-tool-section .text-style-row {
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.text-tool-section .color-input-label,
+.text-tool-section .text-opacity-label {
+  min-width: 0;
+  flex: 1 1 140px;
+}
+.text-tool-section .text-align-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.text-tool-section .text-align-options .tool-option {
+  flex: 1 1 105px;
+}
