@@ -1,6 +1,6 @@
-type TemplateId = 'classic' | 'focus' | 'editorial'
+export type TemplateId = 'classic' | 'focus' | 'editorial'
 
-function getGridComposition(count: number, template: TemplateId, width: number, height: number, gap: number) {
+export function getGridComposition(count: number, template: TemplateId, width: number, height: number, gap: number) {
   const placements: { column: string; row: string }[] = []
   const cells: { x: number; y: number; width: number; height: number }[] = []
   if (template === 'focus' && count > 1) {
