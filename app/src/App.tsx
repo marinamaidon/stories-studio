@@ -693,14 +693,24 @@ function App() {
       context.restore()
     }
 
-    canvas.toBlob((blob) => {
+    canvas.toBlob(async (blob) => {
       if (!blob) return
+      const file = new File([blob], 'stories-studio-story.png', { type: 'image/png' })
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'Stories Studio', text: 'Моя история' })
+          return
+        } catch (error) {
+          if (error instanceof DOMException && error.name === 'AbortError') return
+          console.error('Не удалось открыть меню «Поделиться»:', error)
+        }
+      }
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = 'stories-studio-story.png'
+      link.download = file.name
       link.click()
-      URL.revokeObjectURL(url)
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     }, 'image/png')
   }
 
