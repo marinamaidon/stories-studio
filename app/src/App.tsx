@@ -281,13 +281,6 @@ function App() {
     setPhotos((current) => current.map((photo) => photo.id === drag.id ? { ...photo, positionX: Math.max(-100, Math.min(100, drag.positionX + deltaX)), positionY: Math.max(-100, Math.min(100, drag.positionY + deltaY)) } : photo))
   }
 
-  function handleCropWheel(event: React.WheelEvent<HTMLDivElement>, photo: PhotoItem) {
-    event.preventDefault()
-    event.stopPropagation()
-    const factor = event.deltaY < 0 ? 1.08 : 0.92
-    setPhotos((current) => current.map((item) => item.id === photo.id ? { ...item, scale: Math.max(10, Math.min(1000, item.scale * factor)) } : item))
-  }
-
   function handleCropPointerUp(event: React.PointerEvent<HTMLDivElement>) {
     cropPointersRef.current.delete(event.pointerId)
     if (cropPointersRef.current.size < 2) pinchDragRef.current = null
@@ -527,7 +520,7 @@ function App() {
                         onPointerCancel={handlePhotoPointerUp}
                         aria-label={`Выбрать фото ${index + 1}: ${photo.name}. Перетаскивай, чтобы изменить кадрирование.`}
                       >
-                        <div className="photo-image-viewport" onPointerDown={(event) => handleCropPointerDown(event, photo)} onPointerMove={handleCropPointerMove} onPointerUp={handleCropPointerUp} onPointerCancel={handleCropPointerUp} onWheelCapture={(event) => handleCropWheel(event, photo)}>
+                        <div className="photo-image-viewport" onPointerDown={(event) => handleCropPointerDown(event, photo)} onPointerMove={handleCropPointerMove} onPointerUp={handleCropPointerUp} onPointerCancel={handleCropPointerUp}>
                           <img src={photo.url} alt={photo.name} draggable={false} style={{
                             filter: (frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
                             position: 'absolute',
@@ -644,8 +637,8 @@ function App() {
               {selectedPhoto && <div className="tool-section">
                 <h4>Выбранная фотография</h4>
                 <p className="selected-file-name">{selectedPhoto.name}</p>
-                <p className="position-hint">Перетаскивай фото, чтобы кадрировать. Колёсико мыши или жест двумя пальцами меняют масштаб изображения.</p>
-                <label className="range-control">Масштаб <output>{Math.round(selectedPhoto.scale)}%</output><input type="range" min="10" max="1000" value={selectedPhoto.scale} onChange={(event) => updateSelected({ scale: Number(event.target.value) })} /></label>
+                <p className="position-hint">Перетаскивай фото, чтобы кадрировать. Масштаб меняется ползунком, кнопками или жестом двумя пальцами.</p>
+                <label className="range-control">Масштаб <output>{Math.round(selectedPhoto.scale)}%</output><input type="range" min="10" max="1000" value={selectedPhoto.scale} onChange={(event) => updateSelected({ scale: Number(event.target.value) })} /></label><div className="tool-options zoom-controls"><button className="tool-option" onClick={() => updateSelected({ scale: Math.max(10, selectedPhoto.scale / 1.15) })} aria-label="Уменьшить масштаб">−</button><button className="tool-option" onClick={() => updateSelected({ scale: Math.min(1000, selectedPhoto.scale * 1.15) })} aria-label="Увеличить масштаб">＋</button></div>
                 <div className="tool-options">
                   <button className="tool-option" onClick={() => updateSelected({ rotation: selectedPhoto.rotation - 90 })}>↶ Повернуть</button>
                   <button className="tool-option danger-option" onClick={removeSelected}>Удалить фото</button>
