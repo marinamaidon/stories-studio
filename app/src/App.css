@@ -382,7 +382,8 @@ button {
   position: relative;
   cursor: pointer;
 }
-.canvas-photo img { width: 100%; height: 100%; display: block; object-fit: cover; transition: filter .2s ease, transform .2s ease; }
+.canvas-photo img { width: 100%; height: 100%; display: block; object-fit: cover; transition: filter .2s ease; }
+.canvas-photo:active img { transition: none; }
 .canvas-photo.is-selected { border-color: #9a7257; }
 .photo-selection-label { position: absolute; left: 7px; bottom: 7px; padding: 4px 7px; background: rgba(41, 37, 33, .72); color: white; font-size: 10px; }
 .frame-white { padding: 18px; background: #fff; }
@@ -516,11 +517,11 @@ button {
   padding: var(--frame-size, 14px);
 }
 .frame-polaroid {
-  padding: var(--frame-size, 14px) var(--frame-size, 14px) calc(var(--frame-size, 14px) * 2.8);
+  padding: var(--frame-size, 14px) var(--frame-size, 14px) calc(var(--frame-size, 14px) * 4.2);
 }
 .frame-polaroid.polaroid-wide {
-  padding-bottom: calc(var(--frame-size, 14px) * 4.8);
+  padding-bottom: calc(var(--frame-size, 14px) * 6);
 }
 .frame-polaroid.polaroid-compact {
-  padding-bottom: calc(var(--frame-size, 14px) * 1.8);
+  padding-bottom: calc(var(--frame-size, 14px) * 2.5);
 }
