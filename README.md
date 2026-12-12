@@ -19,7 +19,7 @@ Build one reusable story editor core, starting as a responsive web app/PWA. Late
 - Export at 1080×1920 (9:16) as PNG/JPEG.
 - Local editable project storage and recovery of unfinished work.
 
-See docs/PROJECT_BRIEF.md for requirements and docs/DECISIONS_AND_ROADMAP.md for implementation choices.
+See [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md) for shared interface, spacing, frame, and color-picker rules. See docs/PROJECT_BRIEF.md for requirements and docs/DECISIONS_AND_ROADMAP.md for implementation choices.
 
 ## Initial development setup
 Windows requirements: Node.js LTS, Git for Windows and Visual Studio Code.
