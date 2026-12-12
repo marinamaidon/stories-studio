@@ -12,11 +12,31 @@ const styles = [
 
 type StyleId = (typeof styles)[number]['id']
 
+function getStyleFilter(style: StyleId, intensity: number) {
+  const strength = intensity / 100
+
+  switch (style) {
+    case 'editorial':
+      return `contrast(${1 + 0.12 * strength}) saturate(${1 - 0.18 * strength}) brightness(${1 + 0.03 * strength})`
+    case 'film':
+      return `sepia(${0.28 * strength}) contrast(${1 + 0.08 * strength}) saturate(${1 - 0.22 * strength})`
+    case 'minimal':
+      return `saturate(${1 - 0.65 * strength}) brightness(${1 + 0.08 * strength}) contrast(${1 - 0.06 * strength})`
+    case 'scrapbook':
+      return `sepia(${0.18 * strength}) saturate(${1 + 0.18 * strength}) contrast(${1 - 0.08 * strength})`
+    case 'art':
+      return `saturate(${1 + 0.45 * strength}) contrast(${1 + 0.18 * strength}) hue-rotate(${-8 * strength}deg)`
+    case 'colorful':
+      return `saturate(${1 + 0.65 * strength}) contrast(${1 + 0.06 * strength})`
+  }
+}
+
 function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [photoName, setPhotoName] = useState('')
   const [selectedStyle, setSelectedStyle] = useState<StyleId | null>(null)
+  const [filterIntensity, setFilterIntensity] = useState(70)
 
   useEffect(() => {
     return () => {
@@ -38,6 +58,7 @@ function App() {
     setPhotoUrl(nextUrl)
     setPhotoName(file.name)
     setSelectedStyle(null)
+    setFilterIntensity(70)
     event.target.value = ''
   }
 
@@ -86,11 +107,32 @@ function App() {
           </div>
           <div className="photo-preview">
             <img
-              className={selectedStyle ? `photo-image filter-${selectedStyle}` : 'photo-image'}
+              className="photo-image"
+              style={{ filter: selectedStyle ? getStyleFilter(selectedStyle, filterIntensity) : 'none' }}
               src={photoUrl}
               alt="Предварительный просмотр выбранной фотографии"
             />
           </div>
+          {selectedStyle && (
+            <div className="intensity-control">
+              <div className="intensity-label">
+                <label htmlFor="filter-intensity">Интенсивность фильтра</label>
+                <output htmlFor="filter-intensity">{filterIntensity}%</output>
+              </div>
+              <input
+                id="filter-intensity"
+                type="range"
+                min="0"
+                max="100"
+                value={filterIntensity}
+                onChange={(event) => setFilterIntensity(Number(event.target.value))}
+              />
+              <div className="intensity-scale">
+                <span>Мягче</span>
+                <span>Сильнее</span>
+              </div>
+            </div>
+          )}
           {selectedStyle && (
             <p className="active-style">Применён стиль: {styles.find((style) => style.id === selectedStyle)?.name}</p>
           )}
