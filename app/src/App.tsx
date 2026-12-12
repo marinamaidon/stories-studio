@@ -366,7 +366,6 @@ function App() {
       }
     })
     if (previewItems.length !== photos.length) return
-    const cells = previewItems.map((item) => item.cell)
 
     const exportItems = photos.map((photo, index) => ({ photo, ...previewItems[index] })).sort((a, b) => a.photo.layerOrder - b.photo.layerOrder)
     for (const { photo, cell, imageCell } of exportItems) {
@@ -380,7 +379,6 @@ function App() {
       const photoFrameColor = frameMode === 'all' ? frameColor : photo.frameColor
       const photoFrameInnerColor = frameMode === 'all' ? frameInnerColor : photo.frameInnerColor
       const photoFrameThickness = (frameMode === 'all' ? frameThickness : photo.frameThickness) * scaleX
-      const bottomSpace = photoFrame === 'none' ? 0 : photoFrame === 'polaroid' ? photoFrameThickness * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2) : photoFrameThickness
       context.save()
       context.fillStyle = photoFrameColor
       if (photoFrame !== 'none') context.fillRect(cell.x, cell.y, cell.width, cell.height)
