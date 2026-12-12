@@ -278,7 +278,7 @@ function App() {
 
               <div className="tool-section">
                 <h4>Текст на истории</h4>
-                {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: '', font: textFonts[0].value, size: 34, color: '#000000', opacity: 100, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
+                {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: 'Твоя надпись', font: textFonts[0].value, size: 34, color: '#000000', opacity: 100, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
                   <textarea className="story-text-input" value={textOverlay.value} onFocus={() => { if (textOverlay.value === 'Твоя надпись') setTextOverlay({ ...textOverlay, value: '' }) }} onChange={(event) => setTextOverlay({ ...textOverlay, value: event.target.value })} placeholder="Напиши что-нибудь..." rows={3} />
                   <label className="range-control">Шрифт<select className="font-select" value={textOverlay.font} onChange={(event) => setTextOverlay({ ...textOverlay, font: event.target.value })}>{textFonts.map((font) => <option key={font.label} value={font.value}>{font.label}</option>)}</select></label>
                   <label className="range-control">Размер <output>{textOverlay.size}</output><input type="range" min="14" max="72" value={textOverlay.size} onChange={(event) => setTextOverlay({ ...textOverlay, size: Number(event.target.value) })} /></label>
