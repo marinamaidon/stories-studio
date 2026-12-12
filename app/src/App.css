@@ -298,3 +298,42 @@ button {
     font-size: 22px;
   }
 }
+
+
+.intensity-control {
+  margin-top: 22px;
+  padding: 18px 2px 4px;
+  border-top: 1px solid #eee7df;
+}
+
+.intensity-label,
+.intensity-scale {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.intensity-label {
+  color: #39332e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.intensity-label output {
+  color: #9a8170;
+  font-variant-numeric: tabular-nums;
+}
+
+.intensity-control input[type='range'] {
+  display: block;
+  width: 100%;
+  margin: 16px 0 8px;
+  accent-color: #786252;
+  cursor: pointer;
+}
+
+.intensity-scale {
+  color: #9a8170;
+  font-size: 11px;
+}
