@@ -1092,3 +1092,22 @@ button {
 .tool-section-disabled {
   opacity: .48;
 }
+
+/* Adjustable collage spacing and seamless two-color frames */
+.range-control.control-disabled {
+  opacity: .45;
+}
+.range-control input:disabled {
+  cursor: not-allowed;
+}
+.canvas-photo.photo-frame-double {
+  border-color: transparent;
+  box-shadow:
+    inset 0 0 0 2px var(--photo-frame-color, #fff),
+    inset 0 0 0 var(--photo-frame-size, 14px) var(--photo-frame-inner-color, #8d7562);
+}
+.canvas-frame-double {
+  border: calc(var(--canvas-frame-size, 18px) / 2) solid var(--canvas-frame-color, #fff);
+  outline: none;
+  box-shadow: inset 0 0 0 calc(var(--canvas-frame-size, 18px) / 2) var(--canvas-frame-inner-color, #8d7562);
+}
