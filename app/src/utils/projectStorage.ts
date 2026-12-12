@@ -117,6 +117,35 @@ export async function loadNamedProject<T>(id: string): Promise<T | null> {
   }
 }
 
+export async function renameNamedProject(id: string, name: string): Promise<void> {
+  const database = await openDatabase()
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, 'readwrite')
+      const store = transaction.objectStore(STORE_NAME)
+      const key = `${PROJECT_PREFIX}${id}`
+      const request = store.get(key)
+
+      request.onsuccess = () => {
+        const project = request.result as StoredProject<unknown> | undefined
+        if (!project) {
+          transaction.abort()
+          reject(new Error('Сохранённый проект не найден.'))
+          return
+        }
+        store.put({ ...project, name, updatedAt: Date.now() }, key)
+      }
+      request.onerror = () => reject(request.error ?? new Error('Не удалось найти проект для переименования.'))
+      transaction.oncomplete = () => resolve()
+      transaction.onerror = () => reject(transaction.error ?? new Error('Не удалось переименовать проект.'))
+      transaction.onabort = () => reject(transaction.error ?? new Error('Переименование проекта отменено.'))
+    })
+  } finally {
+    database.close()
+  }
+}
+
 export async function deleteNamedProject(id: string): Promise<void> {
   const database = await openDatabase()
 
