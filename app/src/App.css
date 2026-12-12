@@ -360,7 +360,7 @@ button {
   padding: 10px;
   display: grid;
   gap: 7px;
-  overflow: hidden;
+  overflow: visible;
   background: #eee9e2;
   position: relative;
   box-shadow: 0 8px 28px rgba(48, 39, 31, .12);
