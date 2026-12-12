@@ -416,3 +416,10 @@ button {
   .story-canvas { max-width: min(100%, 340px); }
   .editor-tools { gap: 16px; }
 }
+
+
+/* Direct photo crop positioning */
+.canvas-photo { touch-action: none; user-select: none; cursor: grab; }
+.canvas-photo:active { cursor: grabbing; }
+.canvas-photo img { pointer-events: none; user-select: none; }
+.position-hint { margin: -2px 0 10px; color: #827a72; font-size: 11px; line-height: 1.5; }
