@@ -773,13 +773,6 @@ function App() {
       )}
 
       {uploadModalOpen && <div className="upload-modal-backdrop" role="presentation" onClick={() => setUploadModalOpen(false)}><div className="upload-modal" role="alertdialog" aria-modal="true" aria-labelledby="upload-modal-title" onClick={(event) => event.stopPropagation()}><h3 id="upload-modal-title">Максимум 6 фотографий</h3><p>{uploadNotice}</p><button className="upload-modal-button" onClick={() => { setUploadModalOpen(false); setUploadNotice('') }}>Понятно</button></div></div>}
-      <section className="styles">
-        <h3>Выбери настроение</h3>
-        <p className="styles-description">Шесть визуальных направлений для твоих историй.</p>
-        <div className="style-list">
-          {styles.map((style) => <button key={style.id} type="button" className={`style-card ${style.id}${selectedStyle === style.id ? ' selected' : ''}`} onClick={() => applyFilterStyle(style.id)} aria-pressed={activeFilterStyle === style.id}>{style.name}</button>)}
-        </div>
-      </section>
     </main>
   )
 }
