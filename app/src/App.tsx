@@ -64,12 +64,12 @@ function App() {
   const [previewMode, setPreviewMode] = useState<'canvas' | 'iphone'>('canvas')
 
   const photosRef = useRef<PhotoItem[]>([])
-  const dragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
-  const cropDragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
+  const dragRef = useRef<{ id: number; pointerId: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
+  const cropDragRef = useRef<{ id: number; pointerId: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
   const textDragRef = useRef<{ pointerX: number; pointerY: number; x: number; y: number } | null>(null)
-  const resizeDragRef = useRef<{ id: number; pointerX: number; pointerY: number; width: number; height: number; corner: string } | null>(null)
-  const cropPointersRef = useRef<Map<number, { x: number; y: number }>>(new Map())
-  const pinchDragRef = useRef<{ id: number; distance: number; scale: number } | null>(null)
+  const resizeDragRef = useRef<{ id: number; pointerId: number; pointerX: number; pointerY: number; width: number; height: number; corner: string } | null>(null)
+  const cropPointersRef = useRef<Map<number, { x: number; y: number; photoId: number }>>(new Map())
+  const pinchDragRef = useRef<{ id: number; distance: number; scale: number; pointerIds: [number, number] } | null>(null)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
 
@@ -157,6 +157,7 @@ function App() {
     event.currentTarget.setPointerCapture(event.pointerId)
     dragRef.current = {
       id: photo.id,
+      pointerId: event.pointerId,
       pointerX: event.clientX,
       pointerY: event.clientY,
       positionX: layout === 'free' ? photo.freeX : photo.cropPositions[layout].x,
@@ -166,12 +167,11 @@ function App() {
 
   function handlePhotoPointerMove(event: React.PointerEvent<HTMLButtonElement>) {
     const drag = dragRef.current
-    if (!drag) return
+    if (!drag || drag.pointerId !== event.pointerId) return
     const bounds = layout === 'free' ? event.currentTarget.parentElement?.getBoundingClientRect() ?? event.currentTarget.getBoundingClientRect() : event.currentTarget.getBoundingClientRect()
-    const deltaScreenX = event.clientX - drag.pointerX
-    const deltaScreenY = event.clientY - drag.pointerY
-    const deltaX = (deltaScreenX / bounds.width) * 100
-    const deltaY = (deltaScreenY / bounds.height) * 100
+    if (!bounds.width || !bounds.height) return
+    const deltaX = ((event.clientX - drag.pointerX) / bounds.width) * 100
+    const deltaY = ((event.clientY - drag.pointerY) / bounds.height) * 100
     setPhotos((current) => current.map((photo) => photo.id === drag.id ? (layout === 'free' ? {
       ...photo,
       freeX: Math.max(-45, Math.min(45, drag.positionX + deltaX)),
@@ -182,21 +182,23 @@ function App() {
     }) : photo))
   }
 
-  function handlePhotoPointerUp() {
-    dragRef.current = null
-    resizeDragRef.current = null
+  function handlePhotoPointerUp(event: React.PointerEvent<HTMLElement>) {
+    event.stopPropagation()
+    if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null
+    if (resizeDragRef.current?.pointerId === event.pointerId) resizeDragRef.current = null
   }
 
   function handleResizePointerDown(event: React.PointerEvent<HTMLSpanElement>, photo: PhotoItem, corner: string) {
     event.stopPropagation()
     event.currentTarget.setPointerCapture(event.pointerId)
     setSelectedPhotoId(photo.id)
-    resizeDragRef.current = { id: photo.id, pointerX: event.clientX, pointerY: event.clientY, width: photo.width, height: photo.height, corner }
+    resizeDragRef.current = { id: photo.id, pointerId: event.pointerId, pointerX: event.clientX, pointerY: event.clientY, width: photo.width, height: photo.height, corner }
   }
 
   function handleResizePointerMove(event: React.PointerEvent<HTMLSpanElement>) {
+    event.stopPropagation()
     const drag = resizeDragRef.current
-    if (!drag) return
+    if (!drag || drag.pointerId !== event.pointerId) return
     const bounds = event.currentTarget.parentElement?.parentElement?.getBoundingClientRect()
     if (!bounds) return
     const dx = ((event.clientX - drag.pointerX) / bounds.width) * 100
@@ -222,12 +224,13 @@ function App() {
     event.stopPropagation()
     setSelectedPhotoId(photo.id)
     event.currentTarget.setPointerCapture(event.pointerId)
-    dragRef.current = { id: photo.id, pointerX: event.clientX, pointerY: event.clientY, positionX: photo.freeX, positionY: photo.freeY }
+    dragRef.current = { id: photo.id, pointerId: event.pointerId, pointerX: event.clientX, pointerY: event.clientY, positionX: photo.freeX, positionY: photo.freeY }
   }
 
   function handleFreePhotoPointerMove(event: React.PointerEvent<HTMLSpanElement>) {
+    event.stopPropagation()
     const drag = dragRef.current
-    if (!drag) return
+    if (!drag || drag.pointerId !== event.pointerId) return
     const bounds = event.currentTarget.parentElement?.parentElement?.getBoundingClientRect()
     if (!bounds) return
     const deltaX = ((event.clientX - drag.pointerX) / bounds.width) * 100
@@ -249,33 +252,46 @@ function App() {
     event.stopPropagation()
     event.currentTarget.setPointerCapture(event.pointerId)
     setSelectedPhotoId(photo.id)
-    cropPointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    const existingPointers = Array.from(cropPointersRef.current.entries())
+    if (existingPointers.some(([, point]) => point.photoId !== photo.id)) {
+      cropPointersRef.current.clear()
+      pinchDragRef.current = null
+      cropDragRef.current = null
+    }
+    cropPointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY, photoId: photo.id })
     if (cropPointersRef.current.size === 2) {
-      const points = Array.from(cropPointersRef.current.values())
-      const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y)
-      pinchDragRef.current = { id: photo.id, distance, scale: photo.scale }
+      const pointerIds = Array.from(cropPointersRef.current.keys()) as [number, number]
+      const first = cropPointersRef.current.get(pointerIds[0])!
+      const second = cropPointersRef.current.get(pointerIds[1])!
+      const distance = Math.hypot(second.x - first.x, second.y - first.y)
+      pinchDragRef.current = { id: photo.id, distance, scale: photo.scale, pointerIds }
       cropDragRef.current = null
     } else {
-      cropDragRef.current = { id: photo.id, pointerX: event.clientX, pointerY: event.clientY, positionX: photo.cropPositions[layout].x, positionY: photo.cropPositions[layout].y }
+      cropDragRef.current = { id: photo.id, pointerId: event.pointerId, pointerX: event.clientX, pointerY: event.clientY, positionX: photo.cropPositions[layout].x, positionY: photo.cropPositions[layout].y }
     }
   }
 
   function handleCropPointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (cropPointersRef.current.has(event.pointerId)) cropPointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    event.stopPropagation()
+    const point = cropPointersRef.current.get(event.pointerId)
+    if (!point) return
+    cropPointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY, photoId: point.photoId })
     const pinch = pinchDragRef.current
-    if (pinch && cropPointersRef.current.size >= 2) {
-      const points = Array.from(cropPointersRef.current.values())
-      const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y)
+    if (pinch && pinch.pointerIds.every((pointerId) => cropPointersRef.current.has(pointerId))) {
+      const first = cropPointersRef.current.get(pinch.pointerIds[0])!
+      const second = cropPointersRef.current.get(pinch.pointerIds[1])!
+      const distance = Math.hypot(second.x - first.x, second.y - first.y)
       const nextScale = Math.max(10, Math.min(1000, pinch.scale * distance / Math.max(1, pinch.distance)))
       setPhotos((current) => current.map((photo) => photo.id === pinch.id ? { ...photo, scale: nextScale } : photo))
       return
     }
     const drag = cropDragRef.current
-    if (!drag) return
+    if (!drag || drag.pointerId !== event.pointerId) return
     const bounds = event.currentTarget.getBoundingClientRect()
+    if (!bounds.width || !bounds.height) return
     const deltaX = ((event.clientX - drag.pointerX) / bounds.width) * 100
     const deltaY = ((event.clientY - drag.pointerY) / bounds.height) * 100
-    const activePhoto = photos.find((photo) => photo.id === drag.id)
+    const activePhoto = photosRef.current.find((photo) => photo.id === drag.id)
     if (!activePhoto) return
     const panLimit = Math.max(100, (activePhoto.scale - 100) / 2)
     const nextX = Math.max(-panLimit, Math.min(panLimit, drag.positionX + deltaX))
@@ -285,9 +301,22 @@ function App() {
   }
 
   function handleCropPointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    event.stopPropagation()
+    const pinch = pinchDragRef.current
     cropPointersRef.current.delete(event.pointerId)
-    if (cropPointersRef.current.size < 2) pinchDragRef.current = null
-    cropDragRef.current = null
+    if (pinch?.pointerIds.includes(event.pointerId)) {
+      pinchDragRef.current = null
+      cropDragRef.current = null
+      const remaining = Array.from(cropPointersRef.current.entries()).find(([, point]) => point.photoId === pinch.id)
+      if (remaining) {
+        const [pointerId, point] = remaining
+        const photo = photosRef.current.find((item) => item.id === pinch.id)
+        const position = photo?.cropPositions[layout] ?? { x: 0, y: 0 }
+        cropDragRef.current = { id: pinch.id, pointerId, pointerX: point.x, pointerY: point.y, positionX: position.x, positionY: position.y }
+      }
+    } else if (cropDragRef.current?.pointerId === event.pointerId) {
+      cropDragRef.current = null
+    }
   }
 
   function startNewStory() {
