@@ -12,7 +12,7 @@ const styles = [
 
 type StyleId = (typeof styles)[number]['id']
 type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; positionX: number; positionY: number; filterStyle: StyleId | null; filterIntensity: number }
-type TextOverlay = { value: string; font: string; size: number; color: string; opacity: number; x: number; y: number; align: 'left' | 'center' | 'right' }
+type TextOverlay = { value: string; font: string; size: number; color: string; opacity: number; outlineColor: string; outlineWidth: number; x: number; y: number; align: 'left' | 'center' | 'right' }
 
 function getStyleFilter(style: StyleId | null, intensity: number) {
   if (!style) return 'none'
@@ -28,13 +28,19 @@ function getStyleFilter(style: StyleId | null, intensity: number) {
 }
 
 const textFonts = [
-  { label: 'Playfair Display', value: "'Playfair Display', Georgia, serif" },
-  { label: 'Cormorant', value: "'Cormorant Garamond', Georgia, serif" },
-  { label: 'Caveat', value: "'Caveat', cursive" },
-  { label: 'Montserrat', value: "'Montserrat', Arial, sans-serif" },
-  { label: 'DM Sans', value: "'DM Sans', Arial, sans-serif" },
+  { label: 'Playfair Display · элегантный', value: "'Playfair Display', Georgia, serif" },
+  { label: 'Prata · журнальный', value: "'Prata', Georgia, serif" },
+  { label: 'Cormorant Garamond · контрастный', value: "'Cormorant Garamond', Georgia, serif" },
+  { label: 'Lora · книжный', value: "'Lora', Georgia, serif" },
+  { label: 'Manrope · современный', value: "'Manrope', Arial, sans-serif" },
+  { label: 'Montserrat · геометрический', value: "'Montserrat', Arial, sans-serif" },
+  { label: 'Oswald · узкий акцентный', value: "'Oswald', Arial, sans-serif" },
+  { label: 'Unbounded · графичный', value: "'Unbounded', Arial, sans-serif" },
+  { label: 'Comfortaa · округлый', value: "'Comfortaa', Arial, sans-serif" },
+  { label: 'Caveat · рукописный', value: "'Caveat', cursive" },
+  { label: 'Bad Script · каллиграфия', value: "'Bad Script', cursive" },
 ]
-const framePalette = ['#242321', '#f7f2e9', '#c77b68', '#b7a0bd', '#8e9b82', '#d5a84f', '#7d91a8', '#ffffff']
+
 
 function hexToRgba(hex: string, alpha: number) {
   const value = hex.replace('#', '')
@@ -52,9 +58,8 @@ function App() {
   const [filterIntensity, setFilterIntensity] = useState(70)
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all')
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
-  const [frame, setFrame] = useState<'none' | 'white' | 'black' | 'cream' | 'color' | 'double' | 'rounded' | 'film' | 'polaroid'>('none')
-  const [frameColor, setFrameColor] = useState('#c77b68')
-  const [frameIntensity, setFrameIntensity] = useState(100)
+  const [frame, setFrame] = useState<'none' | 'double' | 'square' | 'rounded' | 'polaroid'>('none')
+  const [frameColor, setFrameColor] = useState('#ffffff')
   const [frameThickness, setFrameThickness] = useState(14)
   const [polaroidStyle, setPolaroidStyle] = useState<'classic' | 'wide' | 'compact'>('classic')
   const [textOverlay, setTextOverlay] = useState<TextOverlay | null>(null)
@@ -195,7 +200,7 @@ function App() {
             <span>{photos.length} / 6 фото</span>
           </div>
           <div className="editor-layout">
-            <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-${frame} polaroid-${polaroidStyle}`} style={{ '--frame-size': `${frameThickness}px`, ...(frame === 'color' ? { backgroundColor: hexToRgba(frameColor, frameIntensity / 100) } : {}) } as React.CSSProperties}>
+            <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-${frame} polaroid-${polaroidStyle}`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor } as React.CSSProperties}>
               {photos.map((photo, index) => (
                 <button
                   type="button"
@@ -209,14 +214,14 @@ function App() {
                   aria-label={`Выбрать фото ${index + 1}: ${photo.name}. Перетаскивай, чтобы изменить кадрирование.`}
                 >
                   <img src={photo.url} alt={photo.name} draggable={false} style={{
-                    filter: getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
+                    filter: frame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
                     objectPosition: `${photo.positionX}% ${photo.positionY}%`,
                     transform: `rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
                   }} />
                   {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
                 </button>
               ))}
-              {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, color: textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
+              {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, color: textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align, WebkitTextStroke: `${textOverlay.outlineWidth}px ${textOverlay.outlineColor}` }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
               {photos.length === 0 && <span>Твоя история 9:16</span>}
             </div>
 
@@ -247,17 +252,14 @@ function App() {
                 <h4>Рамка</h4>
                 <div className="tool-options">
                   <button className={frame === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('none')}>Нет</button>
-                  <button className={frame === 'white' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('white')}>Белая</button>
-                  <button className={frame === 'black' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('black')}>Чёрная</button>
-                  <button className={frame === 'cream' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('cream')}>Кремовая</button>
-                  <button className={frame === 'color' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('color')}>Цветная</button>
                   <button className={frame === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('double')}>Двойная</button>
+                  <button className={frame === 'square' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('square')}>Квадратная</button>
                   <button className={frame === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('rounded')}>Скруглённая</button>
-                  <button className={frame === 'film' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('film')}>Film</button>
                   <button className={frame === 'polaroid' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('polaroid')}>Polaroid</button>
                 </div>
                 {frame !== 'none' && <>
                   <label className="range-control">Толщина рамки <output>{frameThickness}px</output><input type="range" min="2" max="42" value={frameThickness} onChange={(event) => setFrameThickness(Number(event.target.value))} /></label>
+                  {frame !== 'polaroid' && <label className="color-input-label frame-color-control">Цвет рамки <input type="color" value={frameColor} onChange={(event) => setFrameColor(event.target.value)} /></label>}
                 </>}
                 {frame === 'polaroid' && <>
                   <p className="palette-label">Вариант Polaroid</p>
@@ -267,22 +269,17 @@ function App() {
                     <button className={polaroidStyle === 'compact' ? 'tool-option active' : 'tool-option'} onClick={() => setPolaroidStyle('compact')}>Компактная</button>
                   </div>
                 </>}
-                {frame === 'color' && <>
-                  <p className="palette-label">Цвет рамки</p>
-                  <div className="frame-palette">
-                    {framePalette.map((color) => <button key={color} type="button" className={frameColor === color ? 'palette-swatch active' : 'palette-swatch'} style={{ backgroundColor: color }} onClick={() => setFrameColor(color)} aria-label={`Выбрать цвет ${color}`} title={color} />)}
-                  </div>
-                  <label className="range-control">Интенсивность цвета <output>{frameIntensity}%</output><input type="range" min="10" max="100" value={frameIntensity} onChange={(event) => setFrameIntensity(Number(event.target.value))} /></label>
-                </>}
+
               </div>
 
               <div className="tool-section">
                 <h4>Текст на истории</h4>
-                {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: 'Твоя надпись', font: textFonts[0].value, size: 34, color: '#000000', opacity: 100, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
+                {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: 'Твоя надпись', font: textFonts[0].value, size: 44, color: '#000000', opacity: 100, outlineColor: '#ffffff', outlineWidth: 0, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
                   <textarea className="story-text-input" value={textOverlay.value} onFocus={() => { if (textOverlay.value === 'Твоя надпись') setTextOverlay({ ...textOverlay, value: '' }) }} onChange={(event) => setTextOverlay({ ...textOverlay, value: event.target.value })} placeholder="Напиши что-нибудь..." rows={3} />
                   <label className="range-control">Шрифт<select className="font-select" value={textOverlay.font} onChange={(event) => setTextOverlay({ ...textOverlay, font: event.target.value })}>{textFonts.map((font) => <option key={font.label} value={font.value}>{font.label}</option>)}</select></label>
                   <label className="range-control">Размер <output>{textOverlay.size}</output><input type="range" min="14" max="72" value={textOverlay.size} onChange={(event) => setTextOverlay({ ...textOverlay, size: Number(event.target.value) })} /></label>
-                  <div className="text-style-row"><label className="color-input-label">Цвет текста <input type="color" value={textOverlay.color} onChange={(event) => setTextOverlay({ ...textOverlay, color: event.target.value })} /></label><label className="text-opacity-label">Прозрачность <input type="range" min="20" max="100" value={textOverlay.opacity} onChange={(event) => setTextOverlay({ ...textOverlay, opacity: Number(event.target.value) })} /></label></div>
+                  <div className="text-style-row"><label className="color-input-label">Цвет текста <input type="color" value={textOverlay.color} onChange={(event) => setTextOverlay({ ...textOverlay, color: event.target.value })} /></label><label className="text-opacity-label">Прозрачность <output>{textOverlay.opacity}%</output><input type="range" min="0" max="100" value={textOverlay.opacity} onChange={(event) => setTextOverlay({ ...textOverlay, opacity: Number(event.target.value) })} /></label></div>
+                  <div className="text-style-row"><label className="color-input-label">Цвет обводки <input type="color" value={textOverlay.outlineColor} onChange={(event) => setTextOverlay({ ...textOverlay, outlineColor: event.target.value })} /></label><label className="text-opacity-label">Толщина обводки <output>{textOverlay.outlineWidth}px</output><input type="range" min="0" max="4" step="0.5" value={textOverlay.outlineWidth} onChange={(event) => setTextOverlay({ ...textOverlay, outlineWidth: Number(event.target.value) })} /></label></div>
                   <div className="tool-options text-align-options">
                     <button className={textOverlay.align === 'left' ? 'tool-option active' : 'tool-option'} onClick={() => setTextOverlay({ ...textOverlay, align: 'left' })}>Слева</button>
                     <button className={textOverlay.align === 'center' ? 'tool-option active' : 'tool-option'} onClick={() => setTextOverlay({ ...textOverlay, align: 'center' })}>По центру</button>
