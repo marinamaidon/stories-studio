@@ -1321,3 +1321,22 @@ button {
     line-height: 28px;
   }
 }
+
+
+/* Larger photo resize handles make free-layout editing practical on touch screens */
+@media (max-width: 600px) {
+  .photo-resize-handle {
+    width: 20px;
+    height: 20px;
+    border-width: 3px;
+  }
+
+  .photo-resize-handle.resize-nw { top: 0; left: 0; }
+  .photo-resize-handle.resize-n { top: 0; }
+  .photo-resize-handle.resize-ne { top: 0; right: 0; }
+  .photo-resize-handle.resize-e { right: 0; }
+  .photo-resize-handle.resize-se { right: 0; bottom: 0; }
+  .photo-resize-handle.resize-s { bottom: 0; }
+  .photo-resize-handle.resize-sw { bottom: 0; left: 0; }
+  .photo-resize-handle.resize-w { left: 0; }
+}
