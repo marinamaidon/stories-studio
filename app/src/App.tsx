@@ -358,7 +358,6 @@ function App() {
     } else if (layout === 'free') {
       const baseCellWidth = inner.width * .46
       const baseCellHeight = inner.height * .32
-      const cellWidth = baseCellWidth
       const cellHeight = baseCellHeight
       const columns = Math.min(2, photos.length)
       const rows = Math.ceil(photos.length / columns)
