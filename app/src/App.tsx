@@ -11,7 +11,7 @@ const styles = [
 ] as const
 
 type StyleId = (typeof styles)[number]['id']
-type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; positionX: number; positionY: number; filterStyle: StyleId | null; filterIntensity: number }
+type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; positionX: number; positionY: number; freeX: number; freeY: number; frameStyle: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'; frameColor: string; frameThickness: number; filterStyle: StyleId | null; filterIntensity: number }
 type TextOverlay = { value: string; font: string; size: number; color: string; opacity: number; outlineColor: string; outlineWidth: number; x: number; y: number; align: 'left' | 'center' | 'right' }
 
 function getStyleFilter(style: StyleId | null, intensity: number) {
@@ -45,13 +45,15 @@ const textFonts = [
 function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [photos, setPhotos] = useState<PhotoItem[]>([])
-  const [uploadError, setUploadError] = useState('')
+  const [uploadNotice, setUploadNotice] = useState('')
+  const [uploadModalOpen, setUploadModalOpen] = useState(false)
   const [selectedPhotoId, setSelectedPhotoId] = useState<number | null>(null)
   const [selectedStyle, setSelectedStyle] = useState<StyleId | null>(null)
   const [filterIntensity, setFilterIntensity] = useState(70)
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all')
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
   const [frame, setFrame] = useState<'none' | 'double' | 'square' | 'rounded' | 'polaroid'>('none')
+  const [frameMode, setFrameMode] = useState<'all' | 'selected'>('all')
   const [frameColor, setFrameColor] = useState('#ffffff')
   const [frameThickness, setFrameThickness] = useState(14)
   const [polaroidStyle, setPolaroidStyle] = useState<'classic' | 'wide' | 'compact'>('classic')
@@ -85,14 +87,9 @@ function App() {
       event.target.value = ''
       return
     }
-    const remainingSlots = 6 - photos.length
-    if (files.length > remainingSlots) {
-      setUploadError(`Можно добавить не более 6 фотографий. Сейчас в истории уже ${photos.length}, свободно мест: ${remainingSlots}.`)
-      event.target.value = ''
-      return
-    }
-    setUploadError('')
-    const additions = files.map((file) => ({
+    const remainingSlots = Math.max(0, 6 - photos.length)
+    const acceptedFiles = files.slice(0, remainingSlots)
+    const additions = acceptedFiles.map((file) => ({
       id: Date.now() + Math.random(),
       url: URL.createObjectURL(file),
       name: file.name,
@@ -100,11 +97,25 @@ function App() {
       scale: 100,
       positionX: 0,
       positionY: 0,
+      freeX: 0,
+      freeY: 0,
+      frameStyle: 'none' as const,
+      frameColor: '#ffffff',
+      frameThickness: 14,
       filterStyle: null,
       filterIntensity: 70,
     }))
-    setPhotos((current) => [...current, ...additions])
-    if (additions[0]) setSelectedPhotoId(additions[0].id)
+    if (additions.length) {
+      setPhotos((current) => [...current, ...additions])
+      if (!selectedPhotoId) setSelectedPhotoId(additions[0].id)
+    }
+    if (files.length > remainingSlots) {
+      const skipped = files.length - acceptedFiles.length
+      setUploadNotice(`В одной истории можно использовать максимум 6 фотографий. Добавлено: ${acceptedFiles.length}. Не добавлено: ${skipped}.`)
+      setUploadModalOpen(true)
+    } else {
+      setUploadNotice('')
+    }
     event.target.value = ''
   }
 
@@ -119,8 +130,8 @@ function App() {
       id: photo.id,
       pointerX: event.clientX,
       pointerY: event.clientY,
-      positionX: photo.positionX,
-      positionY: photo.positionY,
+      positionX: layout === 'free' ? photo.freeX : photo.positionX,
+      positionY: layout === 'free' ? photo.freeY : photo.positionY,
     }
   }
 
@@ -132,11 +143,15 @@ function App() {
     const deltaScreenY = event.clientY - drag.pointerY
     const deltaX = (deltaScreenX / bounds.width) * 100
     const deltaY = (deltaScreenY / bounds.height) * 100
-    setPhotos((current) => current.map((photo) => photo.id === drag.id ? {
+    setPhotos((current) => current.map((photo) => photo.id === drag.id ? (layout === 'free' ? {
+      ...photo,
+      freeX: Math.max(-45, Math.min(45, drag.positionX + deltaX)),
+      freeY: Math.max(-45, Math.min(45, drag.positionY + deltaY)),
+    } : {
       ...photo,
       positionX: Math.max(-100, Math.min(100, drag.positionX + deltaX)),
       positionY: Math.max(-100, Math.min(100, drag.positionY + deltaY)),
-    } : photo))
+    }) : photo))
   }
 
   function handlePhotoPointerUp() {
@@ -279,7 +294,7 @@ function App() {
     URL.revokeObjectURL(selectedPhoto.url)
     const remaining = photos.filter((photo) => photo.id !== selectedPhoto.id)
     setPhotos(remaining)
-    setUploadError('')
+    setUploadNotice('')
     setSelectedPhotoId(remaining[0]?.id ?? null)
   }
 
@@ -299,7 +314,7 @@ function App() {
         </button>
         <input ref={fileInputRef} className="file-input" type="file" accept="image/*" multiple onChange={handlePhotoChange} aria-label="Выбрать фотографии" />
         <p className="upload-hint">Твоя история начинается здесь.</p>
-        {uploadError && <p className="upload-error" role="alert">{uploadError}</p>}
+        {uploadNotice && !uploadModalOpen && <p className="upload-error" role="status">{uploadNotice}</p>}
       </section>
 
       {photos.length > 0 && (
@@ -317,12 +332,12 @@ function App() {
               <div className={previewMode === 'iphone' ? 'iphone-frame' : 'plain-preview'}>
                 {previewMode === 'iphone' && <div className="iphone-island" />}
                 <div className="iphone-screen">
-                  <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-${frame} polaroid-${polaroidStyle}`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor } as React.CSSProperties}>
+                  <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-none`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor } as React.CSSProperties}>
                     {photos.map((photo, index) => (
                       <button
                         type="button"
                         key={photo.id}
-                        className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''}`}
+                        className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''} photo-frame-${frameMode === 'all' ? frame : photo.frameStyle}`} style={{ '--photo-frame-size': `${frameMode === 'all' ? frameThickness : photo.frameThickness}px`, '--photo-frame-color': frameMode === 'all' ? frameColor : photo.frameColor, '--free-x': `${photo.freeX}%`, '--free-y': `${photo.freeY}%`, '--polaroid-bottom': `${(frameMode === 'all' ? frameThickness : photo.frameThickness) * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2)}px` } as React.CSSProperties}
                         onClick={() => setSelectedPhotoId(photo.id)}
                         onPointerDown={(event) => handlePhotoPointerDown(event, photo)}
                         onPointerMove={handlePhotoPointerMove}
@@ -372,18 +387,22 @@ function App() {
 
               <div className="tool-section">
                 <h4>Рамка</h4>
-                <div className="tool-options">
-                  <button className={frame === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('none')}>Нет</button>
-                  <button className={frame === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('double')}>Двойная</button>
-                  <button className={frame === 'square' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('square')}>Квадратная</button>
-                  <button className={frame === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('rounded')}>Скруглённая</button>
-                  <button className={frame === 'polaroid' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('polaroid')}>Polaroid</button>
+                <div className="tool-options filter-mode-options">
+                  <button className={frameMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => setFrameMode('all')}>Ко всем фото</button>
+                  <button className={frameMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFrameMode('selected')} disabled={!selectedPhoto}>К выбранному</button>
                 </div>
-                {frame !== 'none' && <>
-                  <label className="range-control">Толщина рамки <output>{frameThickness}px</output><input type="range" min="2" max="42" value={frameThickness} onChange={(event) => setFrameThickness(Number(event.target.value))} /></label>
-                  {frame !== 'polaroid' && <label className="color-input-label frame-color-control">Цвет рамки <input type="color" value={frameColor} onChange={(event) => setFrameColor(event.target.value)} /></label>}
+                <div className="tool-options">
+                  <button className={frame === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('none') : updateSelected({ frameStyle: 'none' })}>Нет</button>
+                  <button className={frame === 'double' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('double') : updateSelected({ frameStyle: 'double' })}>Двойная</button>
+                  <button className={frame === 'square' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('square') : updateSelected({ frameStyle: 'square' })}>Квадратная</button>
+                  <button className={frame === 'rounded' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('rounded') : updateSelected({ frameStyle: 'rounded' })}>Скруглённая</button>
+                  <button className={frame === 'polaroid' ? 'tool-option active' : 'tool-option'} onClick={() => frameMode === 'all' ? setFrame('polaroid') : updateSelected({ frameStyle: 'polaroid' })}>Polaroid</button>
+                </div>
+                {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'none' && <>
+                  <label className="range-control">Толщина рамки <output>{frameMode === 'all' ? frameThickness : selectedPhoto?.frameThickness ?? 14}px</output><input type="range" min="2" max="42" value={frameMode === 'all' ? frameThickness : selectedPhoto?.frameThickness ?? 14} onChange={(event) => frameMode === 'all' ? setFrameThickness(Number(event.target.value)) : updateSelected({ frameThickness: Number(event.target.value) })} /></label>
+                  {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') !== 'polaroid' && <label className="color-input-label frame-color-control">Цвет рамки <input type="color" value={frameMode === 'all' ? frameColor : selectedPhoto?.frameColor ?? '#ffffff'} onChange={(event) => frameMode === 'all' ? setFrameColor(event.target.value) : updateSelected({ frameColor: event.target.value })} /></label>}
                 </>}
-                {frame === 'polaroid' && <>
+                {(frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none') === 'polaroid' && <>
                   <p className="palette-label">Вариант Polaroid</p>
                   <div className="tool-options">
                     <button className={polaroidStyle === 'classic' ? 'tool-option active' : 'tool-option'} onClick={() => setPolaroidStyle('classic')}>Классика</button>
@@ -428,6 +447,7 @@ function App() {
         </section>
       )}
 
+      {uploadModalOpen && <div className="upload-modal-backdrop" role="presentation" onClick={() => setUploadModalOpen(false)}><div className="upload-modal" role="alertdialog" aria-modal="true" aria-labelledby="upload-modal-title" onClick={(event) => event.stopPropagation()}><h3 id="upload-modal-title">Максимум 6 фотографий</h3><p>{uploadNotice}</p><button className="upload-modal-button" onClick={() => setUploadModalOpen(false)}>Понятно</button></div></div>}
       <section className="styles">
         <h3>Выбери настроение</h3>
         <p className="styles-description">Шесть визуальных направлений для твоих историй.</p>
