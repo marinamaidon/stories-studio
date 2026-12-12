@@ -6,6 +6,7 @@ import { getStyleFilter, styles, textFonts, type PhotoItem, type StyleId, type T
 
 function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const storyCanvasRef = useRef<HTMLDivElement>(null)
   const [photos, setPhotos] = useState<PhotoItem[]>([])
   const [uploadNotice, setUploadNotice] = useState('')
   const [uploadModalOpen, setUploadModalOpen] = useState(false)
@@ -336,11 +337,12 @@ function App() {
     if (!context) return
 
     await document.fonts.ready
-    context.fillStyle = '#eee9e2'
+    context.fillStyle = '#ffffff'
     context.fillRect(0, 0, width, height)
 
-    // Match the preview canvas: 430px design width, 12px inner padding and 10px gaps.
-    const previewScale = width / 430
+    // Derive export dimensions from the actual preview canvas size.
+    const previewWidth = storyCanvasRef.current?.getBoundingClientRect().width || 430
+    const previewScale = width / previewWidth
     const canvasPadding = 12 * previewScale
     const inner = {
       x: canvasPadding,
@@ -387,7 +389,7 @@ function App() {
       const photoFrameColor = frameMode === 'all' ? frameColor : photo.frameColor
       const photoFrameInnerColor = frameMode === 'all' ? frameInnerColor : photo.frameInnerColor
       const photoFrameThickness = (frameMode === 'all' ? frameThickness : photo.frameThickness) * (width / 430)
-      const bottomSpace = photoFrame === 'polaroid' ? photoFrameThickness * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2) : photoFrameThickness
+      const bottomSpace = photoFrame === 'none' ? 0 : photoFrame === 'polaroid' ? photoFrameThickness * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2) : photoFrameThickness
       context.save()
       context.fillStyle = photoFrameColor
       if (photoFrame !== 'none') context.fillRect(cell.x, cell.y, cell.width, cell.height)
@@ -410,7 +412,8 @@ function App() {
       context.translate(imageCell.x + imageCell.width / 2 + (photo.cropPositions[layout].x / 100) * imageCell.width, imageCell.y + imageCell.height / 2 + (photo.cropPositions[layout].y / 100) * imageCell.height)
       context.rotate(photo.rotation * Math.PI / 180)
       context.scale(photo.scale / 100, photo.scale / 100)
-      const fit = Math.max(imageCell.width / image.naturalWidth, imageCell.height / image.naturalHeight)
+      // The preview uses object-fit: contain, so export must use the same fit rule.
+      const fit = Math.min(imageCell.width / image.naturalWidth, imageCell.height / image.naturalHeight)
       const drawWidth = image.naturalWidth * fit
       const drawHeight = image.naturalHeight * fit
       context.filter = photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity)
@@ -514,7 +517,7 @@ function App() {
               <div className={previewMode === 'iphone' ? 'iphone-frame' : 'plain-preview'}>
                 {previewMode === 'iphone' && <div className="iphone-island" />}
                 <div className="iphone-screen">
-                  <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-none`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor, gridTemplateColumns: layout === 'grid' ? getGridComposition(photos.length, template, 100, 100, 0).columns : undefined, gridTemplateRows: layout === 'grid' ? getGridComposition(photos.length, template, 100, 100, 0).rows : undefined } as React.CSSProperties}>
+                  <div ref={storyCanvasRef} className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-none`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor, gridTemplateColumns: layout === 'grid' ? getGridComposition(photos.length, template, 100, 100, 0).columns : undefined, gridTemplateRows: layout === 'grid' ? getGridComposition(photos.length, template, 100, 100, 0).rows : undefined } as React.CSSProperties}>
                     {photos.map((photo, index) => (
                       <button
                         type="button"
