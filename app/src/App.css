@@ -672,3 +672,68 @@ button {
 .upload-modal h3 { margin: 0 0 10px; color: #934f43; font: 600 22px 'Playfair Display',Georgia,serif; }
 .upload-modal p { margin: 0; color: #51483f; font-size: 13px; line-height: 1.65; }
 .upload-modal-button { margin-top: 20px; padding: 10px 22px; border: 0; border-radius: 3px; background: #934f43; color: #fff; cursor: pointer; }
+
+
+/* Distinguish moving a photo from moving its crop inside the frame */
+.canvas-photo { position: relative; }
+.photo-image-viewport {
+  position: absolute;
+  inset: var(--photo-frame-size, 0px);
+  bottom: var(--photo-image-bottom, var(--photo-frame-size, 0px));
+  overflow: hidden;
+  touch-action: none;
+  cursor: move;
+}
+.canvas-photo.photo-frame-none .photo-image-viewport { inset: 0; }
+.canvas-photo.photo-frame-polaroid .photo-image-viewport {
+  bottom: var(--polaroid-bottom, 58px);
+}
+.photo-image-viewport img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+}
+.canvas-photo.photo-frame-rounded .photo-image-viewport { border-radius: 12px; }
+
+/* A separate frame around the complete story canvas */
+.canvas-frame-overlay {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: var(--canvas-frame-size, 18px) solid var(--canvas-frame-color, #fff);
+}
+.canvas-frame-double {
+  border: calc(var(--canvas-frame-size, 18px) * .55) solid var(--canvas-frame-color, #fff);
+  outline: calc(var(--canvas-frame-size, 18px) * .28) solid #8d7562;
+  outline-offset: calc(var(--canvas-frame-size, 18px) * -.85);
+}
+.canvas-frame-rounded { border-radius: 24px; }
+
+/* Upload button and explicit photo limit */
+.upload-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.upload-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid rgba(255,255,255,.85);
+  border-radius: 6px;
+  font-size: 19px;
+  line-height: 1;
+  font-weight: 500;
+}
+.upload-limit-hint {
+  margin: 9px 0 0;
+  color: #9a8170;
+  font-size: 11px;
+}
