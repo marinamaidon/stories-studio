@@ -4,7 +4,9 @@ import './App.css'
 import { getGridComposition, type TemplateId } from './utils/gridComposition'
 import { getStyleFilter, styles, textFonts, type PhotoItem, type StyleId, type TextOverlay } from './editorConfig'
 import { deleteNamedProject, listProjects, loadNamedProject, loadProject, renameNamedProject, saveNamedProject, saveProject, type ProjectSummary } from './utils/projectStorage'
+import { stickerCategories } from './stickerCatalog'
 
+type StickerItem = { id: number; value: string; x: number; y: number; size: number; rotation: number }
 type SavedProject = {
   photos: Array<Omit<PhotoItem, 'url'>>
   selectedPhotoId: number | null
@@ -28,6 +30,7 @@ type SavedProject = {
   clearOutsideFrame: boolean
   polaroidStyle: 'classic' | 'wide' | 'compact'
   textOverlay: TextOverlay | null
+  stickers?: StickerItem[]
 }
 
 function App() {
@@ -63,6 +66,12 @@ function App() {
   const [textOutlinePreview, setTextOutlinePreview] = useState<string | null>(null)
   const [polaroidStyle, setPolaroidStyle] = useState<'classic' | 'wide' | 'compact'>('classic')
   const [textOverlay, setTextOverlay] = useState<TextOverlay | null>(null)
+  const [stickers, setStickers] = useState<StickerItem[]>([])
+  const [stickerCategory, setStickerCategory] = useState('aesthetic')
+  const [stickerSearch, setStickerSearch] = useState('')
+  const [stickerFavorites, setStickerFavorites] = useState<string[]>([])
+  const [showStickerFavorites, setShowStickerFavorites] = useState(false)
+  const [selectedStickerId, setSelectedStickerId] = useState<number | null>(null)
   const [previewMode, setPreviewMode] = useState<'canvas' | 'iphone'>('canvas')
   const [savedProjects, setSavedProjects] = useState<ProjectSummary[]>([])
   const [selectedSavedProjectId, setSelectedSavedProjectId] = useState('')
@@ -110,6 +119,8 @@ function App() {
         setClearOutsideFrame(saved.clearOutsideFrame)
         setPolaroidStyle(saved.polaroidStyle)
         setTextOverlay(saved.textOverlay)
+      setStickers(saved.stickers ?? [])
+        setStickers(saved.stickers ?? [])
       }
       projectLoadedRef.current = true
     }).catch((error) => {
@@ -145,11 +156,12 @@ function App() {
         clearOutsideFrame,
         polaroidStyle,
         textOverlay,
+        stickers,
       }
       saveProject(project).catch((error) => console.error('Не удалось сохранить проект:', error))
     }, 500)
     return () => window.clearTimeout(timeout)
-  }, [photos, selectedPhotoId, selectedStyle, filterIntensity, filterMode, layout, photoGap, template, frame, frameMode, framePanelMode, frameColor, frameInnerColor, frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor, canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay])
+  }, [photos, selectedPhotoId, selectedStyle, filterIntensity, filterMode, layout, photoGap, template, frame, frameMode, framePanelMode, frameColor, frameInnerColor, frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor, canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay, stickers])
   useEffect(() => { if (photos.length <= 1 && filterMode !== 'all') setFilterMode('all') }, [photos.length, filterMode])
   useEffect(() => { if (photos.length <= 1 && layout !== 'grid') setLayout('grid') }, [photos.length, layout])
   useEffect(() => { if (photos.length <= 1 && framePanelMode !== 'canvas') setFramePanelMode('canvas') }, [photos.length, framePanelMode])
@@ -410,7 +422,7 @@ function App() {
       selectedPhotoId, selectedStyle, filterIntensity, filterMode, layout, photoGap,
       template, frame, frameMode, framePanelMode, frameColor, frameInnerColor,
       frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor,
-      canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay,
+      canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay, stickers,
     }
   }
 
@@ -499,10 +511,21 @@ function App() {
     setSelectedPhotoId(null)
     setSelectedSavedProjectId('')
     setTextOverlay(null)
+    setStickers([])
+    setSelectedStickerId(null)
     setUploadNotice('')
     setUploadModalOpen(false)
     fileInputRef.current?.click()
   }
+
+  function addSticker(value: string) {
+    const id = Date.now() + Math.random()
+    setStickers((current) => [...current, { id, value, x: 50, y: 50, size: 54, rotation: 0 }])
+    setSelectedStickerId(id)
+  }
+  function updateSticker(id: number, changes: Partial<StickerItem>) { setStickers((current) => current.map((item) => item.id === id ? { ...item, ...changes } : item)) }
+  function handleStickerPointerDown(event: React.PointerEvent<HTMLDivElement>, sticker: StickerItem) { event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); setSelectedStickerId(sticker.id); event.currentTarget.dataset.dragX = String(event.clientX); event.currentTarget.dataset.dragY = String(event.clientY) }
+  function handleStickerPointerMove(event: React.PointerEvent<HTMLDivElement>, sticker: StickerItem) { if (!event.currentTarget.hasPointerCapture(event.pointerId)) return; const bounds = storyCanvasRef.current?.getBoundingClientRect(); if (!bounds) return; const lastX = Number(event.currentTarget.dataset.dragX ?? event.clientX); const lastY = Number(event.currentTarget.dataset.dragY ?? event.clientY); const dx = (event.clientX - lastX) / bounds.width * 100; const dy = (event.clientY - lastY) / bounds.height * 100; event.currentTarget.dataset.dragX = String(event.clientX); event.currentTarget.dataset.dragY = String(event.clientY); updateSticker(sticker.id, { x: Math.max(0, Math.min(100, sticker.x + dx)), y: Math.max(0, Math.min(100, sticker.y + dy)) }) }
 
   function handleTextPointerDown(event: React.PointerEvent<HTMLDivElement>) {
     if (!textOverlay) return
@@ -636,6 +659,8 @@ function App() {
       context.restore()
     }
 
+    for (const sticker of stickers) { context.save(); context.translate(sticker.x / 100 * width, sticker.y / 100 * height); context.rotate(sticker.rotation * Math.PI / 180); context.font = `${sticker.size * (width / 430)}px Arial`; context.textAlign = 'center'; context.textBaseline = 'middle'; context.fillText(sticker.value, 0, 0); context.restore() }
+
     if (textOverlay?.value.trim()) {
       context.save()
       context.font = `700 ${textOverlay.size * (width / 430)}px ${textOverlay.font}`
@@ -764,7 +789,8 @@ function App() {
                     {clearOutsideFrame && canvasFrame !== 'none' && canvasFrameInset > 0 && <div className="canvas-clear-mask" style={{ '--clear-inset': `${canvasFrameInset}px` } as React.CSSProperties} aria-hidden="true"><span /><span /><span /><span /></div>}
                     {canvasFrame !== 'none' && <div className={`canvas-frame-overlay canvas-frame-${canvasFrame}`} style={{ '--canvas-frame-color': canvasOuterPreview ?? canvasFrameColor, '--canvas-frame-inner-color': canvasInnerPreview ?? canvasFrameInnerColor, '--canvas-frame-size': `${canvasFrameThickness}px`, '--canvas-frame-inset': `${canvasFrameInset}px` } as React.CSSProperties} />}
                     {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, fontWeight: 700, color: textColorPreview ?? textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align, WebkitTextStroke: `${textOverlay.outlineWidth}px ${textOutlinePreview ?? textOverlay.outlineColor}` }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
-                    {photos.length === 0 && <span>Твоя история 9:16</span>}
+                    {stickers.map((sticker) => <div key={sticker.id} className={`story-sticker ${selectedStickerId === sticker.id ? 'selected' : ''}`} style={{ left: `${sticker.x}%`, top: `${sticker.y}%`, fontSize: `${sticker.size}px`, transform: `translate(-50%, -50%) rotate(${sticker.rotation}deg)` }} onPointerDown={(event) => handleStickerPointerDown(event, sticker)} onPointerMove={(event) => handleStickerPointerMove(event, sticker)} onPointerUp={(event) => event.currentTarget.releasePointerCapture(event.pointerId)} onPointerCancel={(event) => event.currentTarget.releasePointerCapture(event.pointerId)}>{sticker.value}</div>)}
+                    {photos.length === 0 && stickers.length === 0 && <span>Твоя история 9:16</span>}
                   </div>
                 </div>
               </div>
@@ -864,6 +890,13 @@ function App() {
                   </>}
                 </>}
               </div>
+              <div className="tool-section sticker-library"><h4>Библиотека элементов</h4>
+                <input className="story-text-input sticker-search" value={stickerSearch} onChange={(event) => setStickerSearch(event.target.value)} placeholder="Поиск элементов..." />
+                <div className="tool-options sticker-library-tabs"><button className={!showStickerFavorites ? 'tool-option active' : 'tool-option'} onClick={() => setShowStickerFavorites(false)}>Категории</button><button className={showStickerFavorites ? 'tool-option active' : 'tool-option'} onClick={() => setShowStickerFavorites(true)}>♡ Избранное ({stickerFavorites.length})</button></div>
+                {!showStickerFavorites && !stickerSearch && <div className="sticker-category-list">{stickerCategories.map((category) => <button key={category.id} className={stickerCategory === category.id ? 'tool-option active' : 'tool-option'} onClick={() => setStickerCategory(category.id)}>{category.icon} {category.name}</button>)}</div>}
+                {stickerCategories.filter((category) => showStickerFavorites ? true : stickerSearch ? true : category.id === stickerCategory).map((category) => <div key={category.id}>{category.groups.map((group) => { const items = group.items.filter((item) => (!showStickerFavorites || stickerFavorites.includes(item)) && (!stickerSearch || item.toLowerCase().includes(stickerSearch.toLowerCase()))); if (!items.length) return null; return <div key={group.id}><p className="position-hint">{group.name}</p><div className="sticker-glyph-grid">{items.map((item, index) => <div className="sticker-glyph-cell" key={item + index}><button className="sticker-glyph" onClick={() => addSticker(item)}>{item}</button><button className={stickerFavorites.includes(item) ? 'sticker-favorite active' : 'sticker-favorite'} onClick={() => setStickerFavorites((current) => current.includes(item) ? current.filter((value) => value !== item) : [...current, item])}>♡</button></div>)}</div></div> })}</div>)}
+                {showStickerFavorites && stickerFavorites.length === 0 && <p className="position-hint">Пока пусто. Добавляй элементы в избранное кнопкой ♡.</p>}
+                {selectedStickerId !== null && stickers.some((item) => item.id === selectedStickerId) && <><label className="range-control">Размер <output>{stickers.find((item) => item.id === selectedStickerId)?.size}px</output><input type="range" min="18" max="180" value={stickers.find((item) => item.id === selectedStickerId)?.size ?? 54} onChange={(event) => updateSticker(selectedStickerId, { size: Number(event.target.value) })} /></label><div className="tool-options"><button className="tool-option" onClick={() => updateSticker(selectedStickerId, { rotation: (stickers.find((item) => item.id === selectedStickerId)?.rotation ?? 0) + 15 })}>↻ Повернуть</button><button className="tool-option danger-option" onClick={() => { setStickers((current) => current.filter((item) => item.id !== selectedStickerId)); setSelectedStickerId(null) }}>Удалить элемент</button></div></>}</div>
               <div className="tool-section text-tool-section">
                 <h4>Текст на истории</h4>
                 {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: 'Твоя надпись', font: textFonts[0].value, size: 48, color: '#000000', opacity: 100, outlineColor: '#ffffff', outlineWidth: 0, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
