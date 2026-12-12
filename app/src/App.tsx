@@ -1,10 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
 
+const styles = [
+  { id: 'editorial', name: 'Editorial' },
+  { id: 'film', name: 'Film' },
+  { id: 'minimal', name: 'Minimal' },
+  { id: 'scrapbook', name: 'Scrapbook' },
+  { id: 'art', name: 'Art' },
+  { id: 'colorful', name: 'Colorful' },
+] as const
+
+type StyleId = (typeof styles)[number]['id']
+
 function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [photoName, setPhotoName] = useState('')
+  const [selectedStyle, setSelectedStyle] = useState<StyleId | null>(null)
 
   useEffect(() => {
     return () => {
@@ -25,6 +37,7 @@ function App() {
     const nextUrl = URL.createObjectURL(file)
     setPhotoUrl(nextUrl)
     setPhotoName(file.name)
+    setSelectedStyle(null)
     event.target.value = ''
   }
 
@@ -72,20 +85,33 @@ function App() {
             </button>
           </div>
           <div className="photo-preview">
-            <img src={photoUrl} alt="Предварительный просмотр выбранной фотографии" />
+            <img
+              className={selectedStyle ? `photo-image filter-${selectedStyle}` : 'photo-image'}
+              src={photoUrl}
+              alt="Предварительный просмотр выбранной фотографии"
+            />
           </div>
+          {selectedStyle && (
+            <p className="active-style">Применён стиль: {styles.find((style) => style.id === selectedStyle)?.name}</p>
+          )}
         </section>
       )}
 
       <section className="styles">
         <h3>Выбери настроение</h3>
+        <p className="styles-description">Нажми на стиль, чтобы применить его к фотографии.</p>
         <div className="style-list">
-          <div className="style-card editorial">Editorial</div>
-          <div className="style-card film">Film</div>
-          <div className="style-card minimal">Minimal</div>
-          <div className="style-card scrapbook">Scrapbook</div>
-          <div className="style-card art">Art</div>
-          <div className="style-card colorful">Colorful</div>
+          {styles.map((style) => (
+            <button
+              key={style.id}
+              type="button"
+              className={`style-card ${style.id}${selectedStyle === style.id ? ' selected' : ''}`}
+              onClick={() => setSelectedStyle(style.id)}
+              aria-pressed={selectedStyle === style.id}
+            >
+              {style.name}
+            </button>
+          ))}
         </div>
       </section>
     </main>
