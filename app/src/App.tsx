@@ -11,7 +11,7 @@ const styles = [
 ] as const
 
 type StyleId = (typeof styles)[number]['id']
-type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; positionX: number; positionY: number; freeX: number; freeY: number; width: number; height: number; frameStyle: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'; frameColor: string; frameThickness: number; filterStyle: StyleId | null; filterIntensity: number }
+type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; layerOrder: number; positionX: number; positionY: number; freeX: number; freeY: number; width: number; height: number; frameStyle: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'; frameColor: string; frameThickness: number; filterStyle: StyleId | null; filterIntensity: number }
 type TextOverlay = { value: string; font: string; size: number; color: string; opacity: number; outlineColor: string; outlineWidth: number; x: number; y: number; align: 'left' | 'center' | 'right' }
 
 function getStyleFilter(style: StyleId | null, intensity: number) {
@@ -68,10 +68,31 @@ function App() {
   const cropDragRef = useRef<{ id: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
   const textDragRef = useRef<{ pointerX: number; pointerY: number; x: number; y: number } | null>(null)
   const resizeDragRef = useRef<{ id: number; pointerX: number; pointerY: number; width: number; height: number; corner: string } | null>(null)
+  const cropPointersRef = useRef<Map<number, { x: number; y: number }>>(new Map())
+  const pinchDragRef = useRef<{ id: number; distance: number; scale: number } | null>(null)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
 
   const selectedPhoto = photos.find((photo) => photo.id === selectedPhotoId) ?? null
+  const selectedPhotoOverlaps = (() => {
+    if (layout !== 'free' || !selectedPhoto) return false
+    const columns = Math.min(2, photos.length)
+    const rows = Math.ceil(photos.length / columns)
+    const selectedIndex = photos.findIndex((photo) => photo.id === selectedPhoto.id)
+    const boundsFor = (photo: PhotoItem, index: number) => {
+      const baseX = (100 - columns * 46 - (columns - 1) * 3.25) / 2 + (index % columns) * 49.25 + 23 - 50
+      const baseY = (100 - rows * 32 - (rows - 1) * .73) / 2 + Math.floor(index / columns) * 32.73 + 16 - 50
+      const centerX = 50 + baseX + photo.freeX
+      const centerY = 50 + baseY + photo.freeY
+      return { left: centerX - photo.width / 2, right: centerX + photo.width / 2, top: centerY - photo.height / 2, bottom: centerY + photo.height / 2 }
+    }
+    const selectedBounds = boundsFor(selectedPhoto, selectedIndex)
+    return photos.some((photo, index) => {
+      if (photo.id === selectedPhoto.id) return false
+      const other = boundsFor(photo, index)
+      return selectedBounds.left < other.right && selectedBounds.right > other.left && selectedBounds.top < other.bottom && selectedBounds.bottom > other.top
+    })
+  })()
   const activeFilterStyle = filterMode === 'all' ? selectedStyle : selectedPhoto?.filterStyle ?? null
   const activeFilterIntensity = filterMode === 'all' ? filterIntensity : selectedPhoto?.filterIntensity ?? 70
 
@@ -100,6 +121,7 @@ function App() {
       name: file.name,
       rotation: 0,
       scale: 100,
+      layerOrder: 0,
       positionX: 0,
       positionY: 0,
       freeX: 0,
@@ -228,10 +250,27 @@ function App() {
     event.stopPropagation()
     event.currentTarget.setPointerCapture(event.pointerId)
     setSelectedPhotoId(photo.id)
-    cropDragRef.current = { id: photo.id, pointerX: event.clientX, pointerY: event.clientY, positionX: photo.positionX, positionY: photo.positionY }
+    cropPointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    if (cropPointersRef.current.size === 2) {
+      const points = Array.from(cropPointersRef.current.values())
+      const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y)
+      pinchDragRef.current = { id: photo.id, distance, scale: photo.scale }
+      cropDragRef.current = null
+    } else {
+      cropDragRef.current = { id: photo.id, pointerX: event.clientX, pointerY: event.clientY, positionX: photo.positionX, positionY: photo.positionY }
+    }
   }
 
   function handleCropPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (cropPointersRef.current.has(event.pointerId)) cropPointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    const pinch = pinchDragRef.current
+    if (pinch && cropPointersRef.current.size >= 2) {
+      const points = Array.from(cropPointersRef.current.values())
+      const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y)
+      const nextScale = Math.max(10, Math.min(1000, pinch.scale * distance / Math.max(1, pinch.distance)))
+      setPhotos((current) => current.map((photo) => photo.id === pinch.id ? { ...photo, scale: nextScale } : photo))
+      return
+    }
     const drag = cropDragRef.current
     if (!drag) return
     const bounds = event.currentTarget.getBoundingClientRect()
@@ -241,7 +280,15 @@ function App() {
     setPhotos((current) => current.map((photo) => photo.id === drag.id ? { ...photo, positionX: Math.max(-100, Math.min(100, drag.positionX + deltaX)), positionY: Math.max(-100, Math.min(100, drag.positionY + deltaY)) } : photo))
   }
 
-  function handleCropPointerUp() {
+  function handleCropWheel(event: React.WheelEvent<HTMLDivElement>, photo: PhotoItem) {
+    event.preventDefault()
+    const factor = event.deltaY < 0 ? 1.08 : 0.92
+    setPhotos((current) => current.map((item) => item.id === photo.id ? { ...item, scale: Math.max(10, Math.min(1000, item.scale * factor)) } : item))
+  }
+
+  function handleCropPointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    cropPointersRef.current.delete(event.pointerId)
+    if (cropPointersRef.current.size < 2) pinchDragRef.current = null
     cropDragRef.current = null
   }
 
@@ -328,9 +375,8 @@ function App() {
       cells = photos.map((_, index) => ({ x: inner.x + (index % columns) * (cellWidth + gap), y: inner.y + Math.floor(index / columns) * (cellHeight + gap), width: cellWidth, height: cellHeight }))
     }
 
-    for (let index = 0; index < photos.length; index += 1) {
-      const photo = photos[index]
-      const cell = cells[index]
+    const exportItems = photos.map((photo, index) => ({ photo, cell: cells[index] })).sort((a, b) => a.photo.layerOrder - b.photo.layerOrder)
+    for (const { photo, cell } of exportItems) {
       const image = new Image()
       image.src = photo.url
       await new Promise<void>((resolve, reject) => {
@@ -471,7 +517,7 @@ function App() {
                       <button
                         type="button"
                         key={photo.id}
-                        className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''} photo-frame-${frameMode === 'all' ? frame : photo.frameStyle}`} style={{ '--photo-frame-size': `${frameMode === 'all' ? frameThickness : photo.frameThickness}px`, '--photo-frame-color': frameMode === 'all' ? frameColor : photo.frameColor, '--free-x': `${photo.freeX}%`, '--free-y': `${photo.freeY}%`, '--photo-width': `${photo.width}%`, '--photo-height': `${photo.height}%`, '--free-base-x': `${(100 - Math.min(2, photos.length) * 46 - (Math.min(2, photos.length) - 1) * 3.25) / 2 + (index % Math.min(2, photos.length)) * 49.25 + 23 - 50}%`, '--free-base-y': `${(100 - Math.ceil(photos.length / Math.min(2, photos.length)) * 32 - (Math.ceil(photos.length / Math.min(2, photos.length)) - 1) * .73) / 2 + Math.floor(index / Math.min(2, photos.length)) * 32.73 + 16 - 50}%`, '--polaroid-bottom': `${(frameMode === 'all' ? frameThickness : photo.frameThickness) * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2)}px` } as React.CSSProperties}
+                        className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''} photo-frame-${frameMode === 'all' ? frame : photo.frameStyle}`} style={{ zIndex: photo.layerOrder, '--photo-frame-size': `${frameMode === 'all' ? frameThickness : photo.frameThickness}px`, '--photo-frame-color': frameMode === 'all' ? frameColor : photo.frameColor, '--free-x': `${photo.freeX}%`, '--free-y': `${photo.freeY}%`, '--photo-width': `${photo.width}%`, '--photo-height': `${photo.height}%`, '--free-base-x': `${(100 - Math.min(2, photos.length) * 46 - (Math.min(2, photos.length) - 1) * 3.25) / 2 + (index % Math.min(2, photos.length)) * 49.25 + 23 - 50}%`, '--free-base-y': `${(100 - Math.ceil(photos.length / Math.min(2, photos.length)) * 32 - (Math.ceil(photos.length / Math.min(2, photos.length)) - 1) * .73) / 2 + Math.floor(index / Math.min(2, photos.length)) * 32.73 + 16 - 50}%`, '--polaroid-bottom': `${(frameMode === 'all' ? frameThickness : photo.frameThickness) * (polaroidStyle === 'wide' ? 6 : polaroidStyle === 'compact' ? 2.5 : 4.2)}px` } as React.CSSProperties}
                         onClick={() => setSelectedPhotoId(photo.id)}
                         onPointerDown={(event) => handlePhotoPointerDown(event, photo)}
                         onPointerMove={handlePhotoPointerMove}
@@ -479,7 +525,7 @@ function App() {
                         onPointerCancel={handlePhotoPointerUp}
                         aria-label={`Выбрать фото ${index + 1}: ${photo.name}. Перетаскивай, чтобы изменить кадрирование.`}
                       >
-                        <div className="photo-image-viewport" onPointerDown={(event) => handleCropPointerDown(event, photo)} onPointerMove={handleCropPointerMove} onPointerUp={handleCropPointerUp} onPointerCancel={handleCropPointerUp}>
+                        <div className="photo-image-viewport" onPointerDown={(event) => handleCropPointerDown(event, photo)} onPointerMove={handleCropPointerMove} onPointerUp={handleCropPointerUp} onPointerCancel={handleCropPointerUp} onWheel={(event) => handleCropWheel(event, photo)}>
                           <img src={photo.url} alt={photo.name} draggable={false} style={{
                             filter: (frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
                             position: 'absolute',
@@ -586,18 +632,18 @@ function App() {
 
               {selectedPhoto && <div className="tool-section">
                 <h4>Слои фотографий</h4>
-                <p className="position-hint">Управляй порядком фотографий при наложении.</p>
+                <p className="position-hint">{selectedPhotoOverlaps ? 'Фотографии перекрываются. Можно изменить порядок наложения.' : 'Управление слоями станет доступно, когда фотографии будут перекрываться.'}</p>
                 <div className="tool-options">
-                  <button className="tool-option" onClick={() => setPhotos((current) => { const index = current.findIndex((photo) => photo.id === selectedPhoto.id); if (index < 0 || index === current.length - 1) return current; const next = [...current]; const [item] = next.splice(index, 1); next.push(item); return next })} disabled={photos[photos.length - 1]?.id === selectedPhoto.id}>↑ На передний план</button>
-                  <button className="tool-option" onClick={() => setPhotos((current) => { const index = current.findIndex((photo) => photo.id === selectedPhoto.id); if (index <= 0) return current; const next = [...current]; const [item] = next.splice(index, 1); next.unshift(item); return next })} disabled={photos[0]?.id === selectedPhoto.id}>↓ На задний план</button>
+                  <button className="tool-option" onClick={() => setPhotos((current) => { const max = Math.max(...current.map((photo) => photo.layerOrder)); return current.map((photo) => photo.id === selectedPhoto.id ? { ...photo, layerOrder: max + 1 } : photo) })} disabled={!selectedPhotoOverlaps || selectedPhoto.layerOrder === Math.max(...photos.map((photo) => photo.layerOrder))}>↑ На передний план</button>
+                  <button className="tool-option" onClick={() => setPhotos((current) => { const min = Math.min(...current.map((photo) => photo.layerOrder)); return current.map((photo) => photo.id === selectedPhoto.id ? { ...photo, layerOrder: min - 1 } : photo) })} disabled={!selectedPhotoOverlaps || selectedPhoto.layerOrder === Math.min(...photos.map((photo) => photo.layerOrder))}>↓ На задний план</button>
                 </div>
               </div>}
 
               {selectedPhoto && <div className="tool-section">
                 <h4>Выбранная фотография</h4>
                 <p className="selected-file-name">{selectedPhoto.name}</p>
-                <p className="position-hint">Перетаскивай фото прямо на холсте, чтобы выбрать нужную часть.</p>
-                <label className="range-control">Масштаб <output>{selectedPhoto.scale}%</output><input type="range" min="50" max="160" value={selectedPhoto.scale} onChange={(event) => updateSelected({ scale: Number(event.target.value) })} /></label>
+                <p className="position-hint">Перетаскивай фото, чтобы кадрировать. Колёсико мыши или жест двумя пальцами меняют масштаб изображения.</p>
+                <label className="range-control">Масштаб <output>{Math.round(selectedPhoto.scale)}%</output><input type="range" min="10" max="1000" value={selectedPhoto.scale} onChange={(event) => updateSelected({ scale: Number(event.target.value) })} /></label>
                 <div className="tool-options">
                   <button className="tool-option" onClick={() => updateSelected({ rotation: selectedPhoto.rotation - 90 })}>↶ Повернуть</button>
                   <button className="tool-option danger-option" onClick={removeSelected}>Удалить фото</button>
