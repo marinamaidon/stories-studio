@@ -765,3 +765,12 @@ button {
   box-shadow: 0 2px 7px rgba(0,0,0,.2);
 }
 .photo-move-handle:active { cursor: grabbing; }
+
+
+/* Resize handles for selected photos in free composition */
+.layout-free .canvas-photo { width: var(--photo-width, 46%); height: var(--photo-height, 32%); }
+.photo-resize-handle { position: absolute; z-index: 10; width: 13px; height: 13px; border: 2px solid #fff; border-radius: 50%; background: #8d6851; box-shadow: 0 1px 5px rgba(0,0,0,.35); touch-action: none; }
+.resize-nw { top: -5px; left: -5px; cursor: nwse-resize; }
+.resize-ne { top: -5px; right: -5px; cursor: nesw-resize; }
+.resize-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.resize-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
