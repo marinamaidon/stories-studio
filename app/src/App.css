@@ -1389,3 +1389,25 @@ button {
     font-size: 14px;
   }
 }
+
+
+/* Compact photo correction controls */
+.filter-adjustments {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid #eee7df;
+}
+.filter-adjustments > strong {
+  color: #51483f;
+  font-size: 12px;
+}
+.filter-adjustments .range-control {
+  margin: 0;
+}
+.filter-adjustments > .tool-option {
+  align-self: flex-start;
+  margin-top: 2px;
+}
