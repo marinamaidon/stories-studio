@@ -11,7 +11,7 @@ const styles = [
 ] as const
 
 type StyleId = (typeof styles)[number]['id']
-type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; positionX: number; positionY: number }
+type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; positionX: number; positionY: number; filterStyle: StyleId | null; filterIntensity: number }
 
 function getStyleFilter(style: StyleId | null, intensity: number) {
   if (!style) return 'none'
@@ -32,6 +32,7 @@ function App() {
   const [selectedPhotoId, setSelectedPhotoId] = useState<number | null>(null)
   const [selectedStyle, setSelectedStyle] = useState<StyleId | null>(null)
   const [filterIntensity, setFilterIntensity] = useState(70)
+  const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all')
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
   const [frame, setFrame] = useState<'none' | 'white' | 'film' | 'polaroid'>('none')
 
@@ -41,6 +42,18 @@ function App() {
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
 
   const selectedPhoto = photos.find((photo) => photo.id === selectedPhotoId) ?? null
+  const activeFilterStyle = filterMode === 'all' ? selectedStyle : selectedPhoto?.filterStyle ?? null
+  const activeFilterIntensity = filterMode === 'all' ? filterIntensity : selectedPhoto?.filterIntensity ?? 70
+
+  function applyFilterStyle(style: StyleId | null) {
+    if (filterMode === 'all') setSelectedStyle(style)
+    else updateSelected({ filterStyle: style })
+  }
+
+  function applyFilterIntensity(value: number) {
+    if (filterMode === 'all') setFilterIntensity(value)
+    else updateSelected({ filterIntensity: value })
+  }
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []).filter((file) => file.type.startsWith('image/'))
@@ -57,6 +70,8 @@ function App() {
       scale: 100,
       positionX: 50,
       positionY: 50,
+      filterStyle: null,
+      filterIntensity: 70,
     }))
     setPhotos((current) => [...current, ...additions])
     if (additions[0]) setSelectedPhotoId(additions[0].id)
@@ -143,7 +158,7 @@ function App() {
                   aria-label={`Выбрать фото ${index + 1}: ${photo.name}. Перетаскивай, чтобы изменить кадрирование.`}
                 >
                   <img src={photo.url} alt={photo.name} draggable={false} style={{
-                    filter: getStyleFilter(selectedStyle, filterIntensity),
+                    filter: getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
                     objectPosition: `${photo.positionX}% ${photo.positionY}%`,
                     transform: `rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
                   }} />
@@ -165,11 +180,15 @@ function App() {
 
               <div className="tool-section">
                 <h4>Фильтр</h4>
-                <div className="tool-options filter-options">
-                  {styles.map((style) => <button key={style.id} className={selectedStyle === style.id ? 'tool-option active' : 'tool-option'} onClick={() => setSelectedStyle(style.id)}>{style.name}</button>)}
-                  <button className={!selectedStyle ? 'tool-option active' : 'tool-option'} onClick={() => setSelectedStyle(null)}>Без фильтра</button>
+                <div className="tool-options filter-mode-options">
+                  <button className={filterMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('all')}>Ко всем фото</button>
+                  <button className={filterMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('selected')} disabled={!selectedPhoto}>К выбранному</button>
                 </div>
-                {selectedStyle && <label className="range-control">Интенсивность <output>{filterIntensity}%</output><input type="range" min="0" max="100" value={filterIntensity} onChange={(event) => setFilterIntensity(Number(event.target.value))} /></label>}
+                <div className="tool-options filter-options">
+                  {styles.map((style) => <button key={style.id} className={activeFilterStyle === style.id ? 'tool-option active' : 'tool-option'} onClick={() => applyFilterStyle(style.id)}>{style.name}</button>)}
+                  <button className={!activeFilterStyle ? 'tool-option active' : 'tool-option'} onClick={() => applyFilterStyle(null)}>Без фильтра</button>
+                </div>
+                {activeFilterStyle && <label className="range-control">Интенсивность <output>{activeFilterIntensity}%</output><input type="range" min="0" max="100" value={activeFilterIntensity} onChange={(event) => applyFilterIntensity(Number(event.target.value))} /></label>}
               </div>
 
               <div className="tool-section">
@@ -202,7 +221,7 @@ function App() {
         <h3>Выбери настроение</h3>
         <p className="styles-description">Шесть визуальных направлений для твоих историй.</p>
         <div className="style-list">
-          {styles.map((style) => <button key={style.id} type="button" className={`style-card ${style.id}${selectedStyle === style.id ? ' selected' : ''}`} onClick={() => setSelectedStyle(style.id)} aria-pressed={selectedStyle === style.id}>{style.name}</button>)}
+          {styles.map((style) => <button key={style.id} type="button" className={`style-card ${style.id}${selectedStyle === style.id ? ' selected' : ''}`} onClick={() => applyFilterStyle(style.id)} aria-pressed={activeFilterStyle === style.id}>{style.name}</button>)}
         </div>
       </section>
     </main>
