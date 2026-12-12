@@ -15,6 +15,7 @@ function App() {
   const [filterIntensity, setFilterIntensity] = useState(70)
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all')
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
+  const [photoGap, setPhotoGap] = useState(10)
   const [template, setTemplate] = useState<TemplateId>('classic')
   const [frame, setFrame] = useState<'none' | 'double' | 'square' | 'rounded' | 'polaroid'>('none')
   const [frameMode, setFrameMode] = useState<'all' | 'selected'>('all')
@@ -506,7 +507,7 @@ function App() {
               <div className={previewMode === 'iphone' ? 'iphone-frame' : 'plain-preview'}>
                 {previewMode === 'iphone' && <div className="iphone-island" />}
                 <div className="iphone-screen">
-                  <div ref={storyCanvasRef} className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-none`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor, gridTemplateColumns: layout === 'grid' ? getGridComposition(photos.length, template, 100, 100, 0).columns : undefined, gridTemplateRows: layout === 'grid' ? getGridComposition(photos.length, template, 100, 100, 0).rows : undefined } as React.CSSProperties}>
+                  <div ref={storyCanvasRef} className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-none`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor, gap: layout === 'free' ? 0 : photoGap, gridTemplateColumns: layout === 'grid' ? getGridComposition(photos.length, template, 100, 100, 0).columns : undefined, gridTemplateRows: layout === 'grid' ? getGridComposition(photos.length, template, 100, 100, 0).rows : undefined } as React.CSSProperties}>
                     {photos.map((photo, index) => (
                       <button
                         type="button"
@@ -558,6 +559,10 @@ function App() {
                   <button className={layout === 'stack' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('stack')} disabled={photos.length <= 1}>Стопка</button>
                   <button className={layout === 'free' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('free')} disabled={photos.length <= 1}>Свободно</button>
                 </div>
+                <label className={`range-control ${photos.length < 2 || layout === 'free' ? 'control-disabled' : ''}`}>
+                  <span>Расстояние между фото <output>{photoGap}px</output></span>
+                  <input type="range" min="0" max="30" step="1" value={photoGap} disabled={photos.length < 2 || layout === 'free'} onChange={(event) => setPhotoGap(Number(event.target.value))} />
+                </label>
               </div>
               <div className={`tool-section ${photos.length < 2 || layout !== 'grid' ? 'tool-section-disabled' : ''}`}>
                 <h4>Шаблон композиции</h4>
