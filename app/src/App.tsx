@@ -35,7 +35,9 @@ function App() {
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
   const [frame, setFrame] = useState<'none' | 'white' | 'film' | 'polaroid'>('none')
 
-  useEffect(() => () => photos.forEach((photo) => URL.revokeObjectURL(photo.url)), [photos])
+  const photosRef = useRef<PhotoItem[]>([])
+  photosRef.current = photos
+  useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
 
   const selectedPhoto = photos.find((photo) => photo.id === selectedPhotoId) ?? null
 
