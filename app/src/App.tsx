@@ -82,6 +82,7 @@ function App() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
   const [showIosInstallHelp, setShowIosInstallHelp] = useState(false)
   const [isAppInstalled, setIsAppInstalled] = useState(false)
+  const [isOnline, setIsOnline] = useState(navigator.onLine)
 
   const projectLoadedRef = useRef(false)
   const photosRef = useRef<PhotoItem[]>([])
@@ -94,6 +95,16 @@ function App() {
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
   useEffect(() => { void refreshSavedProjects() }, [])
+
+  useEffect(() => {
+    const updateConnection = () => setIsOnline(navigator.onLine)
+    window.addEventListener('online', updateConnection)
+    window.addEventListener('offline', updateConnection)
+    return () => {
+      window.removeEventListener('online', updateConnection)
+      window.removeEventListener('offline', updateConnection)
+    }
+  }, [])
 
   useEffect(() => {
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches
@@ -764,6 +775,11 @@ function App() {
         <h1>Stories Studio</h1>
         <span>YOUR CREATIVE SPACE</span>
       </header>
+      {!isOnline && (
+        <div className="offline-notice" role="status">
+          Нет подключения к интернету. Редактор продолжает работать, а изменения сохраняются на этом устройстве.
+        </div>
+      )}
 
       {!isAppInstalled && (installPrompt || isIosDevice) && (
         <section className="install-card" aria-label="Установка Stories Studio">
