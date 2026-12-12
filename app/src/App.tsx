@@ -3,7 +3,7 @@ import { ColorControl } from './components/ColorControl'
 import './App.css'
 import { getGridComposition, type TemplateId } from './utils/gridComposition'
 import { getStyleFilter, styles, textFonts, type PhotoItem, type StyleId, type TextOverlay } from './editorConfig'
-import { loadProject, saveProject } from './utils/projectStorage'
+import { deleteNamedProject, listProjects, loadNamedProject, loadProject, saveNamedProject, saveProject, type ProjectSummary } from './utils/projectStorage'
 
 type SavedProject = {
   photos: Array<Omit<PhotoItem, 'url'>>
@@ -64,6 +64,8 @@ function App() {
   const [polaroidStyle, setPolaroidStyle] = useState<'classic' | 'wide' | 'compact'>('classic')
   const [textOverlay, setTextOverlay] = useState<TextOverlay | null>(null)
   const [previewMode, setPreviewMode] = useState<'canvas' | 'iphone'>('canvas')
+  const [savedProjects, setSavedProjects] = useState<ProjectSummary[]>([])
+  const [selectedSavedProjectId, setSelectedSavedProjectId] = useState('')
 
   const projectLoadedRef = useRef(false)
   const photosRef = useRef<PhotoItem[]>([])
@@ -393,6 +395,88 @@ function App() {
     }
   }
 
+  async function refreshSavedProjects() {
+    try {
+      setSavedProjects(await listProjects())
+    } catch (error) {
+      console.error('Не удалось получить список проектов:', error)
+    }
+  }
+
+  function getCurrentProject(): SavedProject {
+    return {
+      photos: photos.map(({ url: _url, ...photo }) => photo),
+      selectedPhotoId, selectedStyle, filterIntensity, filterMode, layout, photoGap,
+      template, frame, frameMode, framePanelMode, frameColor, frameInnerColor,
+      frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor,
+      canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay,
+    }
+  }
+
+  async function saveNamedCurrentProject() {
+    if (!photos.length) return
+    const name = window.prompt('Название проекта:', 'Моя история')
+    if (!name?.trim()) return
+    const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now())
+    try {
+      await saveNamedProject(id, name.trim(), getCurrentProject())
+      await refreshSavedProjects()
+      setSelectedSavedProjectId(id)
+      window.alert('Проект сохранён.')
+    } catch (error) {
+      console.error('Не удалось сохранить проект:', error)
+      window.alert('Не удалось сохранить проект.')
+    }
+  }
+
+  async function openSavedProject(id: string) {
+    try {
+      const saved = await loadNamedProject<SavedProject>(id)
+      if (!saved) return
+      photos.forEach((photo) => URL.revokeObjectURL(photo.url))
+      setPhotos(saved.photos.map((photo) => ({ ...photo, url: URL.createObjectURL(photo.blob) })))
+      setSelectedPhotoId(saved.selectedPhotoId)
+      setSelectedStyle(saved.selectedStyle)
+      setFilterIntensity(saved.filterIntensity)
+      setFilterMode(saved.filterMode)
+      setLayout(saved.layout)
+      setPhotoGap(saved.photoGap)
+      setTemplate(saved.template)
+      setFrame(saved.frame)
+      setFrameMode(saved.frameMode)
+      setFramePanelMode(saved.framePanelMode)
+      setFrameColor(saved.frameColor)
+      setFrameInnerColor(saved.frameInnerColor)
+      setFrameThickness(saved.frameThickness)
+      setCanvasFrame(saved.canvasFrame)
+      setCanvasFrameColor(saved.canvasFrameColor)
+      setCanvasFrameInnerColor(saved.canvasFrameInnerColor)
+      setCanvasFrameThickness(saved.canvasFrameThickness)
+      setCanvasFrameInset(saved.canvasFrameInset)
+      setClearOutsideFrame(saved.clearOutsideFrame)
+      setPolaroidStyle(saved.polaroidStyle)
+      setTextOverlay(saved.textOverlay)
+      setSelectedSavedProjectId(id)
+    } catch (error) {
+      console.error('Не удалось открыть проект:', error)
+      window.alert('Не удалось открыть проект.')
+    }
+  }
+
+  async function removeSavedProject() {
+    if (!selectedSavedProjectId) return
+    const project = savedProjects.find((item) => item.id === selectedSavedProjectId)
+    if (!project || !window.confirm(`Удалить проект «${project.name}»?`)) return
+    try {
+      await deleteNamedProject(selectedSavedProjectId)
+      setSelectedSavedProjectId('')
+      await refreshSavedProjects()
+    } catch (error) {
+      console.error('Не удалось удалить проект:', error)
+      window.alert('Не удалось удалить проект.')
+    }
+  }
+
   function startNewStory() {
     photos.forEach((photo) => URL.revokeObjectURL(photo.url))
     setPhotos([])
@@ -613,6 +697,14 @@ function App() {
           <div className="editor-topline">
             <div><p className="eyebrow">STORY EDITOR</p><h3>Твоя история</h3></div>
             <span>{photos.length} / 6 фото</span>
+          </div>
+          <div className="project-manager" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 16 }}>
+            <button className="tool-option" onClick={saveNamedCurrentProject}>Сохранить копию</button>
+            <select className="font-select" aria-label="Сохранённые проекты" value={selectedSavedProjectId} onFocus={refreshSavedProjects} onChange={(event) => { setSelectedSavedProjectId(event.target.value); if (event.target.value) openSavedProject(event.target.value) }}>
+              <option value="">Мои проекты</option>
+              {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+            </select>
+            <button className="tool-option" onClick={removeSavedProject} disabled={!selectedSavedProjectId}>Удалить</button>
           </div>
           <div className="editor-layout">
             <div className="preview-column">
