@@ -1281,3 +1281,43 @@ button {
   font: 12px/1.5 'Manrope', Arial, sans-serif;
   text-align: center;
 }
+
+
+/* Comfortable touch targets on phones */
+@media (max-width: 600px) {
+  .tool-option,
+  .add-photo-button,
+  .export-button,
+  .install-button,
+  .upload-modal-button,
+  .text-button,
+  .project-manager select,
+  .font-select,
+  .story-text-input,
+  .sticker-glyph {
+    min-height: 44px;
+  }
+
+  .tool-option,
+  .add-photo-button,
+  .export-button,
+  .install-button,
+  .upload-modal-button,
+  .text-button {
+    touch-action: manipulation;
+  }
+
+  .range-control input[type='range'] {
+    min-height: 32px;
+    touch-action: pan-y;
+  }
+
+  .sticker-favorite {
+    width: 28px;
+    height: 28px;
+    top: -8px;
+    right: -8px;
+    font-size: 16px;
+    line-height: 28px;
+  }
+}
