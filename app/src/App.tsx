@@ -671,7 +671,7 @@ function App() {
                   <button className={layout === 'free' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('free')}>Свободно</button>
                 </div>
               </div>
-              <div className="tool-section">
+              <div className={`tool-section ${photos.length <= 1 ? 'tool-section-disabled' : ''}`}>
                 <h4>Шаблон композиции</h4>
                 <div className="tool-options">
                   <button className={template === 'classic' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('classic')} disabled={layout !== 'grid'}>Равные фото</button>
