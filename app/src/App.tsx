@@ -120,11 +120,13 @@ function App() {
     const drag = dragRef.current
     if (!drag) return
     const bounds = event.currentTarget.getBoundingClientRect()
-    const screenX = ((event.clientX - drag.pointerX) / bounds.width) * 100
-    const screenY = ((event.clientY - drag.pointerY) / bounds.height) * 100
+    const deltaScreenX = event.clientX - drag.pointerX
+    const deltaScreenY = event.clientY - drag.pointerY
     const angle = (drag.rotation * Math.PI) / 180
-    const deltaX = screenX * Math.cos(angle) + screenY * Math.sin(angle)
-    const deltaY = -screenX * Math.sin(angle) + screenY * Math.cos(angle)
+    const localX = deltaScreenX * Math.cos(angle) + deltaScreenY * Math.sin(angle)
+    const localY = -deltaScreenX * Math.sin(angle) + deltaScreenY * Math.cos(angle)
+    const deltaX = (localX / bounds.width) * 100
+    const deltaY = (localY / bounds.height) * 100
     setPhotos((current) => current.map((photo) => photo.id === drag.id ? {
       ...photo,
       positionX: Math.max(0, Math.min(100, drag.positionX - deltaX)),
