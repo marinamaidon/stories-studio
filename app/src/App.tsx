@@ -3,7 +3,7 @@ import { ColorControl } from './components/ColorControl'
 import './App.css'
 import { getGridComposition, type TemplateId } from './utils/gridComposition'
 import { getStyleFilter, styles, textFonts, type PhotoItem, type StyleId, type TextOverlay } from './editorConfig'
-import { deleteNamedProject, listProjects, loadNamedProject, loadProject, saveNamedProject, saveProject, type ProjectSummary } from './utils/projectStorage'
+import { deleteNamedProject, listProjects, loadNamedProject, loadProject, renameNamedProject, saveNamedProject, saveProject, type ProjectSummary } from './utils/projectStorage'
 
 type SavedProject = {
   photos: Array<Omit<PhotoItem, 'url'>>
@@ -463,6 +463,21 @@ function App() {
     }
   }
 
+  async function renameSavedProject() {
+    if (!selectedSavedProjectId) return
+    const project = savedProjects.find((item) => item.id === selectedSavedProjectId)
+    if (!project) return
+    const name = window.prompt('Новое название проекта:', project.name)
+    if (!name?.trim() || name.trim() === project.name) return
+    try {
+      await renameNamedProject(selectedSavedProjectId, name.trim())
+      await refreshSavedProjects()
+    } catch (error) {
+      console.error('Не удалось переименовать проект:', error)
+      window.alert('Не удалось переименовать проект.')
+    }
+  }
+
   async function removeSavedProject() {
     if (!selectedSavedProjectId) return
     const project = savedProjects.find((item) => item.id === selectedSavedProjectId)
@@ -705,6 +720,7 @@ function App() {
               <option value="">Мои проекты</option>
               {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
             </select>
+            <button className="tool-option" onClick={renameSavedProject} disabled={!selectedSavedProjectId}>Переименовать</button>
             <button className="tool-option" onClick={removeSavedProject} disabled={!selectedSavedProjectId}>Удалить</button>
           </div>
           <div className="editor-layout">
