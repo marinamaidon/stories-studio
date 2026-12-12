@@ -1092,6 +1092,3 @@ button {
 .tool-section-disabled {
   opacity: .48;
 }
-.tool-section-disabled .tool-options {
-  pointer-events: none;
-}
