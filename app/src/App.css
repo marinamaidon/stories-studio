@@ -876,3 +876,5 @@ button {
 .color-confirm-button:disabled { opacity: .4; cursor: not-allowed; }
 .text-tool-section .color-control { flex: 1 1 100%; }
 .text-tool-section .color-control-label { white-space: normal; }
+
+.frame-color-control .color-hex-input { width: 88px; }
