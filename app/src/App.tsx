@@ -206,44 +206,35 @@ function App() {
                 <button className={previewMode === 'canvas' ? 'tool-option active' : 'tool-option'} onClick={() => setPreviewMode('canvas')}>Холст</button>
                 <button className={previewMode === 'iphone' ? 'tool-option active' : 'tool-option'} onClick={() => setPreviewMode('iphone')}>iPhone</button>
               </div>
-              <div className={previewMode === 'iphone' ? 'iphone-frame' : 'iphone-frame iphone-frame-hidden'}>
-                <div className="iphone-island" />
+              <div className={previewMode === 'iphone' ? 'iphone-frame' : 'plain-preview'}>
+                {previewMode === 'iphone' && <div className="iphone-island" />}
                 <div className="iphone-screen">
                   <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-${frame} polaroid-${polaroidStyle}`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor } as React.CSSProperties}>
-              {photos.map((photo, index) => (
-                <button
-                  type="button"
-                  key={photo.id}
-                  className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''}`}
-                  onClick={() => setSelectedPhotoId(photo.id)}
-                  onPointerDown={(event) => handlePhotoPointerDown(event, photo)}
-                  onPointerMove={handlePhotoPointerMove}
-                  onPointerUp={handlePhotoPointerUp}
-                  onPointerCancel={handlePhotoPointerUp}
-                  aria-label={`Выбрать фото ${index + 1}: ${photo.name}. Перетаскивай, чтобы изменить кадрирование.`}
-                >
-                  <img src={photo.url} alt={photo.name} draggable={false} style={{
-                    filter: frame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
-                    objectPosition: `${photo.positionX}% ${photo.positionY}%`,
-                    transform: `rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
-                  }} />
-                  {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
-                </button>
-              ))}
-              {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, color: textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align, WebkitTextStroke: `${textOverlay.outlineWidth}px ${textOverlay.outlineColor}` }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
-                  {photos.length === 0 && <span>Твоя история 9:16</span>}
+                    {photos.map((photo, index) => (
+                      <button
+                        type="button"
+                        key={photo.id}
+                        className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''}`}
+                        onClick={() => setSelectedPhotoId(photo.id)}
+                        onPointerDown={(event) => handlePhotoPointerDown(event, photo)}
+                        onPointerMove={handlePhotoPointerMove}
+                        onPointerUp={handlePhotoPointerUp}
+                        onPointerCancel={handlePhotoPointerUp}
+                        aria-label={`Выбрать фото ${index + 1}: ${photo.name}. Перетаскивай, чтобы изменить кадрирование.`}
+                      >
+                        <img src={photo.url} alt={photo.name} draggable={false} style={{
+                          filter: frame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
+                          objectPosition: `${photo.positionX}% ${photo.positionY}%`,
+                          transform: `rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
+                        }} />
+                        {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
+                      </button>
+                    ))}
+                    {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, color: textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align, WebkitTextStroke: `${textOverlay.outlineWidth}px ${textOverlay.outlineColor}` }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
+                    {photos.length === 0 && <span>Твоя история 9:16</span>}
                   </div>
                 </div>
               </div>
-              {previewMode === 'canvas' && <div className={`story-canvas layout-${photos.length === 1 ? 'single' : layout} frame-${frame} polaroid-${polaroidStyle}`} style={{ '--frame-size': `${frameThickness}px`, '--frame-color': frameColor } as React.CSSProperties}>
-                {photos.map((photo, index) => (
-                  <button type="button" key={photo.id} className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''}`} onClick={() => setSelectedPhotoId(photo.id)} onPointerDown={(event) => handlePhotoPointerDown(event, photo)} onPointerMove={handlePhotoPointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} aria-label={`Выбрать фото ${index + 1}: ${photo.name}. Перетаскивай, чтобы изменить кадрирование.`}>
-                    <img src={photo.url} alt={photo.name} draggable={false} style={{ filter: frame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), objectPosition: `${photo.positionX}% ${photo.positionY}%`, transform: `rotate(${photo.rotation}deg) scale(${photo.scale / 100})` }} />
-                    {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
-                  </button>
-                ))}
-                {textOverlay && textOverlay.value.trim() && <div className="story-text-overlay" style={{ left: `${textOverlay.x}%`, top: `${textOverlay.y}%`, fontFamily: textOverlay.font, fontSize: `${textOverlay.size}px`, color: textOverlay.color, opacity: textOverlay.opacity / 100, textAlign: textOverlay.align, WebkitTextStroke: `${textOverlay.outlineWidth}px ${textOverlay.outlineColor}` }} onPointerDown={handleTextPointerDown} onPointerMove={handleTextPointerMove} onPointerUp={handleTextPointerUp} onPointerCancel={handleTextPointerUp}>{textOverlay.value}</div>}
-              </div>}
             </div>
 
             <aside className="editor-tools">
