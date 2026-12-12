@@ -648,6 +648,7 @@ function App() {
                   </div>
                 </div>
               </div>
+              {selectedPhoto && <p className="selected-file-name preview-selected-file">{selectedPhoto.name}</p>}
             </div>
 
             <aside className="editor-tools">
@@ -689,7 +690,7 @@ function App() {
                   <button className={framePanelMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('all'); setFrameMode('all') }}>Индивидуальная ко всем</button>
                   <button className={framePanelMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('selected'); setFrameMode('selected') }} disabled={!selectedPhoto}>Индивидуальная</button>
                 </div>
-                <label className="range-control">Вид рамки
+                <label className="range-control"><strong>Вид рамки</strong>
                   <select className="font-select" value={framePanelMode === 'canvas' ? canvasFrame : frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none'} onChange={(event) => {
                     const value = event.target.value as 'none' | 'double' | 'square' | 'rounded' | 'polaroid'
                     if (framePanelMode === 'canvas') setCanvasFrame(value)
@@ -756,7 +757,6 @@ function App() {
 
               {selectedPhoto && <div className="tool-section">
                 <h4>Выбранная фотография</h4>
-                <p className="selected-file-name">{selectedPhoto.name}</p>
                 <p className="position-hint">Перетаскивай фото, чтобы кадрировать. Масштаб меняется ползунком, кнопками или жестом двумя пальцами.</p>
                 <label className="range-control">Масштаб <output>{Math.round(selectedPhoto.scale)}%</output><input type="range" min="10" max="1000" value={selectedPhoto.scale} onChange={(event) => updateSelected({ scale: Number(event.target.value) })} /></label><div className="tool-options zoom-controls"><button className="tool-option" onClick={() => updateSelected({ scale: Math.max(10, selectedPhoto.scale / 1.15) })} aria-label="Уменьшить масштаб">−</button><button className="tool-option" onClick={() => updateSelected({ scale: Math.min(1000, selectedPhoto.scale * 1.15) })} aria-label="Увеличить масштаб">＋</button></div>
                 <div className="tool-options photo-action-controls">
