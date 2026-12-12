@@ -5,6 +5,9 @@ export const styles = [
   { id: 'scrapbook', name: 'Scrapbook', description: 'Тёплый винтажный оттенок' },
   { id: 'art', name: 'Art', description: 'Выразительные цвета и усиленный контраст' },
   { id: 'colorful', name: 'Colorful', description: 'Яркие и насыщенные цвета' },
+  { id: 'iphone15', name: 'iPhone 15', description: 'Чистые естественные цвета и мягкий контраст' },
+  { id: 'kodak', name: 'Kodak Gold', description: 'Тёплая плёночная палитра и золотистые света' },
+  { id: 'fuji', name: 'Fujifilm', description: 'Холодноватые тени и насыщенная зелень' },
 ] as const
 
 export type StyleId = (typeof styles)[number]['id']
@@ -22,6 +25,9 @@ export function getStyleFilter(style: StyleId | null, intensity: number) {
     case 'scrapbook': return `sepia(${0.18 * strength}) saturate(${1 + 0.18 * strength}) contrast(${1 - 0.08 * strength})`
     case 'art': return `saturate(${1 + 0.45 * strength}) contrast(${1 + 0.18 * strength}) hue-rotate(${-8 * strength}deg)`
     case 'colorful': return `saturate(${1 + 0.65 * strength}) contrast(${1 + 0.06 * strength})`
+    case 'iphone15': return `saturate(${1 + 0.08 * strength}) contrast(${1 + 0.04 * strength}) brightness(${1 + 0.025 * strength})`
+    case 'kodak': return `sepia(${0.24 * strength}) saturate(${1 + 0.22 * strength}) contrast(${1 + 0.08 * strength}) brightness(${1 + 0.025 * strength})`
+    case 'fuji': return `sepia(${0.06 * strength}) saturate(${1 + 0.18 * strength}) contrast(${1 + 0.12 * strength}) hue-rotate(${-5 * strength}deg)`
   }
 }
 
