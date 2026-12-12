@@ -177,10 +177,15 @@ function App() {
     const deltaX = ((event.clientX - drag.pointerX) / bounds.width) * 100
     const deltaY = ((event.clientY - drag.pointerY) / bounds.height) * 100
     dragRef.current = { ...drag, pointerX: event.clientX, pointerY: event.clientY, positionX: drag.positionX + deltaX, positionY: drag.positionY + deltaY }
+    const photoIndex = photos.findIndex((photo) => photo.id === drag.id)
+    const columns = Math.min(2, photos.length)
+    const rows = Math.ceil(photos.length / columns)
+    const baseX = (100 - columns * 46 - (columns - 1) * 3.25) / 2 + (photoIndex % columns) * 49.25 + 23 - 50
+    const baseY = (100 - rows * 32 - (rows - 1) * .73) / 2 + Math.floor(photoIndex / columns) * 32.73 + 16 - 50
     setPhotos((current) => current.map((photo) => photo.id === drag.id ? {
       ...photo,
-      freeX: Math.max(-27, Math.min(27, drag.positionX + deltaX)),
-      freeY: Math.max(-34, Math.min(34, drag.positionY + deltaY)),
+      freeX: Math.max(-27 - baseX, Math.min(27 - baseX, drag.positionX + deltaX)),
+      freeY: Math.max(-34 - baseY, Math.min(34 - baseY, drag.positionY + deltaY)),
     } : photo))
   }
 
