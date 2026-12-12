@@ -544,6 +544,15 @@ function App() {
               </div>
 
               {selectedPhoto && <div className="tool-section">
+                <h4>Слои фотографий</h4>
+                <p className="position-hint">Управляй порядком фотографий при наложении.</p>
+                <div className="tool-options">
+                  <button className="tool-option" onClick={() => setPhotos((current) => { const index = current.findIndex((photo) => photo.id === selectedPhoto.id); if (index < 0 || index === current.length - 1) return current; const next = [...current]; const [item] = next.splice(index, 1); next.push(item); return next })} disabled={photos[photos.length - 1]?.id === selectedPhoto.id}>↑ На передний план</button>
+                  <button className="tool-option" onClick={() => setPhotos((current) => { const index = current.findIndex((photo) => photo.id === selectedPhoto.id); if (index <= 0) return current; const next = [...current]; const [item] = next.splice(index, 1); next.unshift(item); return next })} disabled={photos[0]?.id === selectedPhoto.id}>↓ На задний план</button>
+                </div>
+              </div>}
+
+              {selectedPhoto && <div className="tool-section">
                 <h4>Выбранная фотография</h4>
                 <p className="selected-file-name">{selectedPhoto.name}</p>
                 <p className="position-hint">Перетаскивай фото прямо на холсте, чтобы выбрать нужную часть.</p>
