@@ -1,10 +1,10 @@
 export const styles = [
-  { id: 'editorial', name: 'Editorial' },
-  { id: 'film', name: 'Film' },
-  { id: 'minimal', name: 'Minimal' },
-  { id: 'scrapbook', name: 'Scrapbook' },
-  { id: 'art', name: 'Art' },
-  { id: 'colorful', name: 'Colorful' },
+  { id: 'editorial', name: 'Editorial', description: 'Сдержанный контраст и приглушённые цвета' },
+  { id: 'film', name: 'Film', description: 'Тёплый плёночный оттенок и мягкий контраст' },
+  { id: 'minimal', name: 'Minimal', description: 'Спокойные цвета и лёгкое осветление' },
+  { id: 'scrapbook', name: 'Scrapbook', description: 'Тёплый винтажный оттенок' },
+  { id: 'art', name: 'Art', description: 'Выразительные цвета и усиленный контраст' },
+  { id: 'colorful', name: 'Colorful', description: 'Яркие и насыщенные цвета' },
 ] as const
 
 export type StyleId = (typeof styles)[number]['id']
