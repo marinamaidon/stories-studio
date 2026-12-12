@@ -450,6 +450,7 @@ button {
 .story-text-overlay {
   position: absolute;
   z-index: 5;
+  width: 88%;
   max-width: 88%;
   min-width: 20px;
   padding: 4px 8px;
