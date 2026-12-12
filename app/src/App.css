@@ -1340,3 +1340,52 @@ button {
   .photo-resize-handle.resize-sw { bottom: 0; left: 0; }
   .photo-resize-handle.resize-w { left: 0; }
 }
+
+
+/* Compact collapsible editor panels */
+.editor-tools .tool-section {
+  min-width: 0;
+}
+.editor-tools details.tool-section > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  margin: 0;
+  color: #39332e;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
+}
+.editor-tools details.tool-section > summary::-webkit-details-marker {
+  display: none;
+}
+.editor-tools details.tool-section > summary::marker {
+  content: '';
+}
+.editor-tools .panel-chevron {
+  flex: 0 0 auto;
+  color: #8d7562;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+  transition: transform .18s ease;
+}
+.editor-tools details.tool-section[open] > summary {
+  margin-bottom: 11px;
+}
+.editor-tools details.tool-section[open] .panel-chevron {
+  transform: rotate(180deg);
+}
+.editor-tools details.tool-section:not([open]) {
+  padding-bottom: 0;
+}
+@media (max-width: 600px) {
+  .editor-tools details.tool-section > summary {
+    min-height: 48px;
+    font-size: 14px;
+  }
+}
