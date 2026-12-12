@@ -8,7 +8,7 @@ export const styles = [
 ] as const
 
 export type StyleId = (typeof styles)[number]['id']
-export type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number; layerOrder: number; cropPositions: Record<'grid' | 'stack' | 'free', { x: number; y: number }>; freeX: number; freeY: number; width: number; height: number; frameStyle: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'; frameColor: string; frameInnerColor: string; frameThickness: number; filterStyle: StyleId | null; filterIntensity: number }
+export type PhotoItem = { id: number; url: string; blob: Blob; name: string; rotation: number; scale: number; layerOrder: number; cropPositions: Record<'grid' | 'stack' | 'free', { x: number; y: number }>; freeX: number; freeY: number; width: number; height: number; frameStyle: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'; frameColor: string; frameInnerColor: string; frameThickness: number; filterStyle: StyleId | null; filterIntensity: number }
 export type TextOverlay = { value: string; font: string; size: number; color: string; opacity: number; outlineColor: string; outlineWidth: number; x: number; y: number; align: 'left' | 'center' | 'right' }
 
 
