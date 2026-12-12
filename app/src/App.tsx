@@ -481,6 +481,7 @@ function App() {
     photos.forEach((photo) => URL.revokeObjectURL(photo.url))
     setPhotos([])
     setSelectedPhotoId(null)
+    setSelectedSavedProjectId('')
     setTextOverlay(null)
     setUploadNotice('')
     setUploadModalOpen(false)
