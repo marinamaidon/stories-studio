@@ -158,6 +158,7 @@ function App() {
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
   useEffect(() => { if (photos.length <= 1 && filterMode !== 'all') setFilterMode('all') }, [photos.length, filterMode])
+  useEffect(() => { if (photos.length <= 1 && layout === 'stack') setLayout('grid') }, [photos.length, layout])
 
   const selectedPhoto = photos.find((photo) => photo.id === selectedPhotoId) ?? null
   const overlappingPhotos = (() => {
@@ -666,7 +667,7 @@ function App() {
                 <h4>Макет коллажа</h4>
                 <div className="tool-options">
                   <button className={layout === 'grid' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('grid')}>Сетка</button>
-                  <button className={layout === 'stack' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('stack')}>Стопка</button>
+                  {photos.length > 1 && <button className={layout === 'stack' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('stack')}>Стопка</button>}
                   <button className={layout === 'free' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('free')}>Свободно</button>
                 </div>
               </div>
