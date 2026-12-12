@@ -150,8 +150,8 @@ function App() {
     if (!bounds) return
     setTextOverlay({
       ...textOverlay,
-      x: Math.max(5, Math.min(95, drag.x + ((event.clientX - drag.pointerX) / bounds.width) * 100)),
-      y: Math.max(5, Math.min(95, drag.y + ((event.clientY - drag.pointerY) / bounds.height) * 100)),
+      x: Math.max(-30, Math.min(130, drag.x + ((event.clientX - drag.pointerX) / bounds.width) * 100)),
+      y: Math.max(-30, Math.min(130, drag.y + ((event.clientY - drag.pointerY) / bounds.height) * 100)),
     })
   }
 
@@ -278,7 +278,7 @@ function App() {
                     <button className={textOverlay.align === 'right' ? 'tool-option active' : 'tool-option'} onClick={() => setTextOverlay({ ...textOverlay, align: 'right' })}>Справа</button>
                     <button className="tool-option danger-option" onClick={() => setTextOverlay(null)}>Удалить текст</button>
                   </div>
-                  <p className="position-hint">Надпись можно перетаскивать прямо по холсту.</p>
+                  <p className="position-hint">Надпись можно перетаскивать по холсту и выносить за его края.</p>
                 </>}
               </div>
 
