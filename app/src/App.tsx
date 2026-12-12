@@ -283,6 +283,7 @@ function App() {
 
   function handleCropWheel(event: React.WheelEvent<HTMLDivElement>, photo: PhotoItem) {
     event.preventDefault()
+    event.stopPropagation()
     const factor = event.deltaY < 0 ? 1.08 : 0.92
     setPhotos((current) => current.map((item) => item.id === photo.id ? { ...item, scale: Math.max(10, Math.min(1000, item.scale * factor)) } : item))
   }
@@ -526,7 +527,7 @@ function App() {
                         onPointerCancel={handlePhotoPointerUp}
                         aria-label={`Выбрать фото ${index + 1}: ${photo.name}. Перетаскивай, чтобы изменить кадрирование.`}
                       >
-                        <div className="photo-image-viewport" onPointerDown={(event) => handleCropPointerDown(event, photo)} onPointerMove={handleCropPointerMove} onPointerUp={handleCropPointerUp} onPointerCancel={handleCropPointerUp} onWheel={(event) => handleCropWheel(event, photo)}>
+                        <div className="photo-image-viewport" onPointerDown={(event) => handleCropPointerDown(event, photo)} onPointerMove={handleCropPointerMove} onPointerUp={handleCropPointerUp} onPointerCancel={handleCropPointerUp} onWheelCapture={(event) => handleCropWheel(event, photo)}>
                           <img src={photo.url} alt={photo.name} draggable={false} style={{
                             filter: (frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity),
                             position: 'absolute',
