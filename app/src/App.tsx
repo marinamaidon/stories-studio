@@ -133,6 +133,29 @@ function App() {
     dragRef.current = null
   }
 
+  function handleTextPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (!textOverlay) return
+    event.stopPropagation()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    textDragRef.current = { pointerX: event.clientX, pointerY: event.clientY, x: textOverlay.x, y: textOverlay.y }
+  }
+
+  function handleTextPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    const drag = textDragRef.current
+    if (!drag || !textOverlay) return
+    const bounds = event.currentTarget.parentElement?.getBoundingClientRect()
+    if (!bounds) return
+    setTextOverlay({
+      ...textOverlay,
+      x: Math.max(5, Math.min(95, drag.x + ((event.clientX - drag.pointerX) / bounds.width) * 100)),
+      y: Math.max(5, Math.min(95, drag.y + ((event.clientY - drag.pointerY) / bounds.height) * 100)),
+    })
+  }
+
+  function handleTextPointerUp() {
+    textDragRef.current = null
+  }
+
   function removeSelected() {
     if (!selectedPhoto) return
     URL.revokeObjectURL(selectedPhoto.url)
