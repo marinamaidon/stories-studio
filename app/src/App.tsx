@@ -48,6 +48,9 @@ type SavedProject = {
   grain?: number
   sharpness?: number
   denoise?: number
+  hslHue?: number
+  hslSaturation?: number
+  hslLightness?: number
 }
 
 function App() {
@@ -72,6 +75,9 @@ function App() {
   const [grain, setGrain] = useState(0)
   const [sharpness, setSharpness] = useState(0)
   const [denoise, setDenoise] = useState(0)
+  const [hslHue, setHslHue] = useState(0)
+  const [hslSaturation, setHslSaturation] = useState(0)
+  const [hslLightness, setHslLightness] = useState(0)
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all')
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
   const [photoGap, setPhotoGap] = useState(10)
@@ -191,6 +197,9 @@ function App() {
         setGrain(saved.grain ?? 0)
         setSharpness(saved.sharpness ?? 0)
         setDenoise(saved.denoise ?? 0)
+        setHslHue(saved.hslHue ?? 0)
+        setHslSaturation(saved.hslSaturation ?? 0)
+        setHslLightness(saved.hslLightness ?? 0)
         setFilterMode(saved.filterMode)
         setLayout(saved.layout)
         setPhotoGap(saved.photoGap)
@@ -247,12 +256,12 @@ function App() {
         polaroidStyle,
         textOverlay,
         stickers,
-        brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise,
+        brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, hslHue, hslSaturation, hslLightness,
       }
       saveProject(project).catch((error) => console.error('Не удалось сохранить проект:', error))
     }, 500)
     return () => window.clearTimeout(timeout)
-  }, [photos, selectedPhotoId, selectedStyle, filterIntensity, brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, filterMode, layout, photoGap, template, frame, frameMode, framePanelMode, frameColor, frameInnerColor, frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor, canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay, stickers])
+  }, [photos, selectedPhotoId, selectedStyle, filterIntensity, brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, hslHue, hslSaturation, hslLightness, filterMode, layout, photoGap, template, frame, frameMode, framePanelMode, frameColor, frameInnerColor, frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor, canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay, stickers])
   useEffect(() => { if (photos.length <= 1 && filterMode !== 'all') setFilterMode('all') }, [photos.length, filterMode])
   useEffect(() => { if (photos.length <= 1 && layout !== 'grid') setLayout('grid') }, [photos.length, layout])
   useEffect(() => { if (photos.length <= 1 && framePanelMode !== 'canvas') setFramePanelMode('canvas') }, [photos.length, framePanelMode])
@@ -514,7 +523,7 @@ function App() {
       template, frame, frameMode, framePanelMode, frameColor, frameInnerColor,
       frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor,
       canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay, stickers,
-      brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise,
+      brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, hslHue, hslSaturation, hslLightness,
     }
   }
 
@@ -574,6 +583,9 @@ function App() {
       setGrain(saved.grain ?? 0)
       setSharpness(saved.sharpness ?? 0)
       setDenoise(saved.denoise ?? 0)
+      setHslHue(saved.hslHue ?? 0)
+      setHslSaturation(saved.hslSaturation ?? 0)
+      setHslLightness(saved.hslLightness ?? 0)
       setStickers(saved.stickers ?? [])
       setSelectedSavedProjectId(id)
     } catch (error) {
@@ -739,7 +751,7 @@ function App() {
       const fit = Math.min(imageCell.width / image.naturalWidth, imageCell.height / image.naturalHeight)
       const drawWidth = image.naturalWidth * fit
       const drawHeight = image.naturalHeight * fit
-      context.filter = [photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * 0.12}%)`, `blur(${blur + denoise * 0.012}px)`, `contrast(${contrast + sharpness * 0.12 + (highlights - shadows) * 0.1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * 0.35) + (tint * 0.25)}deg)`].join(' ')
+      context.filter = [photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * 0.12}%)`, `blur(${blur + denoise * 0.012}px)`, `contrast(${contrast + sharpness * 0.12 + (highlights - shadows) * 0.1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * 0.35) + (tint * 0.25) + hslHue}deg)`, `saturate(${Math.max(0, 1 + hslSaturation / 100)})`, `brightness(${100 + hslLightness}%)`].join(' ')
       context.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight)
       context.filter = 'none'
       if (fade > 0) { context.fillStyle = `rgba(255,255,255,${fade / 100 * .42})`; context.fillRect(-drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight) }
@@ -932,7 +944,7 @@ function App() {
                       >
                         <div className="photo-image-viewport" onPointerDown={(event) => handleCropPointerDown(event, photo)} onPointerMove={handleCropPointerMove} onPointerUp={handleCropPointerUp} onPointerCancel={handleCropPointerUp}>
                           <img src={photo.url} alt={photo.name} draggable={false} style={{
-                            filter: [(frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * .12}%)`, `blur(${blur + denoise * .012}px)`, `contrast(${contrast + sharpness * .12 + (highlights - shadows) * .1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * .35) + (tint * .25)}deg)`].join(' '),
+                            filter: [(frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * .12}%)`, `blur(${blur + denoise * .012}px)`, `contrast(${contrast + sharpness * .12 + (highlights - shadows) * .1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * .35) + (tint * .25) + hslHue}deg)`, `saturate(${Math.max(0, 1 + hslSaturation / 100)})`, `brightness(${100 + hslLightness}%)`].join(' '),
                             position: 'absolute',
                             left: `calc(50% + ${photo.cropPositions[layout].x}%)`,
                             top: `calc(50% + ${photo.cropPositions[layout].y}%)`,
@@ -1013,11 +1025,15 @@ function App() {
                   <label className="range-control">Светлые участки <output>{highlights > 0 ? '+' : ''}{highlights}</output><input type="range" min="-50" max="50" value={highlights} onChange={(event) => setHighlights(Number(event.target.value))} /></label>
                   <label className="range-control">Тени <output>{shadows > 0 ? '+' : ''}{shadows}</output><input type="range" min="-50" max="50" value={shadows} onChange={(event) => setShadows(Number(event.target.value))} /></label>
                   <label className="range-control">Виньетка <output>{vignette}%</output><input type="range" min="0" max="100" value={vignette} onChange={(event) => setVignette(Number(event.target.value))} /></label>
+                  <strong>HSL · Общая коррекция цвета</strong>
+                  <label className="range-control">Оттенок <output>{hslHue > 0 ? '+' : ''}{hslHue}°</output><input type="range" min="-180" max="180" value={hslHue} onChange={(event) => setHslHue(Number(event.target.value))} /></label>
+                  <label className="range-control">Насыщенность HSL <output>{hslSaturation > 0 ? '+' : ''}{hslSaturation}</output><input type="range" min="-100" max="100" value={hslSaturation} onChange={(event) => setHslSaturation(Number(event.target.value))} /></label>
+                  <label className="range-control">Светлота HSL <output>{hslLightness > 0 ? '+' : ''}{hslLightness}</output><input type="range" min="-50" max="50" value={hslLightness > 0 ? '+' : ''}{hslLightness} onChange={(event) => setHslLightness(Number(event.target.value))} /></label>
                   <strong>Детализация</strong>
                   <label className="range-control">Зернистость <output>{grain}%</output><input type="range" min="0" max="100" value={grain} onChange={(event) => setGrain(Number(event.target.value))} /></label>
                   <label className="range-control">Резкость <output>{sharpness}%</output><input type="range" min="0" max="100" value={sharpness} onChange={(event) => setSharpness(Number(event.target.value))} /></label>
                   <label className="range-control">Шумоподавление <output>{denoise}%</output><input type="range" min="0" max="100" value={denoise} onChange={(event) => setDenoise(Number(event.target.value))} /></label>
-                  <button className="tool-option" onClick={() => { setBrightness(100); setBlur(0); setContrast(100); setSaturation(100); setTemperature(0); setTint(0); setFade(0); setHighlights(0); setShadows(0); setVignette(0); setGrain(0); setSharpness(0); setDenoise(0) }}>Сбросить коррекцию</button>
+                  <button className="tool-option" onClick={() => { setBrightness(100); setBlur(0); setContrast(100); setSaturation(100); setTemperature(0); setTint(0); setFade(0); setHighlights(0); setShadows(0); setVignette(0); setGrain(0); setSharpness(0); setDenoise(0); setHslHue(0); setHslSaturation(0); setHslLightness(0) }}>Сбросить коррекцию</button>
                 </div>
               </details>
 
