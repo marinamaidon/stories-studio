@@ -11,59 +11,63 @@ const styles = [
 ] as const
 
 type StyleId = (typeof styles)[number]['id']
+type PhotoItem = { id: number; url: string; name: string; rotation: number; scale: number }
 
-function getStyleFilter(style: StyleId, intensity: number) {
+function getStyleFilter(style: StyleId | null, intensity: number) {
+  if (!style) return 'none'
   const strength = intensity / 100
-
   switch (style) {
-    case 'editorial':
-      return `contrast(${1 + 0.12 * strength}) saturate(${1 - 0.18 * strength}) brightness(${1 + 0.03 * strength})`
-    case 'film':
-      return `sepia(${0.28 * strength}) contrast(${1 + 0.08 * strength}) saturate(${1 - 0.22 * strength})`
-    case 'minimal':
-      return `saturate(${1 - 0.65 * strength}) brightness(${1 + 0.08 * strength}) contrast(${1 - 0.06 * strength})`
-    case 'scrapbook':
-      return `sepia(${0.18 * strength}) saturate(${1 + 0.18 * strength}) contrast(${1 - 0.08 * strength})`
-    case 'art':
-      return `saturate(${1 + 0.45 * strength}) contrast(${1 + 0.18 * strength}) hue-rotate(${-8 * strength}deg)`
-    case 'colorful':
-      return `saturate(${1 + 0.65 * strength}) contrast(${1 + 0.06 * strength})`
+    case 'editorial': return `contrast(${1 + 0.12 * strength}) saturate(${1 - 0.18 * strength}) brightness(${1 + 0.03 * strength})`
+    case 'film': return `sepia(${0.28 * strength}) contrast(${1 + 0.08 * strength}) saturate(${1 - 0.22 * strength})`
+    case 'minimal': return `saturate(${1 - 0.65 * strength}) brightness(${1 + 0.08 * strength}) contrast(${1 - 0.06 * strength})`
+    case 'scrapbook': return `sepia(${0.18 * strength}) saturate(${1 + 0.18 * strength}) contrast(${1 - 0.08 * strength})`
+    case 'art': return `saturate(${1 + 0.45 * strength}) contrast(${1 + 0.18 * strength}) hue-rotate(${-8 * strength}deg)`
+    case 'colorful': return `saturate(${1 + 0.65 * strength}) contrast(${1 + 0.06 * strength})`
   }
 }
 
 function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null)
-  const [photoName, setPhotoName] = useState('')
+  const [photos, setPhotos] = useState<PhotoItem[]>([])
+  const [selectedPhotoId, setSelectedPhotoId] = useState<number | null>(null)
   const [selectedStyle, setSelectedStyle] = useState<StyleId | null>(null)
   const [filterIntensity, setFilterIntensity] = useState(70)
+  const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
+  const [frame, setFrame] = useState<'none' | 'white' | 'film' | 'polaroid'>('none')
 
-  useEffect(() => {
-    return () => {
-      if (photoUrl) URL.revokeObjectURL(photoUrl)
-    }
-  }, [photoUrl])
+  useEffect(() => () => photos.forEach((photo) => URL.revokeObjectURL(photo.url)), [photos])
+
+  const selectedPhoto = photos.find((photo) => photo.id === selectedPhotoId) ?? null
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    if (!file) return
-
-    if (!file.type.startsWith('image/')) {
-      window.alert('Пожалуйста, выбери файл изображения.')
+    const files = Array.from(event.target.files ?? []).filter((file) => file.type.startsWith('image/'))
+    if (!files.length) {
+      if (event.target.files?.length) window.alert('Выбери файлы изображений.')
       event.target.value = ''
       return
     }
-
-    const nextUrl = URL.createObjectURL(file)
-    setPhotoUrl(nextUrl)
-    setPhotoName(file.name)
-    setSelectedStyle(null)
-    setFilterIntensity(70)
+    const additions = files.slice(0, Math.max(0, 6 - photos.length)).map((file) => ({
+      id: Date.now() + Math.random(),
+      url: URL.createObjectURL(file),
+      name: file.name,
+      rotation: 0,
+      scale: 100,
+    }))
+    setPhotos((current) => [...current, ...additions])
+    if (additions[0]) setSelectedPhotoId(additions[0].id)
     event.target.value = ''
   }
 
-  function openFilePicker() {
-    fileInputRef.current?.click()
+  function updateSelected(changes: Partial<PhotoItem>) {
+    setPhotos((current) => current.map((photo) => photo.id === selectedPhotoId ? { ...photo, ...changes } : photo))
+  }
+
+  function removeSelected() {
+    if (!selectedPhoto) return
+    URL.revokeObjectURL(selectedPhoto.url)
+    const remaining = photos.filter((photo) => photo.id !== selectedPhoto.id)
+    setPhotos(remaining)
+    setSelectedPhotoId(remaining[0]?.id ?? null)
   }
 
   return (
@@ -73,87 +77,92 @@ function App() {
         <span>YOUR CREATIVE SPACE</span>
       </header>
 
-      <section className="welcome">
+      <section className="welcome editor-welcome">
         <p className="eyebrow">CREATE SOMETHING BEAUTIFUL</p>
         <h2>Твои истории.<br />Твой стиль.</h2>
-        <p className="description">
-          Создавай уникальные истории с помощью шаблонов,
-          фотографий и творческих инструментов.
-        </p>
-        <button className="primary-button" onClick={openFilePicker}>
-          {photoUrl ? 'Выбрать другое фото' : 'Загрузить фотографию'}
+        <p className="description">Создавай уникальные истории с помощью фотографий, коллажей и творческих инструментов.</p>
+        <button className="primary-button" onClick={() => fileInputRef.current?.click()}>
+          {photos.length ? 'Добавить фотографии' : 'Загрузить фотографии'}
         </button>
-        <input
-          ref={fileInputRef}
-          className="file-input"
-          type="file"
-          accept="image/*"
-          onChange={handlePhotoChange}
-          aria-label="Выбрать фотографию"
-        />
+        <input ref={fileInputRef} className="file-input" type="file" accept="image/*" multiple onChange={handlePhotoChange} aria-label="Выбрать фотографии" />
+        <p className="upload-hint">Можно добавить до 6 фотографий в одну историю.</p>
       </section>
 
-      {photoUrl && (
-        <section className="photo-workspace" aria-live="polite">
-          <div className="workspace-heading">
-            <div>
-              <p className="eyebrow">YOUR PHOTO</p>
-              <h3>Фотография загружена</h3>
-              <p className="photo-name">{photoName}</p>
-            </div>
-            <button className="text-button" onClick={openFilePicker}>
-              Заменить
-            </button>
+      {photos.length > 0 && (
+        <section className="editor-workspace">
+          <div className="editor-topline">
+            <div><p className="eyebrow">STORY EDITOR</p><h3>Твоя история</h3></div>
+            <span>{photos.length} / 6 фото</span>
           </div>
-          <div className="photo-preview">
-            <img
-              className="photo-image"
-              style={{ filter: selectedStyle ? getStyleFilter(selectedStyle, filterIntensity) : 'none' }}
-              src={photoUrl}
-              alt="Предварительный просмотр выбранной фотографии"
-            />
-          </div>
-          {selectedStyle && (
-            <div className="intensity-control">
-              <div className="intensity-label">
-                <label htmlFor="filter-intensity">Интенсивность фильтра</label>
-                <output htmlFor="filter-intensity">{filterIntensity}%</output>
-              </div>
-              <input
-                id="filter-intensity"
-                type="range"
-                min="0"
-                max="100"
-                value={filterIntensity}
-                onChange={(event) => setFilterIntensity(Number(event.target.value))}
-              />
-              <div className="intensity-scale">
-                <span>Мягче</span>
-                <span>Сильнее</span>
-              </div>
+          <div className="editor-layout">
+            <div className={`story-canvas layout-${layout} frame-${frame}`}>
+              {photos.map((photo, index) => (
+                <button
+                  type="button"
+                  key={photo.id}
+                  className={`canvas-photo ${selectedPhotoId === photo.id ? 'is-selected' : ''}`}
+                  onClick={() => setSelectedPhotoId(photo.id)}
+                  aria-label={`Выбрать фото ${index + 1}: ${photo.name}`}
+                >
+                  <img src={photo.url} alt={photo.name} style={{
+                    filter: getStyleFilter(selectedStyle, filterIntensity),
+                    transform: `rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
+                  }} />
+                  {selectedPhotoId === photo.id && <span className="photo-selection-label">Выбрано</span>}
+                </button>
+              ))}
+              {photos.length === 0 && <span>Твоя история 9:16</span>}
             </div>
-          )}
-          {selectedStyle && (
-            <p className="active-style">Применён стиль: {styles.find((style) => style.id === selectedStyle)?.name}</p>
-          )}
+
+            <aside className="editor-tools">
+              <div className="tool-section">
+                <h4>Макет коллажа</h4>
+                <div className="tool-options">
+                  <button className={layout === 'grid' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('grid')}>Сетка</button>
+                  <button className={layout === 'stack' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('stack')}>Стопка</button>
+                  <button className={layout === 'free' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('free')}>Свободно</button>
+                </div>
+              </div>
+
+              <div className="tool-section">
+                <h4>Фильтр</h4>
+                <div className="tool-options filter-options">
+                  {styles.map((style) => <button key={style.id} className={selectedStyle === style.id ? 'tool-option active' : 'tool-option'} onClick={() => setSelectedStyle(style.id)}>{style.name}</button>)}
+                  <button className={!selectedStyle ? 'tool-option active' : 'tool-option'} onClick={() => setSelectedStyle(null)}>Без фильтра</button>
+                </div>
+                {selectedStyle && <label className="range-control">Интенсивность <output>{filterIntensity}%</output><input type="range" min="0" max="100" value={filterIntensity} onChange={(event) => setFilterIntensity(Number(event.target.value))} /></label>}
+              </div>
+
+              <div className="tool-section">
+                <h4>Рамка</h4>
+                <div className="tool-options">
+                  <button className={frame === 'none' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('none')}>Нет</button>
+                  <button className={frame === 'white' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('white')}>Белая</button>
+                  <button className={frame === 'film' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('film')}>Film</button>
+                  <button className={frame === 'polaroid' ? 'tool-option active' : 'tool-option'} onClick={() => setFrame('polaroid')}>Polaroid</button>
+                </div>
+              </div>
+
+              {selectedPhoto && <div className="tool-section">
+                <h4>Выбранная фотография</h4>
+                <p className="selected-file-name">{selectedPhoto.name}</p>
+                <label className="range-control">Масштаб <output>{selectedPhoto.scale}%</output><input type="range" min="50" max="160" value={selectedPhoto.scale} onChange={(event) => updateSelected({ scale: Number(event.target.value) })} /></label>
+                <div className="tool-options">
+                  <button className="tool-option" onClick={() => updateSelected({ rotation: selectedPhoto.rotation - 90 })}>↶ Повернуть</button>
+                  <button className="tool-option danger-option" onClick={removeSelected}>Удалить фото</button>
+                </div>
+              </div>}
+              <button className="add-photo-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6}>＋ Добавить фото</button>
+            </aside>
+          </div>
         </section>
       )}
 
       <section className="styles">
         <h3>Выбери настроение</h3>
-        <p className="styles-description">Нажми на стиль, чтобы применить его к фотографии.</p>
+        <p className="styles-description">Шесть визуальных направлений для твоих историй.</p>
         <div className="style-list">
-          {styles.map((style) => (
-            <button
-              key={style.id}
-              type="button"
-              className={`style-card ${style.id}${selectedStyle === style.id ? ' selected' : ''}`}
-              onClick={() => setSelectedStyle(style.id)}
-              aria-pressed={selectedStyle === style.id}
-            >
-              {style.name}
-            </button>
-          ))}
+          {styles.map((style) => <button key={style.id} type="button" className={`style-card ${style.id}${selectedStyle === style.id ? ' selected' : ''}`} onClick={() => setSelectedStyle(style.id)} aria-pressed={selectedStyle === style.id}>{style.name}</button>)}
         </div>
       </section>
     </main>
