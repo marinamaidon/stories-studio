@@ -74,8 +74,8 @@ function App() {
   useEffect(() => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url)), [])
 
   const selectedPhoto = photos.find((photo) => photo.id === selectedPhotoId) ?? null
-  const selectedPhotoOverlaps = (() => {
-    if (layout !== 'free' || !selectedPhoto) return false
+  const overlappingPhotos = (() => {
+    if (layout !== 'free' || !selectedPhoto) return []
     const columns = Math.min(2, photos.length)
     const rows = Math.ceil(photos.length / columns)
     const selectedIndex = photos.findIndex((photo) => photo.id === selectedPhoto.id)
@@ -87,12 +87,13 @@ function App() {
       return { left: centerX - photo.width / 2, right: centerX + photo.width / 2, top: centerY - photo.height / 2, bottom: centerY + photo.height / 2 }
     }
     const selectedBounds = boundsFor(selectedPhoto, selectedIndex)
-    return photos.some((photo, index) => {
+    return photos.filter((photo, index) => {
       if (photo.id === selectedPhoto.id) return false
       const other = boundsFor(photo, index)
       return selectedBounds.left < other.right && selectedBounds.right > other.left && selectedBounds.top < other.bottom && selectedBounds.bottom > other.top
     })
   })()
+  const selectedPhotoOverlaps = overlappingPhotos.length > 0
   const activeFilterStyle = filterMode === 'all' ? selectedStyle : selectedPhoto?.filterStyle ?? null
   const activeFilterIntensity = filterMode === 'all' ? filterIntensity : selectedPhoto?.filterIntensity ?? 70
 
@@ -634,8 +635,8 @@ function App() {
                 <h4>Слои фотографий</h4>
                 <p className="position-hint">{selectedPhotoOverlaps ? 'Фотографии перекрываются. Можно изменить порядок наложения.' : 'Управление слоями станет доступно, когда фотографии будут перекрываться.'}</p>
                 <div className="tool-options">
-                  <button className="tool-option" onClick={() => setPhotos((current) => { const max = Math.max(...current.map((photo) => photo.layerOrder)); return current.map((photo) => photo.id === selectedPhoto.id ? { ...photo, layerOrder: max + 1 } : photo) })} disabled={!selectedPhotoOverlaps || selectedPhoto.layerOrder === Math.max(...photos.map((photo) => photo.layerOrder))}>↑ На передний план</button>
-                  <button className="tool-option" onClick={() => setPhotos((current) => { const min = Math.min(...current.map((photo) => photo.layerOrder)); return current.map((photo) => photo.id === selectedPhoto.id ? { ...photo, layerOrder: min - 1 } : photo) })} disabled={!selectedPhotoOverlaps || selectedPhoto.layerOrder === Math.min(...photos.map((photo) => photo.layerOrder))}>↓ На задний план</button>
+                  <button className="tool-option" onClick={() => setPhotos((current) => { const overlappingIds = new Set(overlappingPhotos.map((photo) => photo.id)); const max = Math.max(selectedPhoto.layerOrder, ...current.filter((photo) => overlappingIds.has(photo.id)).map((photo) => photo.layerOrder)); return current.map((photo) => photo.id === selectedPhoto.id ? { ...photo, layerOrder: max + 1 } : photo) })} disabled={!selectedPhotoOverlaps || selectedPhoto.layerOrder === Math.max(selectedPhoto.layerOrder, ...overlappingPhotos.map((photo) => photo.layerOrder))}>↑ На передний план</button>
+                  <button className="tool-option" onClick={() => setPhotos((current) => { const overlappingIds = new Set(overlappingPhotos.map((photo) => photo.id)); const min = Math.min(selectedPhoto.layerOrder, ...current.filter((photo) => overlappingIds.has(photo.id)).map((photo) => photo.layerOrder)); return current.map((photo) => photo.id === selectedPhoto.id ? { ...photo, layerOrder: min - 1 } : photo) })} disabled={!selectedPhotoOverlaps || selectedPhoto.layerOrder === Math.min(selectedPhoto.layerOrder, ...overlappingPhotos.map((photo) => photo.layerOrder))}>↓ На задний план</button>
                 </div>
               </div>}
 
