@@ -100,7 +100,7 @@ export default function App() {
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
   const [activeTool, setActiveTool] = useState('Макеты')
   const [gridEditMode, setGridEditMode] = useState(false)
-  const gridDragState = useRef<{ boundary: GridBoundary; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
+  const gridDragState = useRef<{ boundary: GridBoundary; firstIds: string[]; secondIds: string[]; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
@@ -524,37 +524,60 @@ export default function App() {
                     event.stopPropagation()
                     const bounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
                     if (!bounds) return
-                    gridDragState.current = { boundary, pointerX: event.clientX, pointerY: event.clientY, canvasWidth: bounds.width, canvasHeight: bounds.height }
+                    const overlapStart = boundary.start
+                    const overlapEnd = boundary.end
+                    const firstEdge = boundary.axis === 'vertical' ? boundary.first.x + boundary.first.width : boundary.first.y + boundary.first.height
+                    const secondEdge = boundary.axis === 'vertical' ? boundary.second.x : boundary.second.y
+                    const firstIds = (story.cells ?? []).filter((cell) => {
+                      const edge = boundary.axis === 'vertical' ? cell.x + cell.width : cell.y + cell.height
+                      const start = boundary.axis === 'vertical' ? cell.y : cell.x
+                      const end = start + (boundary.axis === 'vertical' ? cell.height : cell.width)
+                      return Math.abs(edge - firstEdge) < 0.002 && Math.min(end, overlapEnd) - Math.max(start, overlapStart) > 0.001
+                    }).map((cell) => cell.id)
+                    const secondIds = (story.cells ?? []).filter((cell) => {
+                      const edge = boundary.axis === 'vertical' ? cell.x : cell.y
+                      const start = boundary.axis === 'vertical' ? cell.y : cell.x
+                      const end = start + (boundary.axis === 'vertical' ? cell.height : cell.width)
+                      return Math.abs(edge - secondEdge) < 0.002 && Math.min(end, overlapEnd) - Math.max(start, overlapStart) > 0.001
+                    }).map((cell) => cell.id)
+                    gridDragState.current = { boundary, firstIds, secondIds, pointerX: event.clientX, pointerY: event.clientY, canvasWidth: bounds.width, canvasHeight: bounds.height }
                     event.currentTarget.setPointerCapture(event.pointerId)
                   }}
                   onPointerMove={(event) => {
                     const drag = gridDragState.current
                     if (!drag || drag.boundary.id !== boundary.id) return
                     event.preventDefault()
-                    const { first, second, axis } = drag.boundary
+                    const { axis } = drag.boundary
                     const rawDelta = axis === 'vertical'
                       ? (event.clientX - drag.pointerX) / drag.canvasWidth
                       : (event.clientY - drag.pointerY) / drag.canvasHeight
-                    const firstSize = axis === 'vertical' ? first.width : first.height
-                    const secondSize = axis === 'vertical' ? second.width : second.height
-                    const delta = Math.max(0.08 - firstSize, Math.min(secondSize - 0.08, rawDelta))
-                    setStory((current) => ({
-                      ...current,
-                      updatedAt: new Date().toISOString(),
-                      cells: current.cells?.map((cell) => {
-                        if (cell.id === first.id) {
-                          return axis === 'vertical'
-                            ? { ...cell, width: first.width + delta }
-                            : { ...cell, height: first.height + delta }
-                        }
-                        if (cell.id === second.id) {
-                          return axis === 'vertical'
-                            ? { ...cell, x: second.x + delta, width: second.width - delta }
-                            : { ...cell, y: second.y + delta, height: second.height - delta }
-                        }
-                        return cell
-                      }),
-                    }))
+                    setStory((current) => {
+                      const cells = current.cells ?? []
+                      const firstCells = cells.filter((cell) => drag.firstIds.includes(cell.id))
+                      const secondCells = cells.filter((cell) => drag.secondIds.includes(cell.id))
+                      const firstSizes = firstCells.map((cell) => axis === 'vertical' ? cell.width : cell.height)
+                      const secondSizes = secondCells.map((cell) => axis === 'vertical' ? cell.width : cell.height)
+                      const minDelta = Math.max(...firstSizes.map((size) => 0.08 - size), -1)
+                      const maxDelta = Math.min(...secondSizes.map((size) => size - 0.08), 1)
+                      const delta = Math.max(minDelta, Math.min(maxDelta, rawDelta))
+                      return {
+                        ...current,
+                        updatedAt: new Date().toISOString(),
+                        cells: cells.map((cell) => {
+                          if (drag.firstIds.includes(cell.id)) {
+                            return axis === 'vertical'
+                              ? { ...cell, width: cell.width + delta }
+                              : { ...cell, height: cell.height + delta }
+                          }
+                          if (drag.secondIds.includes(cell.id)) {
+                            return axis === 'vertical'
+                              ? { ...cell, x: cell.x + delta, width: cell.width - delta }
+                              : { ...cell, y: cell.y + delta, height: cell.height - delta }
+                          }
+                          return cell
+                        }),
+                      }
+                    })
                   }}
                   onPointerUp={() => { gridDragState.current = null }}
                   onPointerCancel={() => { gridDragState.current = null }}
