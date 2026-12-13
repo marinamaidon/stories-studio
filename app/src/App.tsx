@@ -904,17 +904,7 @@ function App() {
             <div><p className="eyebrow">STORY EDITOR</p><h3>Твоя история</h3></div>
             <span>{photos.length} / 6 фото</span>
           </div>
-          <div className="project-manager" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 16 }}>
-            <button className="tool-option" onClick={saveNamedCurrentProject}>Сохранить копию</button>
-            <select className="font-select" aria-label="Сохранённые проекты" value={selectedSavedProjectId} onFocus={refreshSavedProjects} onChange={(event) => { setSelectedSavedProjectId(event.target.value); if (event.target.value) openSavedProject(event.target.value) }}>
-              <option value="" disabled hidden>Мои проекты</option>
-              <optgroup label="Мои проекты">
-                {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
-              </optgroup>
-            </select>
-            <button className="tool-option" onClick={renameSavedProject} disabled={!selectedSavedProjectId}>Переименовать</button>
-            <button className="tool-option" onClick={removeSavedProject} disabled={!selectedSavedProjectId}>Удалить</button>
-          </div>
+
           <div className="editor-layout">
             <div className="preview-column">
               <div className="preview-switch" role="group" aria-label="Режим предпросмотра">
@@ -1044,7 +1034,7 @@ function App() {
               </details>
 
               <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
-                <summary>Эффекты и коррекция<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <summary>Эффекты<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <div className="filter-adjustments">
                   <strong>Ручная коррекция</strong>
                   <label className="range-control">Яркость <output>{brightness}%</output><input type="range" min="50" max="150" value={brightness} onChange={(event) => setBrightness(Number(event.target.value))} /></label>
@@ -1074,7 +1064,7 @@ function App() {
               </details>
 
               <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
-                <summary>Макет коллажа<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <summary>Коллаж<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <div className="tool-options">
                   <button className={layout === 'grid' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('grid')}>Сетка</button>
                   <button className={layout === 'stack' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('stack')} disabled={photos.length <= 1}>Стопка</button>
@@ -1086,7 +1076,7 @@ function App() {
                 </label>
               </details>
               <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className={`tool-section ${photos.length < 2 || layout !== 'grid' ? 'tool-section-disabled' : ''}`}>
-                <summary>Шаблон композиции<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <summary>Шаблон<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <div className="tool-options">
                   <button className={template === 'classic' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('classic')} disabled={layout !== 'grid' || photos.length < 2}>Равные фото</button>
                   <button className={template === 'focus' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('focus')} disabled={layout !== 'grid' || photos.length < 2}>Главное фото</button>
@@ -1099,7 +1089,7 @@ function App() {
 
     
               <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section text-tool-section">
-                <summary>Текст на истории<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <summary>Текст<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: 'Твоя надпись', font: textFonts[0].value, size: 48, color: '#000000', opacity: 100, outlineColor: '#ffffff', outlineWidth: 0, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
                   <textarea className="story-text-input" value={textOverlay.value} onFocus={() => { if (textOverlay.value === 'Твоя надпись') setTextOverlay({ ...textOverlay, value: '' }) }} onChange={(event) => setTextOverlay({ ...textOverlay, value: event.target.value })} placeholder="Напиши что-нибудь..." rows={3} />
                   <label className="range-control">Шрифт<select className="font-select font-preview-select" value={textOverlay.font} style={{ fontFamily: textOverlay.font, fontWeight: 700, fontSize: '15px' }} onChange={(event) => setTextOverlay({ ...textOverlay, font: event.target.value })}>{textFonts.map((font) => <option key={font.label} value={font.value} style={{ fontFamily: font.value, fontWeight: 700, fontSize: '15px' }}>{font.label}</option>)}</select></label>
@@ -1115,7 +1105,7 @@ function App() {
                   <p className="position-hint">Надпись можно перетаскивать по холсту и выносить за его края.</p>
                 </>}
               </details>
-              <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section sticker-library"><summary>Библиотека элементов<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+              <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section sticker-library"><summary>Стикеры<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <input className="story-text-input sticker-search" value={stickerSearch} onChange={(event) => setStickerSearch(event.target.value)} placeholder="Поиск элементов..." />
                 <div className="tool-options sticker-library-tabs"><button className={!showStickerFavorites ? 'tool-option active' : 'tool-option'} onClick={() => setShowStickerFavorites(false)}>Категории</button><button className={showStickerFavorites ? 'tool-option active' : 'tool-option'} onClick={() => setShowStickerFavorites(true)}>♡ Избранное ({stickerFavorites.length})</button></div>
                 {!showStickerFavorites && !stickerSearch && <div className="sticker-category-list">{stickerCategories.map((category) => <button key={category.id} className={stickerCategory === category.id ? 'tool-option active' : 'tool-option'} onClick={() => setStickerCategory(category.id)}>{category.icon} {category.name}</button>)}</div>}
@@ -1124,7 +1114,7 @@ function App() {
                 {selectedStickerId !== null && stickers.some((item) => item.id === selectedStickerId) && <><label className="range-control">Размер <output>{stickers.find((item) => item.id === selectedStickerId)?.size}px</output><input type="range" min="18" max="180" value={stickers.find((item) => item.id === selectedStickerId)?.size ?? 54} onChange={(event) => updateSticker(selectedStickerId, { size: Number(event.target.value) })} /></label><div className="tool-options"><button className="tool-option" onClick={() => updateSticker(selectedStickerId, { rotation: (stickers.find((item) => item.id === selectedStickerId)?.rotation ?? 0) + 15 })}>↻ Повернуть</button><button className="tool-option danger-option" onClick={() => { setStickers((current) => current.filter((item) => item.id !== selectedStickerId)); setSelectedStickerId(null) }}>Удалить элемент</button></div></>}</details>
 
               {selectedPhoto && <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
-                <summary>Слои фотографий<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <summary>Слои<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <p className="position-hint">{selectedPhotoOverlaps ? 'Фотографии перекрываются. Можно изменить порядок наложения.' : 'Управление слоями станет доступно, когда фотографии будут перекрываться.'}</p>
                 <div className="tool-options">
                   <button className="tool-option" onClick={() => setPhotos((current) => { const overlappingIds = new Set(overlappingPhotos.map((photo) => photo.id)); const max = Math.max(selectedPhoto.layerOrder, ...current.filter((photo) => overlappingIds.has(photo.id)).map((photo) => photo.layerOrder)); return current.map((photo) => photo.id === selectedPhoto.id ? { ...photo, layerOrder: max + 1 } : photo) })} disabled={!selectedPhotoOverlaps || overlappingPhotos.every((photo) => selectedPhoto.layerOrder > photo.layerOrder)}>↑ На передний план</button>
@@ -1134,6 +1124,17 @@ function App() {
 
               
             </aside>
+          <div className="project-manager" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 16 }}>
+            <button className="tool-option" onClick={saveNamedCurrentProject}>Сохранить копию</button>
+            <select className="font-select" aria-label="Сохранённые проекты" value={selectedSavedProjectId} onFocus={refreshSavedProjects} onChange={(event) => { setSelectedSavedProjectId(event.target.value); if (event.target.value) openSavedProject(event.target.value) }}>
+              <option value="" disabled hidden>Мои проекты</option>
+              <optgroup label="Мои проекты">
+                {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+              </optgroup>
+            </select>
+            <button className="tool-option" onClick={renameSavedProject} disabled={!selectedSavedProjectId}>Переименовать</button>
+            <button className="tool-option" onClick={removeSavedProject} disabled={!selectedSavedProjectId}>Удалить</button>
+          </div>
         </section>
       )}
 

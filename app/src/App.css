@@ -1663,3 +1663,97 @@ button {
     line-height: 1.25;
   }
 }
+
+
+/* Instagram-inspired editing dock: compact horizontal tool rail with one active panel. */
+.editor-tools {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  width: min(100%, 980px);
+  margin: 0 auto;
+}
+.editor-tools details.tool-section {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.editor-tools details.tool-section > summary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 13px;
+  border: 1px solid #e8e0d7;
+  border-radius: 999px;
+  background: #fffdfa;
+  color: #67594e;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(57, 51, 46, .035);
+  transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.editor-tools details.tool-section > summary:hover {
+  border-color: #cbb9a8;
+  background: #faf6f1;
+}
+.editor-tools details.tool-section[open] {
+  flex: 1 1 100%;
+  width: 100%;
+  padding: 0 0 16px;
+  border: 1px solid #e8e0d7;
+  border-radius: 12px;
+  background: rgba(255, 253, 250, .88);
+  box-shadow: 0 8px 24px rgba(57, 51, 46, .045);
+  overflow: hidden;
+}
+.editor-tools details.tool-section[open] > summary {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 46px;
+  margin: 0 0 12px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 1px solid #eee7df;
+  border-radius: 0;
+  background: #f7f2ec;
+  color: #39332e;
+  box-shadow: none;
+  font-size: 13px;
+}
+.editor-tools details.tool-section[open] > :not(summary) {
+  margin-left: 16px;
+  margin-right: 16px;
+}
+.editor-tools .panel-chevron { font-size: 17px; }
+.editor-tools details.tool-section:not([open]) .panel-chevron { display: none; }
+.project-manager {
+  width: min(100%, 980px);
+  margin: 16px auto 0 !important;
+  padding: 12px 14px;
+  border: 1px solid #eee7df;
+  border-radius: 10px;
+  background: rgba(255, 253, 250, .72);
+}
+.project-manager .tool-option,
+.project-manager select { min-height: 40px; }
+@media (max-width: 600px) {
+  .editor-tools { flex-wrap: nowrap; gap: 7px; overflow-x: auto; overflow-y: hidden; padding: 2px 1px 9px; margin-bottom: 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .editor-tools::-webkit-scrollbar { display: none; }
+  .editor-tools details.tool-section { flex: 0 0 auto; }
+  .editor-tools details.tool-section > summary { min-height: 42px; padding: 0 12px; font-size: 11px; }
+  .editor-tools details.tool-section[open] { flex: 0 0 100%; width: 100%; }
+  .editor-tools details.tool-section[open] > summary { min-height: 44px; padding: 0 13px; }
+  .editor-tools details.tool-section[open] > :not(summary) { margin-left: 12px; margin-right: 12px; }
+  .project-manager { gap: 7px !important; padding: 10px; }
+  .project-manager .tool-option { flex: 1 1 auto; }
+  .project-manager select { flex: 1 1 100%; width: 100%; }
+}
