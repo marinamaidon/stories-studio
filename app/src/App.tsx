@@ -63,7 +63,7 @@ export default function App() {
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
   const [photoDimensions, setPhotoDimensions] = useState<Record<string, { width: number; height: number }>>({})
-  const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; maxPanX: number; maxPanY: number; frameWidth: number; frameHeight: number } | null>(null)
+  const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; maxPanX: number; maxPanY: number; frameWidth: number; frameHeight: number; hasMoved: boolean } | null>(null)
   const activePointers = useRef(new Map<number, { x: number; y: number; layerId: string }>())
   const pinchState = useRef<{ layerId: string; pointerIds: [number, number]; startDistance: number; startZoom: number; startAngle: number; startRotation: number } | null>(null)
   const resizeState = useRef<{ layerId: string; corner: 'nw' | 'ne' | 'sw' | 'se'; pointerX: number; pointerY: number; start: PhotoLayer['transform']; canvasWidth: number; canvasHeight: number } | null>(null)
@@ -119,7 +119,7 @@ export default function App() {
             const index = photos.findIndex((photo) => photo.id === layer.id)
             if (index < 0 || layer.type !== 'photo') return layer
             const cell = cells[index]
-            return { ...layer, cellId: cell.id, transform: { ...layer.transform, x: cell.x * current.canvas.width, y: cell.y * current.canvas.height, width: cell.width * current.canvas.width, height: cell.height * current.canvas.height } }
+            return { ...layer, cellId: cell.id, fit: 'cover', zoom: 1, panX: 0, panY: 0, imageRotation: 0, transform: { ...layer.transform, x: cell.x * current.canvas.width, y: cell.y * current.canvas.height, width: cell.width * current.canvas.width, height: cell.height * current.canvas.height } }
           }),
         }
       })
@@ -158,6 +158,7 @@ export default function App() {
           return {
             ...layer,
             cellId: cell.id,
+            fit: 'cover',
             zoom: 1,
             panX: 0,
             panY: 0,
@@ -270,6 +271,7 @@ export default function App() {
                           maxPanY: image ? Math.max(0, (image.naturalHeight * fitScale * zoom - bounds.height) / 2 / bounds.height * frameTransform.height) : 0,
                           frameWidth: bounds.width,
                           frameHeight: bounds.height,
+                          hasMoved: false,
                         }
                       }
                       setSelectedLayerId(layer.id)
@@ -292,7 +294,13 @@ export default function App() {
                       }
                       const drag = dragState.current
                       if (!drag || drag.layerId !== layer.id) return
-                      if (Math.hypot(event.clientX - drag.pointerX, event.clientY - drag.pointerY) < 4) return
+                      if (!drag.hasMoved) {
+                        if (Math.hypot(event.clientX - drag.pointerX, event.clientY - drag.pointerY) < 8) return
+                        drag.pointerX = event.clientX
+                        drag.pointerY = event.clientY
+                        drag.hasMoved = true
+                        return
+                      }
                       const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * frameTransform.width
                       const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * frameTransform.height
                       const panX = Math.max(-drag.maxPanX, Math.min(drag.maxPanX, drag.startPanX + deltaX))
