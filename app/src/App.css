@@ -1183,3 +1183,62 @@ button { -webkit-tap-highlight-color: transparent; }
     to { opacity: 1; transform: translateY(0); }
   }
 }
+
+
+/* Mobile standalone: clear homepage header and keep the page within the screen */
+@media (max-width: 700px) {
+  .home {
+    height: 100dvh;
+    min-height: 0;
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+
+  .home .topbar {
+    flex: 0 0 auto;
+    width: calc(100% + 36px);
+    margin: 0 -18px;
+    padding: 8px 18px 10px;
+    border-bottom: 1px solid #cfc2b5;
+    background: #eee8df;
+    box-shadow: 0 3px 10px #5546380d;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    filter: none;
+    opacity: 1;
+  }
+
+  .home .brand,
+  .home .edition {
+    color: #39332e;
+    opacity: 1;
+    filter: none;
+  }
+
+  .home .welcome {
+    flex: 0 0 auto;
+    padding-top: 20px;
+    padding-bottom: 12px;
+  }
+
+  .home .welcome h1 {
+    color: #292521;
+  }
+
+  .home .create-button {
+    position: relative;
+    z-index: 2;
+    color: #fffdfa;
+    background: #514237;
+    box-shadow: 0 5px 14px #51423730;
+  }
+
+  .home .projects-section {
+    flex: 0 0 auto;
+  }
+
+  .home .footer {
+    flex: 0 0 auto;
+  }
+}
