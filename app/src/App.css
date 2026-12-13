@@ -2631,3 +2631,90 @@ button {
   .home-saved-projects-heading h3 { font-size:20px; }
   .home-saved-project { padding:11px 12px; }
 }
+
+
+/* Editor refinement: rounded project selector, compact controls and clear history hierarchy. */
+.home-saved-project { border-radius: 14px; }
+.home-saved-project-icon { border-radius: 10px; }
+.project-manager {
+  padding: 12px 14px;
+  border: 1px solid #e9e0d7;
+  border-radius: 16px;
+  background: #fffdfa;
+  box-shadow: 0 5px 18px rgba(48,39,31,.06);
+}
+.project-manager .project-select {
+  min-width: 0;
+  border: 1px solid #e4d9ce;
+  border-radius: 11px;
+  background-color: #fffdfa;
+  padding: 9px 34px 9px 12px;
+  box-shadow: 0 2px 6px rgba(48,39,31,.04);
+}
+.editor-tools details.tool-section > summary {
+  border-radius: 12px;
+  padding: 9px 14px;
+}
+.editor-tools details.tool-section > summary small { display:none; }
+.frame-explainer { margin: 0 0 10px; }
+.correction-history {
+  margin: 0 0 10px;
+  color: #9a8170;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.editor-tools .tool-option {
+  min-height: 31px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 10px;
+}
+.editor-tools .range-control {
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 9px;
+  font-size: 11px;
+}
+.editor-tools .range-control input[type="range"] {
+  width: min(100%, 240px);
+  margin-top: 6px;
+}
+.frame-settings-grid .color-picker-popover {
+  top: auto;
+  bottom: calc(100% + 7px);
+  z-index: 120;
+  border-radius: 13px;
+}
+.frame-settings-grid .color-picker-trigger { border-radius: 8px; }
+@media (min-width: 601px) {
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > :not(summary) {
+    max-height: min(72svh, 720px);
+    overflow-y: auto;
+    overflow-x: visible;
+    border-radius: 16px;
+  }
+  .editor-tools details.tool-section > summary { min-width: 104px; }
+  .frame-settings-grid { gap: 8px 12px; }
+  .frame-settings-grid .range-control input[type="range"] { width: min(100%, 190px); }
+  .photo-selection-label {
+    max-width: calc(100% - 12px);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    overflow: visible;
+    z-index: 12;
+    box-sizing: border-box;
+  }
+  .photo-side-tools .side-tool-button {
+    min-width: 34px;
+    width: auto;
+    padding: 0 7px;
+    border-radius: 10px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .project-manager { border-radius: 14px; }
+  .editor-tools .tool-option { min-height: 34px; padding: 6px 9px; }
+  .editor-tools .range-control input[type="range"] { width: 100%; }
+}

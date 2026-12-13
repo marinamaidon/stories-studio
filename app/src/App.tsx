@@ -1009,6 +1009,10 @@ function App() {
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>
                   </button>
                   <span className="side-tool-divider" />
+                  <button className="side-tool-button" onClick={undoCorrection} disabled={historyIndex <= 0} aria-label="Отменить коррекцию" title="Отменить">↶</button>
+                  <button className="side-tool-button" onClick={redoCorrection} disabled={historyIndex >= historySize - 1} aria-label="Повторить коррекцию" title="Повторить">↷</button>
+                  <button className="side-tool-button" onClick={() => setBeforeAfter((value) => !value)} aria-label={beforeAfter ? 'Показать обработанное фото' : 'Показать оригинал'} title={beforeAfter ? 'Показать обработанное' : 'Показать оригинал'}>{beforeAfter ? 'После' : 'Оригинал'}</button>
+                  <span className="side-tool-divider" />
                   <button className="side-tool-button side-tool-export" onClick={exportStory} aria-label="Экспортировать историю в PNG" title="Экспорт PNG">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4" /></svg>
                   </button>
@@ -1019,7 +1023,8 @@ function App() {
 
           <aside className="editor-tools">
           <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
-                <summary><span>Рамка</span><small>(общая охватывает холст и все фото)</small><span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <summary><span>Рамка</span><span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <p className="position-hint frame-explainer">Общая рамка охватывает весь холст и все фотографии.</p>
                 <div className="frame-mode-row">
                   <button className={framePanelMode === 'canvas' ? 'tool-option active' : 'tool-option'} onClick={() => setFramePanelMode('canvas')}>Общая</button>
                   <button className={framePanelMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('all'); setFrameMode('all') }} disabled={photos.length <= 1}>Ко всем фото</button>
@@ -1068,12 +1073,7 @@ function App() {
 
               <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
                 <summary>Фильтры<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
-                <div className="tool-options filter-mode-options">
-                  <button className="tool-option" onClick={() => setBeforeAfter((value) => !value)}>{beforeAfter ? 'Показать после' : 'До / После'}</button>
-                  <button className="tool-option" onClick={undoCorrection} disabled={historyIndex <= 0}>↶ Отменить</button>
-                  <button className="tool-option" onClick={redoCorrection} disabled={historyIndex >= historySize - 1}>↷ Повторить</button>
-                </div>
-                <p className="position-hint">{beforeAfter ? 'Показан оригинал без коррекции.' : `История коррекции: ${Math.max(0, historyIndex + 1)} из ${historySize}.`}</p>
+                <p className="position-hint correction-history">История коррекции · {Math.max(0, historyIndex + 1)} из {historySize}</p>
                 <div className="tool-options filter-mode-options">
                   <button className={filterMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('all')}>Ко всем фото</button>
                   <button className={filterMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('selected')} disabled={photos.length <= 1 || !selectedPhoto}>К выбранному</button>
@@ -1184,7 +1184,7 @@ function App() {
               <button className="project-icon-button" onClick={saveNamedCurrentProject} aria-label="Сохранить проект" title="Сохранить проект">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>
               </button>
-              <select className="font-select" aria-label="Выбрать сохранённый проект" value={selectedSavedProjectId} onFocus={refreshSavedProjects} onChange={(event) => { setSelectedSavedProjectId(event.target.value); if (event.target.value) openSavedProject(event.target.value) }}>
+              <select className="font-select project-select" aria-label="Выбрать сохранённый проект" value={selectedSavedProjectId} onFocus={refreshSavedProjects} onChange={(event) => { setSelectedSavedProjectId(event.target.value); if (event.target.value) openSavedProject(event.target.value) }}>
                 <option value="" disabled hidden>Выберите сохранённый проект...</option>
                 {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
               </select>
