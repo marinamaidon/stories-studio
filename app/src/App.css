@@ -3032,3 +3032,17 @@ button {
   overflow: auto;
   box-sizing: border-box;
 }
+
+
+.home-saved-project-select {
+  display:block;
+  width:100%;
+  min-height:46px;
+  margin-top:4px;
+  color:#51483f;
+  font:500 12px 'Manrope',Arial,sans-serif;
+}
+.home-saved-project-select:focus-visible {
+  outline:2px solid #b69b82;
+  outline-offset:2px;
+}
