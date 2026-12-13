@@ -1208,12 +1208,6 @@ function App() {
 
       <footer className="site-footer">
         <div className="site-footer-brand">
-          <div className="site-footer-brandline">
-            <span className="site-footer-mark" aria-hidden="true">✳</span>
-            <strong>Stories Studio</strong>
-            <span className={`site-footer-status ${isOnline ? 'is-online' : 'is-offline'}`}><span />{isOnline ? 'Online' : 'Offline'}</span>
-          </div>
-          <h2>Your story. Your style.</h2>
           <p>Создавай истории, сохраняй моменты, экспериментируй со стилем.</p>
         </div>
         <div className="site-footer-bottom">
