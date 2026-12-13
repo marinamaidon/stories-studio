@@ -185,11 +185,10 @@ function App() {
     setInstallPrompt(null)
   }
 
-  async function refreshApp() {
-    if (!('serviceWorker' in navigator)) {
-      window.location.reload()
-      return
-  
+  function refreshApp() {
+    window.location.reload()
+  }
+
 
   useEffect(() => {
     // Черновик редактора не восстанавливаем после перезагрузки.
