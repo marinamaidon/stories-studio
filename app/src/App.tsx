@@ -89,8 +89,8 @@ function getGridBoundaries(cells: CanvasCell[]): GridBoundary[] {
     const existing = mergedBoundaries.find((item) =>
       item.axis === boundary.axis &&
       Math.abs(item.position - boundary.position) < 0.002 &&
-      boundary.start <= item.end + 0.002 &&
-      boundary.end >= item.start - 0.002
+      boundary.start <= item.end + 0.06 &&
+      boundary.end >= item.start - 0.06
     )
     if (existing) {
       existing.start = Math.min(existing.start, boundary.start)
