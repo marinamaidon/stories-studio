@@ -75,7 +75,9 @@ function finiteNumber(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback
 }
 
-function enumValue<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], fallback: null): T | null
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], fallback: T | null): T | null {
   return typeof value === 'string' && allowed.includes(value as T) ? value as T : fallback
 }
 
