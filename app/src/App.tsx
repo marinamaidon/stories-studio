@@ -109,8 +109,6 @@ export default function App() {
         }
       })
       setLayoutMessage('Автоматически применён подходящий макет для ' + (currentCount + acceptedFiles.length) + ' фото.')
-        ? 'Для трёх фотографий автоматически применён макет «Большое + два».'
-        : 'Для двух фотографий автоматически применён макет «Рядом».')
       setSelectedLayerId(newLayers[newLayers.length - 1].id)
       setEditorOpen(true)
       setActiveTool('Макеты')
