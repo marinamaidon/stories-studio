@@ -8,6 +8,46 @@ import './App.css'
 const categories = ['Editorial', 'Film', 'Minimal', 'Scrapbook', 'Art', 'Colorful']
 const tools = ['Макеты', 'Фото', 'Текст', 'Слои', 'Фон']
 
+
+const makeGrid = (count: number, columns: number) => Array.from({ length: count }, (_, i) => ({
+  x: (i % columns) / columns,
+  y: Math.floor(i / columns) / Math.ceil(count / columns),
+  width: 1 / columns,
+  height: 1 / Math.ceil(count / columns),
+}))
+function photoLayouts(count: number) {
+  const feature = (small: number) => [
+    { x: 0, y: 0, width: 0.64, height: 1 },
+    ...Array.from({ length: small }, (_, i) => ({ x: 0.64, y: i / small, width: 0.36, height: 1 / small })),
+  ]
+  if (count === 1) return [{ id: 'full', name: 'На весь холст', cells: [{ x: 0, y: 0, width: 1, height: 1 }] }]
+  if (count === 2) return [
+    { id: 'columns', name: 'Две колонки', cells: makeGrid(2, 2) },
+    { id: 'rows', name: 'Два ряда', cells: makeGrid(2, 1) },
+    { id: 'feature', name: 'Большое + малое', cells: [{ x: 0, y: 0, width: 0.65, height: 1 }, { x: 0.65, y: 0.25, width: 0.35, height: 0.5 }] },
+  ]
+  if (count === 3) return [
+    { id: 'feature', name: 'Большое + два', cells: feature(2) },
+    { id: 'columns', name: 'Три колонки', cells: makeGrid(3, 3) },
+    { id: 'rows', name: 'Три ряда', cells: makeGrid(3, 1) },
+  ]
+  if (count === 4) return [
+    { id: 'grid', name: 'Сетка 2 × 2', cells: makeGrid(4, 2) },
+    { id: 'feature', name: 'Большое + три', cells: feature(3) },
+    { id: 'columns', name: 'Четыре колонки', cells: makeGrid(4, 4) },
+  ]
+  if (count === 5) return [
+    { id: 'grid', name: 'Пять ячеек', cells: [{ x: 0, y: 0, width: 0.5, height: 0.5 }, { x: 0.5, y: 0, width: 0.5, height: 0.5 }, { x: 0, y: 0.5, width: 1/3, height: 0.5 }, { x: 1/3, y: 0.5, width: 1/3, height: 0.5 }, { x: 2/3, y: 0.5, width: 1/3, height: 0.5 }] },
+    { id: 'feature', name: 'Большое + четыре', cells: feature(4) },
+    { id: 'rows', name: 'Пять рядов', cells: makeGrid(5, 1) },
+  ]
+  return [
+    { id: 'grid', name: 'Сетка 3 × 2', cells: makeGrid(6, 3) },
+    { id: 'feature', name: 'Большое + пять', cells: feature(5) },
+    { id: 'rows', name: 'Шесть рядов', cells: makeGrid(6, 1) },
+  ]
+}
+
 const storyCanvas: CanvasSettings = {
   format: 'story',
   width: 1080,
@@ -90,35 +130,32 @@ export default function App() {
     }
   }
 
-  function applyPhotoLayout(layout: 'vertical' | 'horizontal' | 'feature' | 'three-columns' | 'three-feature' | 'three-rows') {
+
+  function applyPhotoLayout(layoutId: string) {
     const photos = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
-    if (photos.length !== 2 && photos.length !== 3) {
-      setLayoutMessage('Сейчас доступны макеты для двух или трёх фотографий.')
-      return
-    }
-
-    const positions = photos.length === 2
-      ? layout === 'vertical'
-        ? [{ x: 0, y: 0, width: 540, height: 1920 }, { x: 540, y: 0, width: 540, height: 1920 }]
-        : layout === 'horizontal'
-          ? [{ x: 0, y: 0, width: 1080, height: 960 }, { x: 0, y: 960, width: 1080, height: 960 }]
-          : [{ x: 0, y: 0, width: 700, height: 1920 }, { x: 700, y: 640, width: 380, height: 640 }]
-      : layout === 'three-columns'
-        ? [0, 1, 2].map((index) => ({ x: index * 360, y: 0, width: 360, height: 1920 }))
-        : layout === 'three-rows'
-          ? [0, 1, 2].map((index) => ({ x: 0, y: index * 640, width: 1080, height: 640 }))
-          : [{ x: 0, y: 0, width: 700, height: 1920 }, { x: 700, y: 0, width: 380, height: 960 }, { x: 700, y: 960, width: 380, height: 960 }]
-
+    const layout = photoLayouts(photos.length).find((item) => item.id === layoutId)
+    if (!layout) return
     setStory((current) => ({
       ...current,
       updatedAt: new Date().toISOString(),
       layers: current.layers.map((layer) => {
-        const photoIndex = photos.findIndex((photo) => photo.id === layer.id)
-        if (photoIndex < 0 || layer.type !== 'photo') return layer
-        return { ...layer, fit: 'cover', transform: { ...layer.transform, ...positions[photoIndex] } }
+        const index = photos.findIndex((photo) => photo.id === layer.id)
+        if (index < 0 || layer.type !== 'photo') return layer
+        const cell = layout.cells[index]
+        return {
+          ...layer,
+          fit: 'cover',
+          transform: {
+            ...layer.transform,
+            x: cell.x * current.canvas.width,
+            y: cell.y * current.canvas.height,
+            width: cell.width * current.canvas.width,
+            height: cell.height * current.canvas.height,
+          },
+        }
       }),
     }))
-    setLayoutMessage('Макет применён. Каждую фотографию можно выбирать и перемещать отдельно через слои.')
+    setLayoutMessage('Применён макет «' + layout.name + '». Фотографии остаются отдельными слоями.')
   }
 
   function moveLayer(layerId: string, direction: 'up' | 'down') {
@@ -186,22 +223,18 @@ export default function App() {
               )}
               {activeTool === 'Макеты' && (
                 <div className="layouts-panel">
-                  <strong>Макеты для {story.layers.filter((layer) => layer.type === 'photo').length} фото</strong>
+
+                  <strong>Макеты · {story.layers.filter((layer) => layer.type === 'photo').length} / 6 фото</strong>
                   <span>{layoutMessage}</span>
                   <div className="layout-options">
-                    {story.layers.filter((layer) => layer.type === 'photo').length === 3 ? (
-                      <>
-                        <button className="layout-option" onClick={() => applyPhotoLayout('three-feature')}><span className="layout-preview layout-feature"><i /><i /><i /></span><span>Большое + два</span></button>
-                        <button className="layout-option" onClick={() => applyPhotoLayout('three-columns')}><span className="layout-preview layout-vertical"><i /><i /><i /></span><span>Три колонки</span></button>
-                        <button className="layout-option" onClick={() => applyPhotoLayout('three-rows')}><span className="layout-preview layout-horizontal"><i /><i /><i /></span><span>Три ряда</span></button>
-                      </>
-                    ) : (
-                      <>
-                        <button className="layout-option" onClick={() => applyPhotoLayout('vertical')}><span className="layout-preview layout-vertical"><i /><i /></span><span>Рядом</span></button>
-                        <button className="layout-option" onClick={() => applyPhotoLayout('horizontal')}><span className="layout-preview layout-horizontal"><i /><i /></span><span>Друг над другом</span></button>
-                        <button className="layout-option" onClick={() => applyPhotoLayout('feature')}><span className="layout-preview layout-feature"><i /><i /></span><span>Большое + малое</span></button>
-                      </>
-                    )}
+                    {photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length).map((layout) => (
+                      <button className="layout-option" key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
+                        <span className="layout-preview layout-dynamic">
+                          {layout.cells.map((cell, index) => <i key={index} style={{ width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%' }} />)}
+                        </span>
+                        <span>{layout.name}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
               )}
