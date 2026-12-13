@@ -505,7 +505,7 @@ export default function App() {
                     <div className="layout-spacing-controls">
                       <label>Расстояние <strong>{layoutGap} px</strong><input type="range" min="0" max="48" step="2" value={layoutGap} onChange={(event) => updateLayoutSpacing(Number(event.target.value), layoutPadding, layoutRadius)} /></label>
                       <label>Внешние отступы <strong>{layoutPadding} px</strong><input type="range" min="0" max="80" step="4" value={layoutPadding} onChange={(event) => updateLayoutSpacing(layoutGap, Number(event.target.value), layoutRadius)} /></label>
-                      <label>Скругление углов <strong>{layoutRadius} px</strong><input type="range" min="0" max="120" step="4" value={layoutRadius} onChange={(event) => updateLayoutSpacing(layoutGap, Number(event.target.value), layoutRadius)} /></label>
+                      <label>Скругление углов <strong>{layoutRadius} px</strong><input type="range" min="0" max="120" step="4" value={layoutRadius} onChange={(event) => updateLayoutSpacing(layoutGap, layoutPadding, Number(event.target.value))} /></label>
                     </div>
                   )}
                 </div>
