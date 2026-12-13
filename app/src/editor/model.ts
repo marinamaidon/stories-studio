@@ -35,6 +35,8 @@ export interface PhotoLayer extends BaseLayer {
   type: 'photo'
   assetId: string
   fit: 'cover' | 'contain'
+  cropX?: number
+  cropY?: number
 }
 
 export interface TextLayer extends BaseLayer {
