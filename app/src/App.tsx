@@ -283,7 +283,7 @@ export default function App() {
                       const entries = Array.from(activePointers.current.entries()).filter(([, pointer]) => pointer.layerId === layer.id).slice(-2)
                       if (entries.length >= 2) {
                         const [first, second] = entries.map((entry) => entry[1])
-                        pinchState.current = { layerId: layer.id, pointerIds: [entries[0][0], entries[1][0]], startDistance: Math.hypot(second.x - first.x, second.y - first.y), startZoom: Math.max(1, Math.min(4, layer.zoom ?? 1)) }
+                        pinchState.current = { layerId: layer.id, pointerIds: [entries[0][0], entries[1][0]], startDistance: Math.hypot(second.x - first.x, second.y - first.y), startZoom: layer.zoom ?? 1 }
                         dragState.current = null
                       } else {
                         const image = event.currentTarget.querySelector('img')
@@ -315,7 +315,7 @@ export default function App() {
                         if (!first || !second) return
                         const distance = Math.hypot(second.x - first.x, second.y - first.y)
                         const distanceRatio = distance / Math.max(1, pinch.startDistance)
-                        const zoom = Math.max(1, Math.min(4, pinch.startZoom * Math.pow(distanceRatio, 0.72)))
+                        const zoom = pinch.startZoom * Math.pow(distanceRatio, 0.72)
                         setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom } : item) }))
                         return
                       }
@@ -347,7 +347,7 @@ export default function App() {
                     onWheel={(event) => {
                       if (layer.locked) return
                       event.preventDefault()
-                      const zoom = Math.max(1, Math.min(4, (layer.zoom ?? 1) * Math.exp(-event.deltaY * 0.00065)))
+                      const zoom = (layer.zoom ?? 1) * Math.exp(-event.deltaY * 0.00065)
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom } : item) }))
                     }}
                   >
