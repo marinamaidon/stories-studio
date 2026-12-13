@@ -287,6 +287,19 @@ export default function App() {
         <p className="upload-note">До 6 фотографий</p>
       </section>
 
+      <aside className="home-moodboard" aria-label="Образцы палитр и коллажей">
+        <div className="moodboard-note">
+          <span className="moodboard-kicker">COLLECT THE MOMENTS</span>
+          <span className="moodboard-title">Little things<br /><em>matter.</em></span>
+          <span className="moodboard-swatch-row"><i /><i /><i /><i /></span>
+        </div>
+        <div className="moodboard-photo moodboard-photo-main"><span className="photo-shape photo-shape-sun" /><span className="photo-shape photo-shape-hill" /></div>
+        <div className="moodboard-photo moodboard-photo-small"><span className="photo-shape photo-shape-flower">✳</span></div>
+        <span className="moodboard-tape moodboard-tape-one" />
+        <span className="moodboard-tape moodboard-tape-two" />
+        <span className="moodboard-caption">MOODBOARD Nº 01</span>
+      </aside>
+
       <section className="section projects-section">
         <div className="section-heading">
           <div><p className="eyebrow">YOUR WORKSPACE</p><h2>Мои проекты</h2></div>
