@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import Canvas from './editor/Canvas'
 import { createEmptyStoryDocument } from './editor/model'
+import { getPhotoAssetUrl, registerPhotoAsset } from './editor/photoAssets'
 import type { CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
 import './App.css'
 
@@ -17,15 +18,13 @@ const storyCanvas: CanvasSettings = {
 export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
   const [editorOpen, setEditorOpen] = useState(false)
-  const [imageUrl, setImageUrl] = useState('')
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
   const [activeTool, setActiveTool] = useState('Фото')
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (file) {
-      const assetId = crypto.randomUUID()
-      const url = URL.createObjectURL(file)
+      const { id: assetId } = registerPhotoAsset(file)
       const photoLayer: PhotoLayer = {
         id: crypto.randomUUID(),
         type: 'photo',
@@ -44,7 +43,6 @@ export default function App() {
         },
       }
 
-      setImageUrl(url)
       setStory((current) => ({
         ...current,
         updatedAt: new Date().toISOString(),
@@ -73,8 +71,11 @@ export default function App() {
         <div className="editor-workspace">
           <div className="canvas-area">
             <Canvas settings={story.canvas}>
-              {imageUrl ? (
-                <img className="canvas-photo" src={imageUrl} alt="Загруженная фотография" />
+              {story.layers.some((layer) => layer.type === 'photo') ? (
+                story.layers.filter((layer) => layer.type === 'photo').map((layer) => {
+                  const url = getPhotoAssetUrl(layer.assetId)
+                  return url ? <img key={layer.id} className="canvas-photo" src={url} alt={layer.name} /> : null
+                })
               ) : (
                 <button className="canvas-empty" onClick={() => fileInput.current?.click()}>
                   <span className="canvas-plus">+</span>
