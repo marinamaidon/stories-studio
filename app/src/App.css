@@ -2802,3 +2802,29 @@ button {
   }
   .frame-inline-explainer { font-size: 9px; line-height: 1.25; }
 }
+
+
+/* Keep the frame tool first in the bottom tool dock. */
+.editor-tools > details.tool-section:first-child { order: 0; }
+.editor-tools > details.tool-section:not(:first-child) { order: 1; }
+.filter-mode-options { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.filter-all-checkbox {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:31px;
+  padding:5px 10px;
+  border:1px solid #e6ddd3;
+  border-radius:9px;
+  background:#fffdfa;
+  color:#65564a;
+  font-size:10px;
+  font-weight:600;
+  cursor:pointer;
+}
+.filter-all-checkbox input { margin:0; accent-color:#806b59; }
+@media (max-width:600px) {
+  .editor-tools > details.tool-section:first-child { order:0; }
+  .editor-tools > details.tool-section:not(:first-child) { order:1; }
+  .filter-all-checkbox { min-height:30px; padding:5px 8px; font-size:10px; }
+}

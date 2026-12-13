@@ -1075,9 +1075,8 @@ function App() {
 
               <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
                 <summary>Фильтры<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
-                <p className="position-hint correction-history">История коррекции · {Math.max(0, historyIndex + 1)} из {historySize}</p>
                 <div className="tool-options filter-mode-options">
-                  <button className={filterMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('all')}>Ко всем фото</button>
+                  <label className="filter-all-checkbox"><input type="checkbox" checked={filterMode === 'all'} onChange={(event) => setFilterMode(event.target.checked ? 'all' : 'selected')} disabled={photos.length <= 1} /> Ко всем фото</label>
                   <button className={filterMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('selected')} disabled={photos.length <= 1 || !selectedPhoto}>К выбранному</button>
                 </div>
                 <label className="range-control">Вариант фильтра
