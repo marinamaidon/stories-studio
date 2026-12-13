@@ -1010,3 +1010,13 @@ button { -webkit-tap-highlight-color: transparent; }
 .transform-handle {
   box-sizing: border-box;
 }
+
+
+/* Mobile: separate rotation control from the bottom-right resize handle */
+@media (max-width: 700px) {
+  .photo-rotate-button {
+    top: -42px;
+    right: 38px;
+    bottom: auto;
+  }
+}
