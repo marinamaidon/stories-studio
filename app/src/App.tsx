@@ -3,7 +3,7 @@ import { ColorControl } from './components/ColorControl'
 import './App.css'
 import { getGridComposition, type TemplateId } from './utils/gridComposition'
 import { getStyleFilter, styles, textFonts, type PhotoItem, type StyleId, type TextOverlay } from './editorConfig'
-import { deleteNamedProject, listProjects, loadNamedProject, loadProject, renameNamedProject, saveNamedProject, saveProject, type ProjectSummary } from './utils/projectStorage'
+import { deleteNamedProject, listProjects, loadNamedProject, renameNamedProject, saveNamedProject, type ProjectSummary } from './utils/projectStorage'
 import { stickerCategories } from './stickerCatalog'
 
 type StickerItem = { id: number; value: string; x: number; y: number; size: number; rotation: number }
@@ -218,7 +218,7 @@ function App() {
         })
         if (activateWaitingWorker()) return
       }
-      setUpdateStatus('Установлена последняя версия')
+      window.location.reload()
     } catch (error) {
       console.error('Не удалось проверить обновление:', error)
       setUpdateStatus('Не удалось проверить обновление')
@@ -228,106 +228,12 @@ function App() {
   }
 
   useEffect(() => {
-    let cancelled = false
-    if (navigator.storage?.persist) {
-      navigator.storage.persist().catch((error) => {
-        console.warn('Не удалось закрепить локальное хранилище:', error)
-      })
-    }
-    loadProject<SavedProject>().then((saved) => {
-      if (cancelled) return
-      if (saved) {
-        const restoredPhotos = saved.photos.map((photo) => ({
-          ...photo,
-          url: URL.createObjectURL(photo.blob),
-        }))
-        setPhotos(restoredPhotos)
-        setSelectedPhotoId(saved.selectedPhotoId)
-        setSelectedStyle(saved.selectedStyle)
-        setFilterIntensity(saved.filterIntensity)
-        setBrightness(saved.brightness ?? 100)
-        setBlur(saved.blur ?? 0)
-        setContrast(saved.contrast ?? 100)
-        setSaturation(saved.saturation ?? 100)
-        setTemperature(saved.temperature ?? 0)
-        setTint(saved.tint ?? 0)
-        setFade(saved.fade ?? 0)
-        setHighlights(saved.highlights ?? 0)
-        setShadows(saved.shadows ?? 0)
-        setVignette(saved.vignette ?? 0)
-        setGrain(saved.grain ?? 0)
-        setSharpness(saved.sharpness ?? 0)
-        setDenoise(saved.denoise ?? 0)
-        setHslHue(saved.hslHue ?? 0)
-        setHslSaturation(saved.hslSaturation ?? 0)
-        setHslLightness(saved.hslLightness ?? 0)
-        setCurveShadows(saved.curveShadows ?? 0)
-        setCurveMidtones(saved.curveMidtones ?? 0)
-        setCurveHighlights(saved.curveHighlights ?? 0)
-        setFilterMode(saved.filterMode)
-        setLayout(saved.layout)
-        setPhotoGap(saved.photoGap)
-        setTemplate(saved.template)
-        setFrame(saved.frame)
-        setFrameMode(saved.frameMode)
-        setFramePanelMode(saved.framePanelMode)
-        setFrameColor(saved.frameColor)
-        setFrameInnerColor(saved.frameInnerColor)
-        setFrameThickness(saved.frameThickness)
-        setCanvasFrame(saved.canvasFrame)
-        setCanvasFrameColor(saved.canvasFrameColor)
-        setCanvasFrameInnerColor(saved.canvasFrameInnerColor)
-        setCanvasFrameThickness(saved.canvasFrameThickness)
-        setCanvasFrameInset(saved.canvasFrameInset)
-        setClearOutsideFrame(saved.clearOutsideFrame)
-        setPolaroidStyle(saved.polaroidStyle)
-        setTextOverlay(saved.textOverlay)
-      setStickers(saved.stickers ?? [])
-        setStickers(saved.stickers ?? [])
-      }
-      projectLoadedRef.current = true
-      setProjectReady(true)
-    }).catch((error) => {
-      console.error('Не удалось восстановить проект:', error)
-      projectLoadedRef.current = true
-      setProjectReady(true)
-    })
-    return () => { cancelled = true }
+    // Черновик редактора не восстанавливаем после перезагрузки.
+    // Сохранённые пользователем проекты остаются в отдельном хранилище.
+    projectLoadedRef.current = true
+    setProjectReady(true)
   }, [])
 
-  useEffect(() => {
-    if (!projectLoadedRef.current) return
-    const timeout = window.setTimeout(() => {
-      const project: SavedProject = {
-        photos: photos.map(({ url: _url, ...photo }) => photo),
-        selectedPhotoId,
-        selectedStyle,
-        filterIntensity,
-        filterMode,
-        layout,
-        photoGap,
-        template,
-        frame,
-        frameMode,
-        framePanelMode,
-        frameColor,
-        frameInnerColor,
-        frameThickness,
-        canvasFrame,
-        canvasFrameColor,
-        canvasFrameInnerColor,
-        canvasFrameThickness,
-        canvasFrameInset,
-        clearOutsideFrame,
-        polaroidStyle,
-        textOverlay,
-        stickers,
-        brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, hslHue, hslSaturation, hslLightness, curveShadows, curveMidtones, curveHighlights,
-      }
-      saveProject(project).catch((error) => console.error('Не удалось сохранить проект:', error))
-    }, 500)
-    return () => window.clearTimeout(timeout)
-  }, [photos, selectedPhotoId, selectedStyle, filterIntensity, brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, hslHue, hslSaturation, hslLightness, curveShadows, curveMidtones, curveHighlights, filterMode, layout, photoGap, template, frame, frameMode, framePanelMode, frameColor, frameInnerColor, frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor, canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay, stickers])
   useEffect(() => {
     if (!projectReady) return
     if (historyApplyRef.current) { historyApplyRef.current = false; return }
