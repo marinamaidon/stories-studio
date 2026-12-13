@@ -235,7 +235,7 @@ export default function App() {
                         const second = activePointers.current.get(pinch.pointerIds[1])
                         if (!first || !second) return
                         const distance = Math.hypot(second.x - first.x, second.y - first.y)
-                        const zoom = Math.max(1, Math.min(4, pinch.startZoom * distance / Math.max(1, pinch.startDistance)))
+                        const zoom = Math.max(1, pinch.startZoom * distance / Math.max(1, pinch.startDistance))
                         setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom } : item) }))
                         return
                       }
@@ -260,7 +260,7 @@ export default function App() {
                     onWheel={(event) => {
                       if (layer.locked) return
                       event.preventDefault()
-                      const zoom = Math.max(1, Math.min(4, (layer.zoom ?? 1) * Math.exp(-event.deltaY * 0.0015)))
+                      const zoom = Math.max(1, (layer.zoom ?? 1) * Math.exp(-event.deltaY * 0.0015))
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom } : item) }))
                     }}
                   >
