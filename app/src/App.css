@@ -1530,3 +1530,40 @@ button {
 .site-footer {
   margin-top: auto;
 }
+
+
+.header-update {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  min-width: 0;
+}
+.header-refresh-button {
+  padding: 7px 11px;
+  border: 1px solid #ded5cb;
+  border-radius: 4px;
+  background: #fffdfa;
+  color: #786252;
+  font: 600 11px 'Manrope', Arial, sans-serif;
+  cursor: pointer;
+}
+.header-refresh-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+.header-refresh-button:focus-visible {
+  outline: 2px solid #9a8170;
+  outline-offset: 3px;
+}
+.header-update > span {
+  max-width: 150px;
+  color: #827a72;
+  font: 10px/1.3 'Manrope', Arial, sans-serif;
+  letter-spacing: 0;
+}
+@media (max-width: 600px) {
+  .header-update { gap: 5px; flex-direction: column; align-items: flex-end; }
+  .header-refresh-button { min-height: 36px; padding: 6px 9px; }
+  .header-update > span { max-width: 120px; text-align: right; }
+}
