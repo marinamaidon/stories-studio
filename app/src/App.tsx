@@ -62,6 +62,7 @@ export default function App() {
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
+  const [photoDimensions, setPhotoDimensions] = useState<Record<string, { width: number; height: number }>>({})
   const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; maxPanX: number; maxPanY: number; frameWidth: number; frameHeight: number } | null>(null)
   const activePointers = useRef(new Map<number, { x: number; y: number }>())
   const pinchState = useRef<{ layerId: string; pointerIds: [number, number]; startDistance: number; startZoom: number } | null>(null)
@@ -269,7 +270,32 @@ export default function App() {
                       src={url}
                       alt={layer.name}
                       draggable={false}
-                      style={{ width: '100%', height: '100%', objectFit: layer.fit, objectPosition: '50% 50%', transform: `translate(${(layer.panX ?? 0) / layer.transform.width * 100}%, ${(layer.panY ?? 0) / layer.transform.height * 100}%) scale(${layer.zoom ?? 1})`, transformOrigin: 'center' }}
+                      onLoad={(event) => {
+                        const image = event.currentTarget
+                        if (image.naturalWidth && image.naturalHeight) {
+                          setPhotoDimensions((current) => current[layer.id]?.width === image.naturalWidth && current[layer.id]?.height === image.naturalHeight
+                            ? current
+                            : { ...current, [layer.id]: { width: image.naturalWidth, height: image.naturalHeight } })
+                        }
+                      }}
+                      style={(() => {
+                        const dimensions = photoDimensions[layer.id]
+                        if (!dimensions) return { width: '100%', height: '100%', objectFit: 'cover' as const }
+                        const fitScale = Math.max(layer.transform.width / dimensions.width, layer.transform.height / dimensions.height)
+                        const imageWidth = dimensions.width * fitScale / layer.transform.width * 100
+                        const imageHeight = dimensions.height * fitScale / layer.transform.height * 100
+                        return {
+                          position: 'absolute' as const,
+                          left: `calc(50% + ${(layer.panX ?? 0) / layer.transform.width * 100}%)`,
+                          top: `calc(50% + ${(layer.panY ?? 0) / layer.transform.height * 100}%)`,
+                          width: `${imageWidth}%`,
+                          height: `${imageHeight}%`,
+                          maxWidth: 'none',
+                          objectFit: 'fill' as const,
+                          transform: `translate(-50%, -50%) scale(${layer.zoom ?? 1})`,
+                          transformOrigin: 'center',
+                        }
+                      })()}
                     />
                     </div>
                     {selectedLayerId === layer.id && !layer.locked && (['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
