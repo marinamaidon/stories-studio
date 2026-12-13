@@ -725,16 +725,10 @@ button {
   gap: 10px;
 }
 .upload-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-block;
+  flex: 0 0 22px;
   width: 22px;
   height: 22px;
-  border: 1.5px solid rgba(255,255,255,.85);
-  border-radius: 6px;
-  font-size: 19px;
-  line-height: 1;
-  font-weight: 500;
 }
 .upload-limit-hint {
   margin: 9px 0 0;
