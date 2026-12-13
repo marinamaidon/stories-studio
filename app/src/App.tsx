@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ColorControl } from './components/ColorControl'
 import './App.css'
+import './MobileEditor.css'
 import { getGridComposition, type TemplateId } from './utils/gridComposition'
 import { getStyleFilter, styles, textFonts, type PhotoItem, type StyleId, type TextOverlay } from './editorConfig'
 import { deleteNamedProject, listProjects, loadNamedProject, renameNamedProject, saveNamedProject, type ProjectSummary } from './utils/projectStorage'

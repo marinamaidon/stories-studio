@@ -1,0 +1,141 @@
+/* Mobile editor inspired by Instagram: vertical tool rail + one shared bottom sheet. */
+@media (max-width: 600px) {
+  .app:has(.editor-workspace) .editor-workspace {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .app:has(.editor-workspace) .editor-layout {
+    position: relative;
+    z-index: 1;
+    min-height: 0;
+  }
+
+  .app:has(.editor-workspace) .preview-column {
+    padding-right: 43px;
+  }
+
+  .app:has(.editor-workspace) .editor-tools {
+    position: absolute;
+    z-index: 25;
+    top: 48px;
+    right: 5px;
+    bottom: 76px;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-content: stretch;
+    align-items: stretch;
+    gap: 7px;
+    width: 68px;
+    max-height: none;
+    min-height: 0;
+    padding: 5px 3px;
+    margin: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border: 1px solid rgba(220, 210, 198, .85);
+    border-radius: 15px;
+    background: rgba(255, 253, 250, .94);
+    box-shadow: 0 5px 20px rgba(48, 39, 31, .10);
+    backdrop-filter: blur(12px);
+  }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section,
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] {
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section > summary,
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > summary {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+    min-height: 48px;
+    padding: 5px 2px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #65564a;
+    font-size: 9px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+    box-shadow: none;
+  }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > summary {
+    background: #eee5db;
+    color: #493d33;
+    font-weight: 750;
+  }
+
+  .app:has(.editor-workspace) .editor-tools .panel-chevron {
+    display: none;
+  }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > :not(summary) {
+    position: fixed;
+    top: auto;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: 8px;
+    z-index: 80;
+    width: auto;
+    max-height: min(34svh, 300px);
+    margin: 0;
+    padding: 13px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #e3d9ce;
+    border-radius: 17px;
+    background: rgba(255, 253, 250, .98);
+    box-shadow: 0 12px 36px rgba(36, 29, 23, .22);
+    backdrop-filter: blur(16px);
+  }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > :not(summary) .tool-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > :not(summary) .range-control {
+    margin-top: 9px;
+  }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > :not(summary) .tool-option,
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > :not(summary) .add-photo-button {
+    min-height: 36px;
+    font-size: 11px;
+  }
+
+  .app:has(.editor-workspace) .project-manager {
+    position: relative;
+    z-index: 2;
+    margin-right: 76px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .app:has(.editor-workspace) .preview-column { padding-right: 39px; }
+  .app:has(.editor-workspace) .editor-tools { width: 62px; right: 3px; }
+  .app:has(.editor-workspace) .editor-tools details.tool-section > summary,
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > summary {
+    min-height: 45px;
+    font-size: 8px;
+  }
+  .app:has(.editor-workspace) .project-manager { margin-right: 68px !important; }
+}
