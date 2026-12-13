@@ -119,7 +119,7 @@ export default function App() {
             const index = photos.findIndex((photo) => photo.id === layer.id)
             if (index < 0 || layer.type !== 'photo') return layer
             const cell = cells[index]
-            return { ...layer, cellId: cell.id, fit: 'cover', transform: { ...layer.transform, x: cell.x * current.canvas.width, y: cell.y * current.canvas.height, width: cell.width * current.canvas.width, height: cell.height * current.canvas.height } }
+            return { ...layer, cellId: cell.id, transform: { ...layer.transform, x: cell.x * current.canvas.width, y: cell.y * current.canvas.height, width: cell.width * current.canvas.width, height: cell.height * current.canvas.height } }
           }),
         }
       })
@@ -158,9 +158,6 @@ export default function App() {
           return {
             ...layer,
             cellId: cell.id,
-            fit: 'cover',
-            cropX: 50,
-            cropY: 50,
             transform: {
               ...layer.transform,
               x: cell.x * current.canvas.width,
@@ -233,10 +230,14 @@ export default function App() {
               {story.layers.some((layer) => layer.type === 'photo') ? (
                 story.layers.filter((layer) => layer.type === 'photo').map((layer) => {
                   const url = getPhotoAssetUrl(layer.assetId)
+                  const linkedCell = story.cells?.find((cell) => cell.id === layer.cellId)
+                  const frameTransform = linkedCell
+                    ? { x: linkedCell.x * story.canvas.width, y: linkedCell.y * story.canvas.height, width: linkedCell.width * story.canvas.width, height: linkedCell.height * story.canvas.height, rotation: frameTransform.rotation, opacity: frameTransform.opacity }
+                    : layer.transform
                   return url && layer.visible ? <div
                     key={layer.id}
                     className={selectedLayerId === layer.id ? "canvas-photo-frame selected" : "canvas-photo-frame"}
-                    style={{ position: 'absolute', left: `${layer.transform.x / story.canvas.width * 100}%`, top: `${layer.transform.y / story.canvas.height * 100}%`, width: `${layer.transform.width / story.canvas.width * 100}%`, height: `${layer.transform.height / story.canvas.height * 100}%`, opacity: layer.transform.opacity, transform: `rotate(${layer.transform.rotation}deg)` }}
+                    style={{ position: 'absolute', left: `${frameTransform.x / story.canvas.width * 100}%`, top: `${frameTransform.y / story.canvas.height * 100}%`, width: `${frameTransform.width / story.canvas.width * 100}%`, height: `${frameTransform.height / story.canvas.height * 100}%`, opacity: frameTransform.opacity, transform: `rotate(${frameTransform.rotation}deg)` }}
                     onPointerDown={(event) => {
                       if (layer.locked) return
                       event.preventDefault()
@@ -261,8 +262,8 @@ export default function App() {
                           pointerY: event.clientY,
                           startPanX: layer.panX ?? 0,
                           startPanY: layer.panY ?? 0,
-                          maxPanX: image ? Math.max(0, (image.naturalWidth * fitScale * zoom - bounds.width) / 2 / bounds.width * layer.transform.width) : 0,
-                          maxPanY: image ? Math.max(0, (image.naturalHeight * fitScale * zoom - bounds.height) / 2 / bounds.height * layer.transform.height) : 0,
+                          maxPanX: image ? Math.max(0, (image.naturalWidth * fitScale * zoom - bounds.width) / 2 / bounds.width * frameTransform.width) : 0,
+                          maxPanY: image ? Math.max(0, (image.naturalHeight * fitScale * zoom - bounds.height) / 2 / bounds.height * frameTransform.height) : 0,
                           frameWidth: bounds.width,
                           frameHeight: bounds.height,
                         }
@@ -287,8 +288,8 @@ export default function App() {
                       }
                       const drag = dragState.current
                       if (!drag || drag.layerId !== layer.id) return
-                      const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * layer.transform.width
-                      const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * layer.transform.height
+                      const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * frameTransform.width
+                      const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * frameTransform.height
                       const panX = Math.max(-drag.maxPanX, Math.min(drag.maxPanX, drag.startPanX + deltaX))
                       const panY = Math.max(-drag.maxPanY, Math.min(drag.maxPanY, drag.startPanY + deltaY))
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, panX, panY } : item) }))
@@ -310,7 +311,7 @@ export default function App() {
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom } : item) }))
                     }}
                   >
-                    <div className="canvas-photo-viewport">
+                    <div className="canvas-photo-viewport" style={linkedCell ? { borderRadius: linkedCell.shape === 'ellipse' ? '50%' : `${linkedCell.cornerRadius}px` } : undefined}>
                     <img
                       className="canvas-photo"
                       src={url}
@@ -327,13 +328,13 @@ export default function App() {
                       style={(() => {
                         const dimensions = photoDimensions[layer.id]
                         if (!dimensions) return { width: '100%', height: '100%', objectFit: 'cover' as const }
-                        const fitScale = Math.max(layer.transform.width / dimensions.width, layer.transform.height / dimensions.height)
-                        const imageWidth = dimensions.width * fitScale / layer.transform.width * 100
-                        const imageHeight = dimensions.height * fitScale / layer.transform.height * 100
+                        const fitScale = layer.fit === 'contain' ? Math.min(frameTransform.width / dimensions.width, frameTransform.height / dimensions.height) : Math.max(frameTransform.width / dimensions.width, frameTransform.height / dimensions.height)
+                        const imageWidth = dimensions.width * fitScale / frameTransform.width * 100
+                        const imageHeight = dimensions.height * fitScale / frameTransform.height * 100
                         return {
                           position: 'absolute' as const,
-                          left: `calc(50% + ${(layer.panX ?? 0) / layer.transform.width * 100}%)`,
-                          top: `calc(50% + ${(layer.panY ?? 0) / layer.transform.height * 100}%)`,
+                          left: `calc(50% + ${(layer.panX ?? 0) / frameTransform.width * 100}%)`,
+                          top: `calc(50% + ${(layer.panY ?? 0) / frameTransform.height * 100}%)`,
                           width: `${imageWidth}%`,
                           height: `${imageHeight}%`,
                           maxWidth: 'none',
@@ -356,7 +357,7 @@ export default function App() {
                           event.stopPropagation()
                           const bounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
                           if (!bounds) return
-                          resizeState.current = { layerId: layer.id, corner, pointerX: event.clientX, pointerY: event.clientY, start: { ...layer.transform }, canvasWidth: bounds.width, canvasHeight: bounds.height }
+                          resizeState.current = { layerId: layer.id, corner, pointerX: event.clientX, pointerY: event.clientY, start: { ...frameTransform }, canvasWidth: bounds.width, canvasHeight: bounds.height }
                           event.currentTarget.setPointerCapture(event.pointerId)
                         }}
                         onPointerMove={(event) => {
@@ -382,7 +383,18 @@ export default function App() {
                           }
                           x = Math.max(0, Math.min(story.canvas.width - width, x))
                           y = Math.max(0, Math.min(story.canvas.height - height, y))
-                          setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, transform: { ...start, x, y, width, height } } : item) }))
+                          setStory((current) => ({
+                            ...current,
+                            updatedAt: new Date().toISOString(),
+                            cells: layer.cellId
+                              ? current.cells?.map((cell) => cell.id === layer.cellId
+                                ? { ...cell, x: x / current.canvas.width, y: y / current.canvas.height, width: width / current.canvas.width, height: height / current.canvas.height }
+                                : cell)
+                              : current.cells,
+                            layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' && !item.cellId
+                              ? { ...item, transform: { ...start, x, y, width, height } }
+                              : item),
+                          }))
                         }}
                         onPointerUp={() => { resizeState.current = null }}
                         onPointerCancel={() => { resizeState.current = null }}
