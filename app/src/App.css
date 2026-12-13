@@ -172,7 +172,9 @@ button { -webkit-tap-highlight-color: transparent; }
 .notice-modal p { margin: 8px 0; color: #71665d; font-size: 12px; line-height: 1.5; }
 .notice-modal .panel-action { margin-top: 12px; }
 @media (max-width: 700px) {
-  .photo-library { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .photo-library { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+  .photo-library-item { padding: 2px; gap: 2px; }
+  .photo-library-item > span:last-child { font-size: 7px; }
   .photos-panel-heading { align-items: flex-start; }
   .notice-modal { padding: 22px; }
 }
