@@ -2081,3 +2081,161 @@ button {
     text-align:center;
   }
 }
+
+
+/* Stable compact tool dock: opening a panel must not resize the editor. */
+.editor-tools {
+  position: relative;
+  z-index: 20;
+  align-items: flex-start;
+  overflow: visible;
+}
+.editor-tools details.tool-section {
+  position: static;
+  flex: 0 0 auto;
+}
+.editor-tools details.tool-section > summary {
+  min-height: 36px;
+  padding: 0 11px;
+  gap: 6px;
+  border-radius: 10px;
+  border-color: #e7ded4;
+  background: #fffdfa;
+  color: #65564a;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .01em;
+  box-shadow: 0 1px 3px rgba(57, 51, 46, .035);
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.editor-tools details.tool-section > summary:hover {
+  border-color: #c8b7a7;
+  background: #f8f3ed;
+}
+.editor-tools details.tool-section[open] {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.editor-tools details.tool-section[open] > summary {
+  width: auto;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 11px;
+  border: 1px solid #bca995;
+  border-radius: 10px;
+  background: #f2ebe3;
+  color: #493d33;
+  box-shadow: 0 1px 4px rgba(57, 51, 46, .06);
+  font-size: 11px;
+}
+.editor-tools details.tool-section[open] > :not(summary) {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  width: 100%;
+  max-height: min(36svh, 360px);
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #e6ddd3;
+  border-radius: 12px;
+  background: rgba(255, 253, 250, .985);
+  box-shadow: 0 12px 30px rgba(48, 39, 31, .13);
+}
+.editor-tools details.tool-section[open] > summary .panel-chevron {
+  transform: rotate(180deg);
+}
+.editor-tools .panel-chevron {
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1;
+  transition: transform .16s ease;
+}
+.editor-tools .tool-options { gap: 6px; }
+.editor-tools .tool-option,
+.editor-tools .add-photo-button {
+  min-height: 32px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  line-height: 1.2;
+  box-shadow: 0 1px 2px rgba(57, 51, 46, .035);
+}
+.editor-tools .tool-option.active {
+  background: #695747;
+  border-color: #695747;
+  color: #fff;
+}
+.editor-tools .range-control {
+  margin-top: 10px;
+  font-size: 11px;
+}
+.editor-tools .range-control input { margin-top: 6px; }
+.editor-tools select,
+.editor-tools .font-select,
+.project-manager select,
+.project-manager .font-select {
+  min-height: 34px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+.editor-tools input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: #806b59;
+}
+.editor-tools label {
+  font-size: 11px;
+}
+@media (max-width: 600px) {
+  .editor-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+    max-height: 78px;
+    min-height: 0;
+    overflow: visible;
+    padding: 2px 1px 4px;
+    margin-bottom: 0;
+  }
+  .editor-tools details.tool-section { flex: 0 0 auto; }
+  .editor-tools details.tool-section > summary,
+  .editor-tools details.tool-section[open] > summary {
+    min-height: 32px;
+    padding: 0 9px;
+    gap: 5px;
+    border-radius: 9px;
+    font-size: 10px;
+  }
+  .editor-tools details.tool-section[open] {
+    flex: 0 0 auto;
+    width: auto;
+  }
+  .editor-tools details.tool-section[open] > :not(summary) {
+    top: calc(100% + 5px);
+    max-height: min(38svh, 310px);
+    padding: 10px;
+    border-radius: 10px;
+  }
+  .editor-tools .tool-option,
+  .editor-tools .add-photo-button {
+    min-height: 30px;
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  .editor-tools .range-control { margin-top: 8px; font-size: 10px; }
+  .editor-tools select,
+  .editor-tools .font-select { min-height: 32px; font-size: 10px; }
+}
