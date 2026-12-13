@@ -2,14 +2,79 @@ import { useRef, useState } from 'react'
 import './App.css'
 
 const categories = ['Editorial', 'Film', 'Minimal', 'Scrapbook', 'Art', 'Colorful']
+const tools = ['Фото', 'Текст', 'Слои', 'Фон']
 
 export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
-  const [photoName, setPhotoName] = useState('')
+  const [editorOpen, setEditorOpen] = useState(false)
+  const [imageUrl, setImageUrl] = useState('')
+  const [activeTool, setActiveTool] = useState('Фото')
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
-    if (file) setPhotoName(file.name)
+    if (file) {
+      setImageUrl(URL.createObjectURL(file))
+      setEditorOpen(true)
+      setActiveTool('Фото')
+    }
+  }
+
+  function openEditor() {
+    setEditorOpen(true)
+    setActiveTool('Фото')
+  }
+
+  if (editorOpen) {
+    return (
+      <main className="editor">
+        <header className="editor-topbar">
+          <button className="back-button" onClick={() => setEditorOpen(false)} aria-label="Вернуться на главную">←</button>
+          <a className="brand" href="./"><img src="./favicon.svg" alt="" /><span>Stories Studio</span></a>
+          <button className="save-button" disabled>Сохранить</button>
+        </header>
+
+        <div className="editor-workspace">
+          <div className="canvas-area">
+            <div className="canvas">
+              {imageUrl ? (
+                <img className="canvas-photo" src={imageUrl} alt="Загруженная фотография" />
+              ) : (
+                <button className="canvas-empty" onClick={() => fileInput.current?.click()}>
+                  <span className="canvas-plus">+</span>
+                  <strong>Добавить фотографию</strong>
+                  <span>Выбери изображение для своей истории</span>
+                </button>
+              )}
+            </div>
+            <span className="canvas-caption">ИСТОРИЯ · 9:16</span>
+          </div>
+
+          <input ref={fileInput} className="visually-hidden" type="file" accept="image/*" onChange={handlePhotoChange} />
+
+          <section className="tool-dock">
+            <nav className="tool-tabs" aria-label="Инструменты редактора">
+              {tools.map((tool, index) => (
+                <button key={tool} className={activeTool === tool ? 'tool-tab active' : 'tool-tab'} onClick={() => setActiveTool(tool)}>
+                  <span className="tool-symbol">{['▧', 'T', '▤', '◐'][index]}</span>
+                  {tool}
+                </button>
+              ))}
+            </nav>
+            <div className="tool-panel">
+              {activeTool === 'Фото' && (
+                <>
+                  <div><strong>Фотография</strong><span>Добавь изображение на холст</span></div>
+                  <button className="panel-action" onClick={() => fileInput.current?.click()}>Выбрать фото</button>
+                </>
+              )}
+              {activeTool === 'Текст' && <div><strong>Текст</strong><span>Добавление текстовых объектов появится на следующем этапе.</span></div>}
+              {activeTool === 'Слои' && <div><strong>Слои</strong><span>Здесь будет список объектов композиции.</span></div>}
+              {activeTool === 'Фон' && <div><strong>Фон</strong><span>Настройки фона добавим вместе с системой объектов.</span></div>}
+            </div>
+          </section>
+        </div>
+      </main>
+    )
   }
 
   return (
@@ -26,28 +91,21 @@ export default function App() {
         <p className="eyebrow">A LITTLE SPACE FOR YOUR STORIES</p>
         <h1>Every moment<br /><em>has a story.</em></h1>
         <p className="intro">Создавай визуальные истории в своём стиле.</p>
-        <button className="create-button" onClick={() => fileInput.current?.click()}>
+        <button className="create-button" onClick={openEditor}>
           <span className="plus">+</span>
           Создать историю
         </button>
-        <input ref={fileInput} className="visually-hidden" type="file" accept="image/*" onChange={handlePhotoChange} />
-        {photoName && <p className="selected-file">Выбрано фото: {photoName}</p>}
       </section>
 
       <section className="section styles-section">
         <div className="section-heading">
-          <div>
-            <p className="eyebrow">FIND YOUR MOOD</p>
-            <h2>Стили и идеи</h2>
-          </div>
+          <div><p className="eyebrow">FIND YOUR MOOD</p><h2>Стили и идеи</h2></div>
           <span className="section-note">01 — 06</span>
         </div>
         <div className="style-grid">
           {categories.map((category, index) => (
             <article className={`style-card style-card-${index + 1}`} key={category}>
-              <span className="style-number">0{index + 1}</span>
-              <h3>{category}</h3>
-              <span className="style-arrow">↗</span>
+              <span className="style-number">0{index + 1}</span><h3>{category}</h3><span className="style-arrow">↗</span>
             </article>
           ))}
         </div>
@@ -55,23 +113,15 @@ export default function App() {
 
       <section className="section projects-section">
         <div className="section-heading">
-          <div>
-            <p className="eyebrow">YOUR WORKSPACE</p>
-            <h2>Мои проекты</h2>
-          </div>
+          <div><p className="eyebrow">YOUR WORKSPACE</p><h2>Мои проекты</h2></div>
           <span className="section-note">ЛОКАЛЬНО</span>
         </div>
         <div className="empty-projects">
-          <span className="empty-mark">✳</span>
-          <p>Здесь появятся твои истории</p>
-          <span>Создай первую композицию, чтобы начать.</span>
+          <span className="empty-mark">✳</span><p>Здесь появятся твои истории</p><span>Создай первую композицию, чтобы начать.</span>
         </div>
       </section>
 
-      <footer className="footer">
-        <span>© 2026 Stories Studio</span>
-        <span>by marinamaidon</span>
-      </footer>
+      <footer className="footer"><span>© 2026 Stories Studio</span><span>by marinamaidon</span></footer>
     </main>
   )
 }

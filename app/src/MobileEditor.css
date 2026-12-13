@@ -1,0 +1,400 @@
+/* Desktop editor panels retain their centered layout. */
+@media (min-width: 601px) {
+  .app:has(.editor-workspace) .editor-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    width: min(100%, 900px);
+    margin: 18px auto 0;
+    padding: 0 12px;
+    gap: 8px;
+    overflow: visible;
+  }
+  .app:has(.editor-workspace) .editor-tools details.tool-section {
+    position: relative;
+    flex: 0 0 auto;
+  }
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > :not(summary) {
+    position: static;
+    width: 100%;
+    max-height: min(42svh, 440px);
+    margin: 10px auto 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > summary {
+    margin: 0 auto;
+  }
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] .range-control {
+    display: block;
+    clear: both;
+    margin: 12px 0;
+  }
+  .app:has(.editor-workspace) .editor-tools select,
+  .app:has(.editor-workspace) .editor-tools .font-select,
+  .app:has(.editor-workspace) .project-manager select {
+    position: relative;
+    z-index: 2;
+    max-width: 100%;
+  }
+}
+
+/* One mobile layout: natural page scrolling, persistent photo, horizontal tool dock. */
+@media (max-width: 600px) {
+  html, body, #root {
+    width: 100%;
+    min-width: 320px;
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  body { min-height: 100dvh; }
+
+  .app:has(.editor-workspace) {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    max-width: 100%;
+    overflow: visible;
+    padding: calc(env(safe-area-inset-top) + 3px) 8px calc(env(safe-area-inset-bottom) + 12px);
+  }
+
+  .app:has(.editor-workspace) .header {
+    display: flex;
+    justify-content: space-between;
+    flex: 0 0 40px;
+    height: 40px;
+    min-height: 40px;
+    margin: 0;
+    padding: 2px 8px 6px;
+  }
+
+  .app:has(.editor-workspace) .editor-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .app:has(.editor-workspace) .editor-header-button {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid #e3d8cd;
+    border-radius: 9px;
+    background: #fffdfa;
+    color: #51483f;
+    font: 600 10px 'Manrope', Arial, sans-serif;
+    white-space: nowrap;
+  }
+
+  .app:has(.editor-workspace) .editor-header-done {
+    border-color: #39332e;
+    background: #39332e;
+    color: #fff;
+  }
+
+  .app:has(.editor-workspace) .editor-workspace {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 4px 5px 8px;
+    gap: 8px;
+    overflow: visible;
+  }
+
+  .app:has(.editor-workspace) .editor-topline {
+    flex: 0 0 auto;
+    min-height: 24px;
+    margin: 0;
+    padding: 0 3px;
+  }
+
+  .app:has(.editor-workspace) .editor-layout {
+    order: 1;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    gap: 0;
+  }
+
+  .app:has(.editor-workspace) .preview-column {
+    display: flex;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0 !important;
+    gap: 0;
+  }
+
+  .app:has(.editor-workspace) .preview-switch { display: none; }
+
+  .app:has(.editor-workspace) .preview-stage {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 0;
+    height: auto;
+    gap: 7px;
+    overflow: visible;
+  }
+
+  .app:has(.editor-workspace) .preview-canvas-wrap {
+    order: 1;
+    display: flex;
+    flex: 0 0 auto;
+    width: 100%;
+    height: clamp(230px, 43dvh, 390px);
+    min-width: 0;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .app:has(.editor-workspace) .preview-canvas-wrap > .plain-preview,
+  .app:has(.editor-workspace) .preview-canvas-wrap > .iphone-frame {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    margin: 0;
+  }
+
+  .app:has(.editor-workspace) .preview-canvas-wrap > .plain-preview .story-canvas,
+  .app:has(.editor-workspace) .preview-canvas-wrap > .iphone-frame .story-canvas {
+    flex: 0 0 auto;
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 9 / 16;
+    margin: 0 auto;
+  }
+
+  .app:has(.editor-workspace) .iphone-frame {
+    aspect-ratio: 9 / 19.5;
+    padding: 7px;
+    border-width: 4px;
+    border-radius: 30px;
+  }
+
+  .app:has(.editor-workspace) .iphone-screen { border-radius: 22px; }
+
+  .app:has(.editor-workspace) .photo-scale-tools,
+  .app:has(.editor-workspace) .photo-edit-tools {
+    position: static;
+    order: 2;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    gap: 7px;
+    margin: 0;
+    padding: 6px 8px;
+    border: 1px solid #e6ddd3;
+    border-radius: 12px;
+    background: #fffdfa;
+    box-shadow: 0 3px 12px rgba(48,39,31,.06);
+  }
+
+  .app:has(.editor-workspace) .photo-scale-tools {
+    order: 2;
+    gap: 8px;
+  }
+
+  .app:has(.editor-workspace) .photo-edit-tools { order: 3; }
+
+  .app:has(.editor-workspace) .photo-side-tools .side-tool-caption {
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+
+  .app:has(.editor-workspace) .photo-side-tools .side-tool-value {
+    font-size: 11px;
+  }
+
+  .app:has(.editor-workspace) .vertical-zoom-slider {
+    width: clamp(82px, 24vw, 130px);
+    height: 18px;
+    margin: 0;
+    transform: none;
+  }
+
+  .app:has(.editor-workspace) .side-tool-button {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+  }
+
+  .app:has(.editor-workspace) .photo-current-caption { display: none; }
+
+  .app:has(.editor-workspace) .editor-tools {
+    position: static !important;
+    inset: auto !important;
+    order: 2;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+    gap: 7px;
+    margin: 2px 0 0;
+    padding: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #e6ddd3;
+    border-radius: 14px;
+    background: #fffdfa;
+    box-shadow: 0 3px 12px rgba(48,39,31,.06);
+  }
+
+  .app:has(.editor-workspace) .editor-tools::-webkit-scrollbar { display: none; }
+
+  .app:has(.editor-workspace) .editor-tools:has(details.tool-section[open]) {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section,
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] {
+    position: static !important;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section > summary,
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > summary {
+    display: flex;
+    min-height: 38px;
+    padding: 0 11px;
+    border: 1px solid #e8e0d7;
+    border-radius: 10px;
+    background: #fffdfa;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] {
+    flex: 0 0 100%;
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #e6ddd3;
+    border-radius: 12px;
+    background: #faf6f1;
+  }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > summary {
+    width: 100%;
+    min-height: 34px;
+    margin: 0 0 9px;
+    padding: 0 2px 7px;
+    border: 0;
+    border-bottom: 1px solid #e9e0d7;
+    border-radius: 0;
+    background: transparent;
+    font-size: 12px;
+  }
+
+  .app:has(.editor-workspace) .editor-tools .panel-chevron { display: none; }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > :not(summary) {
+    position: static !important;
+    display: block;
+    width: 100%;
+    max-height: none;
+    margin: 7px 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] .tool-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .app:has(.editor-workspace) .editor-tools .tool-option,
+  .app:has(.editor-workspace) .editor-tools .add-photo-button {
+    min-height: 36px;
+    font-size: 11px;
+  }
+
+  .app:has(.editor-workspace) .editor-tools .range-control {
+    display: block;
+    margin: 10px 0;
+    font-size: 11px;
+  }
+
+  .app:has(.editor-workspace) .editor-tools .range-control input[type="range"] {
+    width: 100%;
+  }
+
+  .app:has(.editor-workspace) .project-manager {
+    position: static;
+    order: 3;
+    flex: 0 0 auto;
+    width: 100%;
+    margin: 8px 0 0 !important;
+    padding: 8px;
+  }
+
+  .app:has(.editor-workspace) .project-manager-title { display: none; }
+  .app:has(.editor-workspace) .project-manager-actions { gap: 6px; }
+  .app:has(.editor-workspace) .project-icon-button {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+  .app:has(.editor-workspace) .project-manager-actions .font-select {
+    min-height: 34px;
+    font-size: 11px;
+  }
+
+  .app:has(.editor-workspace) .site-footer { display: none; }
+}
