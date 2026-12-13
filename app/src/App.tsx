@@ -159,6 +159,9 @@ export default function App() {
     setActiveTool('Фото')
   }
 
+  if (editorOpen) {
+    return (
+      <main className="editor">
       {photoLimitNotice && (
         <div className="notice-backdrop">
           <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-limit-title">
@@ -169,9 +172,7 @@ export default function App() {
           </section>
         </div>
       )}
-  if (editorOpen) {
-    return (
-      <main className="editor">
+
         <header className="editor-topbar">
           <button className="back-button" onClick={() => setEditorOpen(false)} aria-label="Вернуться на главную">←</button>
           <a className="brand" href="./"><img src="./favicon.svg" alt="" /><span>Stories Studio</span></a>
@@ -210,7 +211,7 @@ export default function App() {
             </nav>
             <div className="tool-panel">
               {activeTool === 'Фото' && (
-                <>
+                <div className="photos-panel">
                   <div className="photos-panel-heading"><div><strong>Фотографии · {story.layers.filter((layer) => layer.type === 'photo').length} / 6</strong><span>Выбери снимок, чтобы выделить его на холсте.</span></div><button className="panel-action" disabled={story.layers.filter((layer) => layer.type === 'photo').length >= 6} onClick={() => fileInput.current?.click()}>Добавить фото</button></div>
                   <div className="photo-library">
                     {story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo').map((photo) => {
@@ -219,7 +220,7 @@ export default function App() {
                     })}
                     {story.layers.filter((layer) => layer.type === 'photo').length === 0 && <span className="photo-library-empty">Здесь будут фотографии проекта.</span>}
                   </div>
-                </>
+                </div>
               )}
               {activeTool === 'Макеты' && (
                 <div className="layouts-panel">
