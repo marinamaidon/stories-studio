@@ -777,3 +777,56 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 700px) {
   .transform-handle { width: 20px; height: 20px; min-width: 20px; min-height: 20px; }
 }
+
+
+/* Mobile editor: remove branding and give the canvas the available height */
+@media (max-width: 700px) {
+  .editor-topbar {
+    flex: 0 0 44px;
+    height: 44px;
+    grid-template-columns: 1fr 1fr;
+    padding: 0 10px;
+    border-bottom: 0;
+    background: #f1eee9;
+  }
+  .editor-topbar .brand {
+    display: none;
+  }
+  .editor-topbar .back-button,
+  .editor-topbar .save-button {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 12px;
+  }
+  .editor-topbar .save-button {
+    justify-self: end;
+    display: grid;
+    place-items: center;
+  }
+  .editor-topbar .save-button svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .editor-workspace {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .canvas-area {
+    justify-content: center;
+  }
+  .canvas-area > .canvas {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 9 / 16;
+  }
+}
