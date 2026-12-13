@@ -201,11 +201,14 @@ function App() {
         return
       }
       navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true })
-      await registration.update()
-      if (registration.waiting) {
-        registration.waiting.postMessage({ type: 'SKIP_WAITING' })
-        return
+      const activateWaitingWorker = () => {
+        const waitingWorker: ServiceWorker | null = registration.waiting
+        if (!waitingWorker) return false
+        waitingWorker.postMessage({ type: 'SKIP_WAITING' })
+        return true
       }
+      await registration.update()
+      if (activateWaitingWorker()) return
       if (registration.installing) {
         const installingWorker = registration.installing
         await new Promise<void>((resolve) => {
@@ -213,10 +216,7 @@ function App() {
             if (installingWorker.state === 'installed' || installingWorker.state === 'redundant') resolve()
           })
         })
-        if (registration.waiting) {
-          registration.waiting.postMessage({ type: 'SKIP_WAITING' })
-          return
-        }
+        if (activateWaitingWorker()) return
       }
       setUpdateStatus('Установлена последняя версия')
     } catch (error) {
