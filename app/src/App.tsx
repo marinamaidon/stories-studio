@@ -347,8 +347,17 @@ export default function App() {
                     onWheel={(event) => {
                       if (layer.locked) return
                       event.preventDefault()
-                      const zoom = (layer.zoom ?? 1) * Math.exp(-event.deltaY * 0.00065)
-                      setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom } : item) }))
+                      const currentZoom = layer.zoom ?? 1
+                      const zoom = currentZoom * Math.exp(-event.deltaY * 0.00065)
+                      const bounds = event.currentTarget.getBoundingClientRect()
+                      const cursorX = (event.clientX - bounds.left - bounds.width / 2) / bounds.width * frameTransform.width
+                      const cursorY = (event.clientY - bounds.top - bounds.height / 2) / bounds.height * frameTransform.height
+                      const currentPanX = layer.panX ?? 0
+                      const currentPanY = layer.panY ?? 0
+                      const zoomRatio = zoom / currentZoom
+                      const panX = currentPanX + (cursorX - currentPanX) * (1 - zoomRatio)
+                      const panY = currentPanY + (cursorY - currentPanY) * (1 - zoomRatio)
+                      setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX, panY } : item) }))
                     }}
                   >
                     <div className="canvas-photo-viewport" style={linkedCell ? { borderRadius: linkedCell.shape === 'ellipse' ? '50%' : `${linkedCell.cornerRadius}px` } : undefined}>
