@@ -971,7 +971,6 @@ function App() {
                 </div>
               </div>
                 <div className="photo-current-caption" aria-live="polite">
-                  <strong>{photos.findIndex((photo) => photo.id === selectedPhotoId) + 1} / {photos.length}</strong>
                   <span title={selectedPhoto?.name}>{selectedPhoto?.name}</span>
                 </div>
                 </div>
