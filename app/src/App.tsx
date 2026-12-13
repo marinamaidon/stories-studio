@@ -993,13 +993,14 @@ function App() {
 
           <aside className="editor-tools">
           <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
-                <summary>Рамка<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
-                <div className="tool-options filter-mode-options">
+                <summary><span>Рамка</span><small>(общая охватывает холст и все фото)</small><span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <div className="frame-mode-row">
                   <button className={framePanelMode === 'canvas' ? 'tool-option active' : 'tool-option'} onClick={() => setFramePanelMode('canvas')}>Общая</button>
-                  <button className={framePanelMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('all'); setFrameMode('all') }} disabled={photos.length <= 1}>Индивидуальная ко всем</button>
-                  <button className={framePanelMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('selected'); setFrameMode('selected') }} disabled={photos.length <= 1 || !selectedPhoto}>Индивидуальная</button>
+                  <button className={framePanelMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('all'); setFrameMode('all') }} disabled={photos.length <= 1}>Ко всем фото</button>
+                  <button className={framePanelMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('selected'); setFrameMode('selected') }} disabled={photos.length <= 1 || !selectedPhoto}>К выбранному</button>
                 </div>
-                <label className="range-control"><strong>Вид рамки</strong>
+                <div className="frame-settings-grid">
+                <label className="range-control frame-type-control"><strong>Вид</strong>
                   <select className="font-select" value={framePanelMode === 'canvas' ? canvasFrame : frameMode === 'all' ? frame : selectedPhoto?.frameStyle ?? 'none'} onChange={(event) => {
                     const value = event.target.value as 'none' | 'double' | 'square' | 'rounded' | 'polaroid'
                     if (framePanelMode === 'canvas') setCanvasFrame(value)
@@ -1014,7 +1015,6 @@ function App() {
                   </select>
                 </label>
                 {framePanelMode === 'canvas' ? <>
-                  <p className="position-hint frame-description">Общая рамка охватывает весь холст и все фотографии.</p>
                   {canvasFrame !== 'none' && <>
                     <label className="range-control">Толщина <output>{canvasFrameThickness}px</output><input type="range" min="2" max="60" value={canvasFrameThickness} onChange={(event) => setCanvasFrameThickness(Number(event.target.value))} /></label>
                     <ColorControl label="Внешний цвет" value={canvasFrameColor} onChange={setCanvasFrameColor} onPreview={setCanvasOuterPreview} className="frame-color-control" />
@@ -1037,6 +1037,7 @@ function App() {
                     </div>
                   </>}
                 </>}
+                </div>
               </details>
 
               <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
