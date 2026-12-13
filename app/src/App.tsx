@@ -5,7 +5,6 @@ import { getPhotoAssetUrl, registerPhotoAsset } from './editor/photoAssets'
 import type { CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
 import './App.css'
 
-const categories = ['Editorial', 'Film', 'Minimal', 'Scrapbook', 'Art', 'Colorful']
 const tools = ['Макеты', 'Фото', 'Текст', 'Слои', 'Фон']
 
 
@@ -62,15 +61,14 @@ export default function App() {
   const [activeTool, setActiveTool] = useState('Макеты')
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
-  const [photoMessage, setPhotoMessage] = useState('')
+  const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
     const currentCount = story.layers.filter((layer) => layer.type === 'photo').length
     const acceptedFiles = files.slice(0, Math.max(0, 6 - currentCount))
     const rejectedCount = files.length - acceptedFiles.length
-    if (rejectedCount > 0) setPhotoMessage(`Не загружено фотографий: ${rejectedCount}. Максимум в проекте — 6.`)
-    else if (acceptedFiles.length > 0) setPhotoMessage(`Фотографий в проекте: ${currentCount + acceptedFiles.length} из 6.`)
+    if (rejectedCount > 0) setPhotoLimitNotice({ accepted: acceptedFiles.length, rejected: rejectedCount })
     if (acceptedFiles.length > 0) {
       const newLayers: PhotoLayer[] = acceptedFiles.map((file) => {
         const { id: assetId } = registerPhotoAsset(file)
@@ -112,8 +110,8 @@ export default function App() {
       setSelectedLayerId(newLayers[newLayers.length - 1].id)
       setEditorOpen(true)
       setActiveTool('Макеты')
-      event.target.value = ''
     }
+    event.target.value = ''
   }
 
 
@@ -161,6 +159,16 @@ export default function App() {
     setActiveTool('Фото')
   }
 
+      {photoLimitNotice && (
+        <div className="notice-backdrop">
+          <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-limit-title">
+            <h2 id="photo-limit-title">Лимит фотографий</h2>
+            <p>Принято фотографий: <strong>{photoLimitNotice.accepted}</strong>.</p>
+            <p>Не загружено: <strong>{photoLimitNotice.rejected}</strong>. Максимум в проекте — 6 фотографий.</p>
+            <button className="panel-action" onClick={() => setPhotoLimitNotice(null)}>Понятно</button>
+          </section>
+        </div>
+      )}
   if (editorOpen) {
     return (
       <main className="editor">
@@ -203,8 +211,14 @@ export default function App() {
             <div className="tool-panel">
               {activeTool === 'Фото' && (
                 <>
-                  <div><strong>Фотографии</strong><span>До 6 фотографий. {photoMessage}</span></div>
-                  <button className="panel-action" disabled={story.layers.filter((layer) => layer.type === 'photo').length >= 6} onClick={() => fileInput.current?.click()}>Добавить фото</button>
+                  <div className="photos-panel-heading"><div><strong>Фотографии · {story.layers.filter((layer) => layer.type === 'photo').length} / 6</strong><span>Выбери снимок, чтобы выделить его на холсте.</span></div><button className="panel-action" disabled={story.layers.filter((layer) => layer.type === 'photo').length >= 6} onClick={() => fileInput.current?.click()}>Добавить фото</button></div>
+                  <div className="photo-library">
+                    {story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo').map((photo) => {
+                      const url = getPhotoAssetUrl(photo.assetId)
+                      return <button key={photo.id} type="button" className={selectedLayerId === photo.id ? 'photo-library-item selected' : 'photo-library-item'} onClick={() => setSelectedLayerId(photo.id)} title={photo.name}>{url ? <img src={url} alt="" /> : <span>Фото</span>}<span>{photo.name}</span></button>
+                    })}
+                    {story.layers.filter((layer) => layer.type === 'photo').length === 0 && <span className="photo-library-empty">Здесь будут фотографии проекта.</span>}
+                  </div>
                 </>
               )}
               {activeTool === 'Макеты' && (
