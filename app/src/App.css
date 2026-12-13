@@ -656,7 +656,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 
 /* Photos are cropped and moved inside their fixed layout frames */
-.canvas-photo-frame {
+ .canvas-photo-frame {
   overflow: visible;
   touch-action: none;
   user-select: none;
@@ -755,13 +755,13 @@ button { -webkit-tap-highlight-color: transparent; }
 
 
 /* Resize handles for the selected photo layer */
-.transform-handle {
+ .transform-handle {
   position: absolute;
   z-index: 30;
-  width: 14px;
-  height: 14px;
-  min-width: 14px;
-  min-height: 14px;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
   padding: 0;
   border: 2px solid #fff;
   border-radius: 50%;
@@ -770,12 +770,12 @@ button { -webkit-tap-highlight-color: transparent; }
   touch-action: none;
   cursor: nwse-resize;
 }
-.transform-handle-nw { top: 0; left: 0; transform: translate(-50%, -50%); }
-.transform-handle-ne { top: 0; right: 0; transform: translate(50%, -50%); }
-.transform-handle-sw { bottom: 0; left: 0; transform: translate(-50%, 50%); }
-.transform-handle-se { bottom: 0; right: 0; transform: translate(50%, 50%); }
+.transform-handle-nw { top: 0; left: 0; }
+.transform-handle-ne { top: 0; right: 0; }
+.transform-handle-sw { bottom: 0; left: 0; }
+.transform-handle-se { bottom: 0; right: 0; }
 @media (max-width: 700px) {
-  .transform-handle { width: 20px; height: 20px; min-width: 20px; min-height: 20px; }
+  .transform-handle { width: 26px; height: 26px; min-width: 26px; min-height: 26px; }
 }
 
 
@@ -843,7 +843,40 @@ button { -webkit-tap-highlight-color: transparent; }
     overflow: hidden;
   }
   .editor-topbar {
+    display: grid;
+    flex: 0 0 44px;
+    height: 44px;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 0 10px;
+    border-bottom: 0;
+    background: #f1eee9;
+  }
+  .editor-topbar .brand {
     display: none;
+  }
+  .editor-topbar .back-button,
+  .editor-topbar .save-button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 12px;
+  }
+  .editor-topbar .save-button {
+    justify-self: end;
+  }
+  .editor-topbar .save-button svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .editor-workspace {
     flex: 1 1 0;
@@ -961,4 +994,19 @@ button { -webkit-tap-highlight-color: transparent; }
     min-height: 36px;
     opacity: 0.68;
   }
+}
+
+
+/* Keep touch gestures inside the editor canvas and resize handles fully visible */
+.story-canvas,
+.canvas-photo-frame,
+.canvas-photo-viewport,
+.transform-handle {
+  touch-action: none;
+}
+.story-canvas {
+  overscroll-behavior: contain;
+}
+.transform-handle {
+  box-sizing: border-box;
 }
