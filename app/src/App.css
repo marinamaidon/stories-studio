@@ -1520,7 +1520,7 @@ button {
 }
 
 
-/* Keep the footer at the bottom on the initial, empty welcome screen. */
+/* Keep the footer close to the page content on desktop and mobile. */
 .app {
   min-height: 100vh;
   min-height: 100svh;
@@ -1528,7 +1528,7 @@ button {
   flex-direction: column;
 }
 .site-footer {
-  margin-top: auto;
+  margin-top: 24px;
 }
 
 
