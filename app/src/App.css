@@ -1757,3 +1757,15 @@ button {
   .project-manager .tool-option { flex: 1 1 auto; }
   .project-manager select { flex: 1 1 100%; width: 100%; }
 }
+
+/* Keep the expanded settings panel below the tool chips on narrow screens. */
+@media (max-width: 600px) {
+  .editor-tools {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .editor-tools details.tool-section[open] {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
