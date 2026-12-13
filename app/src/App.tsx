@@ -965,7 +965,7 @@ function App() {
         <h2>Твоя история.<br />Твой стиль.</h2>
         <p className="description">Превращай любимые фотографии в красивые истории.</p>
         <button className="primary-button upload-primary-button" onClick={photos.length ? startNewStory : () => fileInputRef.current?.click()}>
-          <span className="upload-icon" aria-hidden="true">⇧</span>
+          <svg className="upload-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="4" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /><path d="M15 7h4M17 5v4" /></svg>
           {photos.length ? 'Новая история' : 'Загрузить фотографии'}
         </button>
         <p className="upload-limit-hint">До 6 фотографий в одной истории</p>
