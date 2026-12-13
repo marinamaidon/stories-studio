@@ -974,31 +974,7 @@ function App() {
           </div>
 
           <aside className="editor-tools">
-              <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
-                <summary>Макет коллажа<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
-                <div className="tool-options">
-                  <button className={layout === 'grid' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('grid')}>Сетка</button>
-                  <button className={layout === 'stack' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('stack')} disabled={photos.length <= 1}>Стопка</button>
-                  <button className={layout === 'free' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('free')} disabled={photos.length <= 1}>Свободно</button>
-                </div>
-                <label className={`range-control ${photos.length < 2 || layout === 'free' ? 'control-disabled' : ''}`}>
-                  <span>Расстояние между фото <output>{photoGap}px</output></span>
-                  <input type="range" min="0" max="30" step="1" value={photoGap} disabled={photos.length < 2 || layout === 'free'} onChange={(event) => setPhotoGap(Number(event.target.value))} />
-                </label>
-              </details>
-              <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className={`tool-section ${photos.length < 2 || layout !== 'grid' ? 'tool-section-disabled' : ''}`}>
-                <summary>Шаблон композиции<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
-                <div className="tool-options">
-                  <button className={template === 'classic' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('classic')} disabled={layout !== 'grid' || photos.length < 2}>Равные фото</button>
-                  <button className={template === 'focus' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('focus')} disabled={layout !== 'grid' || photos.length < 2}>Главное фото</button>
-                  <button className={template === 'editorial' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('editorial')} disabled={layout !== 'grid' || photos.length < 2}>Журнал</button>
-                </div>
-                {photos.length < 2
-                  ? <p className="position-hint template-hint">Шаблоны композиции доступны для историй из двух и более фотографий.</p>
-                  : <p className="position-hint template-hint">Шаблоны доступны в режиме «Сетка». Они меняют только расположение фотографий.</p>}
-              </details>
-
-          <details className="tool-section">
+          <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
                 <summary>Рамка<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <div className="tool-options filter-mode-options">
                   <button className={framePanelMode === 'canvas' ? 'tool-option active' : 'tool-option'} onClick={() => setFramePanelMode('canvas')}>Общая</button>
@@ -1094,6 +1070,30 @@ function App() {
                   <label className="range-control">Шумоподавление <output>{denoise}%</output><input type="range" min="0" max="100" value={denoise} onChange={(event) => setDenoise(Number(event.target.value))} /></label>
                   <button className="tool-option" onClick={() => { setBrightness(100); setBlur(0); setContrast(100); setSaturation(100); setTemperature(0); setTint(0); setFade(0); setHighlights(0); setShadows(0); setVignette(0); setGrain(0); setSharpness(0); setDenoise(0); setHslHue(0); setHslSaturation(0); setHslLightness(0); setCurveShadows(0); setCurveMidtones(0); setCurveHighlights(0) }}>Сбросить коррекцию</button>
                 </div>
+              </details>
+
+              <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
+                <summary>Макет коллажа<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <div className="tool-options">
+                  <button className={layout === 'grid' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('grid')}>Сетка</button>
+                  <button className={layout === 'stack' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('stack')} disabled={photos.length <= 1}>Стопка</button>
+                  <button className={layout === 'free' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('free')} disabled={photos.length <= 1}>Свободно</button>
+                </div>
+                <label className={`range-control ${photos.length < 2 || layout === 'free' ? 'control-disabled' : ''}`}>
+                  <span>Расстояние между фото <output>{photoGap}px</output></span>
+                  <input type="range" min="0" max="30" step="1" value={photoGap} disabled={photos.length < 2 || layout === 'free'} onChange={(event) => setPhotoGap(Number(event.target.value))} />
+                </label>
+              </details>
+              <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className={`tool-section ${photos.length < 2 || layout !== 'grid' ? 'tool-section-disabled' : ''}`}>
+                <summary>Шаблон композиции<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <div className="tool-options">
+                  <button className={template === 'classic' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('classic')} disabled={layout !== 'grid' || photos.length < 2}>Равные фото</button>
+                  <button className={template === 'focus' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('focus')} disabled={layout !== 'grid' || photos.length < 2}>Главное фото</button>
+                  <button className={template === 'editorial' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('editorial')} disabled={layout !== 'grid' || photos.length < 2}>Журнал</button>
+                </div>
+                {photos.length < 2
+                  ? <p className="position-hint template-hint">Шаблоны композиции доступны для историй из двух и более фотографий.</p>
+                  : <p className="position-hint template-hint">Шаблоны доступны в режиме «Сетка». Они меняют только расположение фотографий.</p>}
               </details>
 
     
