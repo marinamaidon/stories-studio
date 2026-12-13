@@ -1122,7 +1122,7 @@ function App() {
                 {showStickerFavorites && stickerFavorites.length === 0 && <p className="position-hint">Пока пусто. Добавляй элементы в избранное кнопкой ♡.</p>}
                 {selectedStickerId !== null && stickers.some((item) => item.id === selectedStickerId) && <><label className="range-control">Размер <output>{stickers.find((item) => item.id === selectedStickerId)?.size}px</output><input type="range" min="18" max="180" value={stickers.find((item) => item.id === selectedStickerId)?.size ?? 54} onChange={(event) => updateSticker(selectedStickerId, { size: Number(event.target.value) })} /></label><div className="tool-options"><button className="tool-option" onClick={() => updateSticker(selectedStickerId, { rotation: (stickers.find((item) => item.id === selectedStickerId)?.rotation ?? 0) + 15 })}>↻ Повернуть</button><button className="tool-option danger-option" onClick={() => { setStickers((current) => current.filter((item) => item.id !== selectedStickerId)); setSelectedStickerId(null) }}>Удалить элемент</button></div></>}</details>
 
-              {selectedPhoto && <details className="tool-section">
+              {selectedPhoto && <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
                 <summary>Слои фотографий<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <p className="position-hint">{selectedPhotoOverlaps ? 'Фотографии перекрываются. Можно изменить порядок наложения.' : 'Управление слоями станет доступно, когда фотографии будут перекрываться.'}</p>
                 <div className="tool-options">
@@ -1133,7 +1133,6 @@ function App() {
 
               <div className="editor-actions"><button className="add-photo-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6}>＋ Добавить фото</button><button className="export-button" onClick={exportStory}>Экспорт PNG · 1080 × 1920</button></div>
             </aside>
-          </div>
         </section>
       )}
 
