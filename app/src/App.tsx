@@ -257,7 +257,7 @@ export default function App() {
                     boxSizing: 'border-box',
                     border: '1px solid #b9aa98',
                     borderRadius: `${cell.cornerRadius}px`,
-                    background: cell.background,
+                    background: '#b9aa98',
                     pointerEvents: 'none',
                   }}
                 />
@@ -360,7 +360,7 @@ export default function App() {
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX, panY } : item) }))
                     }}
                   >
-                    <div className="canvas-photo-viewport" style={{ background: linkedCell?.background ?? '#b9aa98', ...(linkedCell ? { borderRadius: linkedCell.shape === 'ellipse' ? '50%' : `${linkedCell.cornerRadius}px` } : {}) }}>
+                    <div className="canvas-photo-viewport" style={{ background: '#b9aa98', ...(linkedCell ? { borderRadius: linkedCell.shape === 'ellipse' ? '50%' : `${linkedCell.cornerRadius}px` } : {}) }}>
                     <img
                       className="canvas-photo"
                       src={url}
