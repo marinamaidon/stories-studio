@@ -96,31 +96,19 @@ export default function App() {
       setStory((current) => {
         const layers = [...current.layers, ...newLayers]
         const photos = layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
-        if (photos.length === 2 || photos.length === 3) {
-          const positions = photos.length === 2
-            ? [
-                { x: 0, y: 0, width: storyCanvas.width / 2, height: storyCanvas.height },
-                { x: storyCanvas.width / 2, y: 0, width: storyCanvas.width / 2, height: storyCanvas.height },
-              ]
-            : [
-                { x: 0, y: 0, width: storyCanvas.width, height: storyCanvas.height / 2 },
-                { x: 0, y: storyCanvas.height / 2, width: storyCanvas.width / 2, height: storyCanvas.height / 2 },
-                { x: storyCanvas.width / 2, y: storyCanvas.height / 2, width: storyCanvas.width / 2, height: storyCanvas.height / 2 },
-              ]
-          return {
-            ...current,
-            updatedAt: new Date().toISOString(),
-            layers: layers.map((layer) => {
-              const index = photos.findIndex((photo) => photo.id === layer.id)
-              return index < 0 || layer.type !== 'photo'
-                ? layer
-                : { ...layer, transform: { ...layer.transform, ...positions[index] } }
-            }),
-          }
+        const layout = photoLayouts(photos.length)[0]
+        return {
+          ...current,
+          updatedAt: new Date().toISOString(),
+          layers: layers.map((layer) => {
+            const index = photos.findIndex((photo) => photo.id === layer.id)
+            if (index < 0 || layer.type !== 'photo') return layer
+            const cell = layout.cells[index]
+            return { ...layer, fit: 'cover', transform: { ...layer.transform, x: cell.x * current.canvas.width, y: cell.y * current.canvas.height, width: cell.width * current.canvas.width, height: cell.height * current.canvas.height } }
+          }),
         }
-        return { ...current, updatedAt: new Date().toISOString(), layers }
       })
-      setLayoutMessage(newLayers.length + story.layers.filter((layer) => layer.type === 'photo').length === 3
+      setLayoutMessage('Автоматически применён подходящий макет для ' + (currentCount + acceptedFiles.length) + ' фото.')
         ? 'Для трёх фотографий автоматически применён макет «Большое + два».'
         : 'Для двух фотографий автоматически применён макет «Рядом».')
       setSelectedLayerId(newLayers[newLayers.length - 1].id)
