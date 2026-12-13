@@ -241,7 +241,6 @@ export default function App() {
                       }
                       const drag = dragState.current
                       if (!drag || drag.layerId !== layer.id) return
-                      const zoom = layer.zoom ?? 1
                       const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * layer.transform.width
                       const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * layer.transform.height
                       const panX = Math.max(-drag.maxPanX, Math.min(drag.maxPanX, drag.startPanX + deltaX))
