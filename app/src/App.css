@@ -213,6 +213,12 @@ button { -webkit-tap-highlight-color: transparent; }
 .editor {
   display: flex;
   flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.editor-topbar {
+  flex: 0 0 66px;
 }
 .editor-topbar .brand {
   font-size: 17px;
@@ -269,9 +275,19 @@ button { -webkit-tap-highlight-color: transparent; }
   transform: translateX(-2px);
 }
 .editor-workspace {
-  flex: 1 0 auto;
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+.canvas-area {
+  height: 100%;
+  min-height: 0;
+  justify-content: center;
 }
 .editor-footer {
+  flex: 0 0 auto;
   width: min(1120px, 100%);
   margin: 0 auto;
   padding: 16px 32px 22px;
