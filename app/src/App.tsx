@@ -21,12 +21,18 @@ export default function App() {
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
   const [activeTool, setActiveTool] = useState('Макеты')
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
-  const [layoutMessage, setLayoutMessage] = useState('Выбери две фотографии и один из макетов.')
+  const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
+  const [photoMessage, setPhotoMessage] = useState('')
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
-    if (files.length > 0) {
-      const newLayers: PhotoLayer[] = files.map((file) => {
+    const currentCount = story.layers.filter((layer) => layer.type === 'photo').length
+    const acceptedFiles = files.slice(0, Math.max(0, 6 - currentCount))
+    const rejectedCount = files.length - acceptedFiles.length
+    if (rejectedCount > 0) setPhotoMessage(`Не загружено фотографий: ${rejectedCount}. Максимум в проекте — 6.`)
+    else if (acceptedFiles.length > 0) setPhotoMessage(`Фотографий в проекте: ${currentCount + acceptedFiles.length} из 6.`)
+    if (acceptedFiles.length > 0) {
+      const newLayers: PhotoLayer[] = acceptedFiles.map((file) => {
         const { id: assetId } = registerPhotoAsset(file)
         return {
           id: createId(),
@@ -174,8 +180,8 @@ export default function App() {
             <div className="tool-panel">
               {activeTool === 'Фото' && (
                 <>
-                  <div><strong>Фотографии</strong><span>Можно выбрать сразу несколько изображений</span></div>
-                  <button className="panel-action" onClick={() => fileInput.current?.click()}>Добавить фото</button>
+                  <div><strong>Фотографии</strong><span>До 6 фотографий. {photoMessage}</span></div>
+                  <button className="panel-action" disabled={story.layers.filter((layer) => layer.type === 'photo').length >= 6} onClick={() => fileInput.current?.click()}>Добавить фото</button>
                 </>
               )}
               {activeTool === 'Макеты' && (
