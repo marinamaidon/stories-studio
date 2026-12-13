@@ -44,6 +44,23 @@ button {
   margin: 0;
 }
 
+.header-title-button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.header-title-button:focus-visible {
+  outline: 2px solid #9a8170;
+  outline-offset: 5px;
+  border-radius: 2px;
+}
+
 .header span,
 .eyebrow {
   font-size: 10px;
