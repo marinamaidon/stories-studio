@@ -3,7 +3,7 @@ name: Deploy Stories Studio to GitHub Pages
 on:
   push:
     branches:
-      - refactor/architecture-cleanup
+      - main
     paths:
       - "app/**"
       - ".github/workflows/deploy-pages.yml"
