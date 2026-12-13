@@ -556,17 +556,21 @@ export default function App() {
                     const groupEnd = boundary.end
                     const firstEdge = boundary.axis === 'vertical' ? boundary.first.x + boundary.first.width : boundary.first.y + boundary.first.height
                     const secondEdge = boundary.axis === 'vertical' ? boundary.second.x : boundary.second.y
+                    // Always resize from the low-coordinate side to the high-coordinate side.
+                    // Cell array order can reverse at T-junctions in 3- and 5-photo layouts.
+                    const lowEdge = Math.min(firstEdge, secondEdge)
+                    const highEdge = Math.max(firstEdge, secondEdge)
                     const firstIds = (story.cells ?? []).filter((cell) => {
                       const edge = boundary.axis === 'vertical' ? cell.x + cell.width : cell.y + cell.height
                       const start = boundary.axis === 'vertical' ? cell.y : cell.x
                       const end = start + (boundary.axis === 'vertical' ? cell.height : cell.width)
-                      return Math.abs(edge - firstEdge) < 0.002 && Math.min(end, groupEnd) - Math.max(start, groupStart) > 0.001
+                      return Math.abs(edge - lowEdge) < 0.002 && Math.min(end, groupEnd) - Math.max(start, groupStart) > 0.001
                     }).map((cell) => cell.id)
                     const secondIds = (story.cells ?? []).filter((cell) => {
                       const edge = boundary.axis === 'vertical' ? cell.x : cell.y
                       const start = boundary.axis === 'vertical' ? cell.y : cell.x
                       const end = start + (boundary.axis === 'vertical' ? cell.height : cell.width)
-                      return Math.abs(edge - secondEdge) < 0.002 && Math.min(end, groupEnd) - Math.max(start, groupStart) > 0.001
+                      return Math.abs(edge - highEdge) < 0.002 && Math.min(end, groupEnd) - Math.max(start, groupStart) > 0.001
                     }).map((cell) => cell.id)
                     gridDragState.current = { boundary, firstIds, secondIds, pointerX: event.clientX, pointerY: event.clientY, canvasWidth: bounds.width, canvasHeight: bounds.height }
                     event.currentTarget.setPointerCapture(event.pointerId)
