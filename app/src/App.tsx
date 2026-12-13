@@ -143,7 +143,7 @@ export default function App() {
       height: Math.max(0.02, cell.height * (1 - 2 * padY) - gapY),
       shape: 'rectangle' as const,
       cornerRadius: radius,
-      background: '#f3eee7',
+      background: '#b9aa98',
     }))
   }
 
@@ -360,7 +360,7 @@ export default function App() {
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX, panY } : item) }))
                     }}
                   >
-                    <div className="canvas-photo-viewport" style={linkedCell ? { borderRadius: linkedCell.shape === 'ellipse' ? '50%' : `${linkedCell.cornerRadius}px` } : undefined}>
+                    <div className="canvas-photo-viewport" style={{ background: linkedCell?.background ?? '#b9aa98', ...(linkedCell ? { borderRadius: linkedCell.shape === 'ellipse' ? '50%' : `${linkedCell.cornerRadius}px` } : {}) }}>
                     <img
                       className="canvas-photo"
                       src={url}
