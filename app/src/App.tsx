@@ -547,9 +547,11 @@ function App() {
     try {
       const data = await loadNamedProject<unknown>(selectedSavedProjectId)
       if (!data) throw new Error('Сохранённый проект не найден.')
+      const suggestedName = source.name + ' — копия'
+      const enteredName = window.prompt('Название копии проекта:', suggestedName)
+      if (!enteredName?.trim()) return
       const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now())
-      const copyName = source.name + ' — копия'
-      await saveNamedProject(id, copyName, data)
+      await saveNamedProject(id, enteredName.trim(), data)
       await refreshSavedProjects()
       setSelectedSavedProjectId(id)
       await openSavedProject(id)
