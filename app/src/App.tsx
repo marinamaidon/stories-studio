@@ -46,18 +46,6 @@ function photoLayouts(count: number) {
   ]
 }
 
-function getPhotoPanLimits(layer: PhotoLayer, frameWidth: number, frameHeight: number, zoom: number, naturalWidth: number, naturalHeight: number) {
-  const fitScale = layer.fit === 'contain'
-    ? Math.min(frameWidth / naturalWidth, frameHeight / naturalHeight)
-    : Math.max(frameWidth / naturalWidth, frameHeight / naturalHeight)
-  const renderedWidth = naturalWidth * fitScale * zoom
-  const renderedHeight = naturalHeight * fitScale * zoom
-  return {
-    x: Math.max(0, (renderedWidth - frameWidth) / 2 / frameWidth * layer.transform.width),
-    y: Math.max(0, (renderedHeight - frameHeight) / 2 / frameHeight * layer.transform.height),
-  }
-}
-
 const storyCanvas: CanvasSettings = {
   format: 'story',
   width: 1080,
@@ -247,7 +235,7 @@ export default function App() {
                         if (!first || !second) return
                         const distance = Math.hypot(second.x - first.x, second.y - first.y)
                         const zoom = Math.max(1, Math.min(4, pinch.startZoom * distance / Math.max(1, pinch.startDistance)))
-                        setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX: Math.max(-item.transform.width * (zoom - 1) / 2, Math.min(item.transform.width * (zoom - 1) / 2, item.panX ?? 0)), panY: Math.max(-item.transform.height * (zoom - 1) / 2, Math.min(item.transform.height * (zoom - 1) / 2, item.panY ?? 0)) } : item) }))
+                        setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom } : item) }))
                         return
                       }
                       const drag = dragState.current
@@ -272,10 +260,7 @@ export default function App() {
                       if (layer.locked) return
                       event.preventDefault()
                       const zoom = Math.max(1, Math.min(4, (layer.zoom ?? 1) * Math.exp(-event.deltaY * 0.0015)))
-                      const bounds = event.currentTarget.getBoundingClientRect()
-                      const image = event.currentTarget.querySelector('img')
-                      const limits = image?.naturalWidth && image?.naturalHeight ? getPhotoPanLimits(layer, bounds.width, bounds.height, zoom, image.naturalWidth, image.naturalHeight) : { x: 0, y: 0 }
-                      setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX: Math.max(-limits.x, Math.min(limits.x, item.panX ?? 0)), panY: Math.max(-limits.y, Math.min(limits.y, item.panY ?? 0)) } : item) }))
+                      setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom } : item) }))
                     }}
                   >
                     <div className="canvas-photo-viewport">
