@@ -20,7 +20,8 @@ export default function App() {
   const [editorOpen, setEditorOpen] = useState(false)
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
   const [activeTool, setActiveTool] = useState('Фото')
-  const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)\n  const [layoutMessage, setLayoutMessage] = useState('Выбери две фотографии и один из макетов.')
+  const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
+  const [layoutMessage, setLayoutMessage] = useState('Выбери две фотографии и один из макетов.')
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
