@@ -1528,7 +1528,8 @@ button {
   flex-direction: column;
 }
 .site-footer {
-  margin-top: 24px;
+  margin-top: auto;
+  padding-top: 24px;
 }
 
 
