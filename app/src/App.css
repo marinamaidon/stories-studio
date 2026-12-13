@@ -3017,3 +3017,14 @@ button {
     max-height: min(42svh, 340px);
   }
 }
+
+
+/* Color palettes render in the page layer, outside clipped editor panels. */
+.color-picker-popover-portal {
+  position: fixed !important;
+  z-index: 9999 !important;
+  width: min(250px, calc(100vw - 24px)) !important;
+  max-height: min(70vh, 360px);
+  overflow: auto;
+  box-sizing: border-box;
+}
