@@ -61,6 +61,7 @@ export default function App() {
   const [activeTool, setActiveTool] = useState('Макеты')
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
+  const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -106,6 +107,7 @@ export default function App() {
           }),
         }
       })
+      setSelectedLayoutId(photoLayouts(currentCount + acceptedFiles.length)[0].id)
       setLayoutMessage('Автоматически применён подходящий макет для ' + (currentCount + acceptedFiles.length) + ' фото.')
       setSelectedLayerId(newLayers[newLayers.length - 1].id)
       setEditorOpen(true)
@@ -139,6 +141,7 @@ export default function App() {
         }
       }),
     }))
+    setSelectedLayoutId(layout.id)
     setLayoutMessage('Применён макет «' + layout.name + '». Фотографии остаются отдельными слоями.')
   }
 
@@ -224,7 +227,7 @@ export default function App() {
                   <span>{layoutMessage}</span>
                   <div className="layout-options">
                     {photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length).map((layout) => (
-                      <button className="layout-option" key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
+                      <button className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
                         <span className="layout-preview layout-dynamic">
                           {layout.cells.map((cell, index) => <i key={index} style={{ width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%' }} />)}
                         </span>
