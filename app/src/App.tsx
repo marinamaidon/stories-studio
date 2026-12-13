@@ -253,7 +253,7 @@ export default function App() {
                       const entries = Array.from(activePointers.current.entries()).filter(([, pointer]) => pointer.layerId === layer.id).slice(-2)
                       if (entries.length >= 2) {
                         const [first, second] = entries.map((entry) => entry[1])
-                        pinchState.current = { layerId: layer.id, pointerIds: [entries[0][0], entries[1][0]], startDistance: Math.hypot(second.x - first.x, second.y - first.y), startZoom: layer.zoom ?? 1, startAngle: Math.atan2(second.y - first.y, second.x - first.x), startRotation: layer.imageRotation ?? 0 }
+                        pinchState.current = { layerId: layer.id, pointerIds: [entries[0][0], entries[1][0]], startDistance: Math.hypot(second.x - first.x, second.y - first.y), startZoom: Math.max(1, Math.min(4, layer.zoom ?? 1)), startAngle: Math.atan2(second.y - first.y, second.x - first.x), startRotation: layer.imageRotation ?? 0 }
                         dragState.current = null
                       } else {
                         const image = event.currentTarget.querySelector('img')
@@ -284,7 +284,7 @@ export default function App() {
                         const second = activePointers.current.get(pinch.pointerIds[1])
                         if (!first || !second) return
                         const distance = Math.hypot(second.x - first.x, second.y - first.y)
-                        const zoom = Math.max(0.1, pinch.startZoom * distance / Math.max(1, pinch.startDistance))
+                        const zoom = Math.max(1, Math.min(4, pinch.startZoom * distance / Math.max(1, pinch.startDistance)))
                         const angle = Math.atan2(second.y - first.y, second.x - first.x)
                         const rawAngleDelta = (angle - pinch.startAngle) * 180 / Math.PI
                         const angleDelta = ((rawAngleDelta + 540) % 360) - 180
@@ -320,7 +320,7 @@ export default function App() {
                     onWheel={(event) => {
                       if (layer.locked) return
                       event.preventDefault()
-                      const zoom = Math.max(0.1, (layer.zoom ?? 1) * Math.exp(-event.deltaY * 0.0015))
+                      const zoom = Math.max(1, Math.min(4, (layer.zoom ?? 1) * Math.exp(-event.deltaY * 0.00065)))
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom } : item) }))
                     }}
                   >
@@ -374,6 +374,8 @@ export default function App() {
                           event.currentTarget.setPointerCapture(event.pointerId)
                         }}
                         onPointerMove={(event) => {
+                          event.preventDefault()
+                          event.stopPropagation()
                           const resize = resizeState.current
                           if (!resize || resize.layerId !== layer.id || resize.corner !== corner) return
                           const dx = (event.clientX - resize.pointerX) / resize.canvasWidth * story.canvas.width
@@ -409,8 +411,13 @@ export default function App() {
                               : item),
                           }))
                         }}
-                        onPointerUp={() => { resizeState.current = null }}
+                        onPointerUp={(event) => {
+                          event.preventDefault()
+                          event.stopPropagation()
+                          resizeState.current = null
+                        }}
                         onPointerCancel={() => { resizeState.current = null }}
+                        onLostPointerCapture={() => { resizeState.current = null }}
                       />
                     ))}
 
