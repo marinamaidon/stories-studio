@@ -1632,3 +1632,34 @@ button {
     margin-right: 10px;
   }
 }
+
+
+/* Primary actions stay directly below the story preview. */
+.preview-column .editor-actions.preview-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  width: 100%;
+  max-width: 620px;
+  margin: 12px auto 18px;
+}
+.preview-column .editor-actions.preview-actions > button {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .preview-column .editor-actions.preview-actions {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    margin: 10px auto 16px;
+  }
+  .preview-column .editor-actions.preview-actions > button {
+    flex: 1 1 0;
+    padding: 9px 7px;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+}

@@ -960,6 +960,7 @@ function App() {
                   </div>
                 </div>
               </div>
+              <div className="editor-actions preview-actions"><button className="add-photo-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6}>＋ Добавить фото</button><button className="export-button" onClick={exportStory}>Экспорт PNG · 1080 × 1920</button></div>
               {selectedPhoto && <p className="selected-file-name preview-selected-file">{selectedPhoto.name}</p>}
               {selectedPhoto && <div className="tool-section">
                 <h4>Выбранная фотография</h4>
@@ -1131,7 +1132,7 @@ function App() {
                 </div>
               </details>}
 
-              <div className="editor-actions"><button className="add-photo-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6}>＋ Добавить фото</button><button className="export-button" onClick={exportStory}>Экспорт PNG · 1080 × 1920</button></div>
+              
             </aside>
         </section>
       )}
