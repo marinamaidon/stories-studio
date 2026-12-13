@@ -89,3 +89,7 @@ button { -webkit-tap-highlight-color: transparent; }
   .tool-tab { min-height: 62px; font-size: 9px; }
   .tool-panel { min-height: 84px; padding: 14px; }
 }
+
+.layer-item { display: block; width: 100%; padding: 9px 10px; border: 1px solid #e6dfd6; background: transparent; color: #71665d; text-align: left; cursor: pointer; font-size: 11px; }
+.layer-item.selected { border-color: #9a8170; background: #eee8e0; color: #39332e; }
+.canvas-photo.selected { outline: 2px solid #9a8170; outline-offset: -4px; }
