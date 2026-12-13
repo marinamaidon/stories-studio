@@ -207,3 +207,68 @@ button { -webkit-tap-highlight-color: transparent; }
   outline: 2px solid #786252;
   outline-offset: 2px;
 }
+
+
+/* Editor header, navigation and footer */
+.editor {
+  display: flex;
+  flex-direction: column;
+}
+.editor-topbar .brand {
+  font-size: 17px;
+}
+.editor-topbar .brand img {
+  width: 34px;
+  height: 34px;
+}
+.back-button {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #d8cec3;
+  border-radius: 14px;
+  background: #f3eee8;
+  color: #51463d;
+  box-shadow: 0 2px 7px #44382a0d;
+  transition: background .18s ease, transform .18s ease, border-color .18s ease;
+}
+.back-button span {
+  display: block;
+  font-size: 23px;
+  line-height: 1;
+  transform: translateX(-1px);
+}
+.back-button:hover {
+  border-color: #b9a493;
+  background: #e9e0d6;
+  transform: translateX(-2px);
+}
+.editor-workspace {
+  flex: 1 0 auto;
+}
+.editor-footer {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 16px 32px 22px;
+}
+.editor-footer.footer {
+  margin-top: 0;
+}
+@media (max-width: 700px) {
+  .editor-topbar .brand {
+    font-size: 16px;
+  }
+  .editor-topbar .brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .back-button {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+  }
+  .editor-footer {
+    padding: 12px 20px 16px;
+  }
+}
