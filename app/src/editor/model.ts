@@ -37,6 +37,9 @@ export interface PhotoLayer extends BaseLayer {
   fit: 'cover' | 'contain'
   cropX?: number
   cropY?: number
+  zoom?: number
+  panX?: number
+  panY?: number
 }
 
 export interface TextLayer extends BaseLayer {
