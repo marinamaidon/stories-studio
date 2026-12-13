@@ -6,7 +6,7 @@ import type { CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
 import './App.css'
 
 const categories = ['Editorial', 'Film', 'Minimal', 'Scrapbook', 'Art', 'Colorful']
-const tools = ['Фото', 'Макеты', 'Текст', 'Слои', 'Фон']
+const tools = ['Макеты', 'Фото', 'Текст', 'Слои', 'Фон']
 
 const storyCanvas: CanvasSettings = {
   format: 'story',
@@ -19,7 +19,7 @@ export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
   const [editorOpen, setEditorOpen] = useState(false)
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
-  const [activeTool, setActiveTool] = useState('Фото')
+  const [activeTool, setActiveTool] = useState('Макеты')
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери две фотографии и один из макетов.')
 
@@ -47,14 +47,31 @@ export default function App() {
         }
       })
 
-      setStory((current) => ({
-        ...current,
-        updatedAt: new Date().toISOString(),
-        layers: [...current.layers, ...newLayers],
-      }))
+      setStory((current) => {
+        const layers = [...current.layers, ...newLayers]
+        const photos = layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
+        if (photos.length === 2) {
+          const positions = [
+            { x: 0, y: 0, width: storyCanvas.width / 2, height: storyCanvas.height },
+            { x: storyCanvas.width / 2, y: 0, width: storyCanvas.width / 2, height: storyCanvas.height },
+          ]
+          return {
+            ...current,
+            updatedAt: new Date().toISOString(),
+            layers: layers.map((layer) => {
+              const index = photos.findIndex((photo) => photo.id === layer.id)
+              return index < 0 || layer.type !== 'photo'
+                ? layer
+                : { ...layer, transform: { ...layer.transform, ...positions[index] } }
+            }),
+          }
+        }
+        return { ...current, updatedAt: new Date().toISOString(), layers }
+      })
+      setLayoutMessage('Для двух фотографий автоматически применён макет «Рядом».')
       setSelectedLayerId(newLayers[newLayers.length - 1].id)
       setEditorOpen(true)
-      setActiveTool('Фото')
+      setActiveTool('Макеты')
       event.target.value = ''
     }
   }
@@ -135,7 +152,7 @@ export default function App() {
             <nav className="tool-tabs" aria-label="Инструменты редактора">
               {tools.map((tool, index) => (
                 <button key={tool} className={activeTool === tool ? 'tool-tab active' : 'tool-tab'} onClick={() => setActiveTool(tool)}>
-                  <span className="tool-symbol">{['▧', '▦', 'T', '▤', '◐'][index]}</span>
+                  <span className="tool-symbol">{['▦', '▧', 'T', '▤', '◐'][index]}</span>
                   {tool}
                 </button>
               ))}
