@@ -100,3 +100,21 @@ button { -webkit-tap-highlight-color: transparent; }
 .layer-control { width: 28px; height: 28px; flex: 0 0 28px; border: 0; border-radius: 2px; background: transparent; color: #71665d; cursor: pointer; font-size: 14px; }
 .layer-control:hover { background: #e3dacf; }
 .layer-control.delete { color: #a34f45; font-size: 19px; }
+
+/* Photo layout templates */
+.canvas-photo { display: block; max-width: none; }
+.layouts-panel { width: 100%; }
+.layout-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.layout-option { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 8px 5px; border: 1px solid #e6dfd6; background: #fffdfa; color: #39332e; cursor: pointer; font-size: 9px; }
+.layout-option:hover { border-color: #9a8170; background: #eee8e0; }
+.layout-preview { width: 42px; height: 58px; display: grid; gap: 2px; padding: 2px; background: #d8d0c6; }
+.layout-preview i { display: block; min-width: 0; min-height: 0; background: #9a8170; }
+.layout-vertical { grid-template-columns: 1fr 1fr; }
+.layout-horizontal { grid-template-rows: 1fr 1fr; }
+.layout-feature { grid-template-columns: 1.8fr 1fr; }
+.layout-feature i:last-child { align-self: center; height: 45%; }
+.layer-control:disabled { opacity: .25; cursor: default; }
+@media (max-width: 700px) {
+  .layout-options { gap: 5px; }
+  .layout-option { font-size: 8px; }
+}
