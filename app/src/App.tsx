@@ -272,20 +272,6 @@ export default function App() {
         </button>
       </section>
 
-      <section className="section styles-section">
-        <div className="section-heading">
-          <div><p className="eyebrow">FIND YOUR MOOD</p><h2>Стили и идеи</h2></div>
-          <span className="section-note">01 — 06</span>
-        </div>
-        <div className="style-grid">
-          {categories.map((category, index) => (
-            <article className={`style-card style-card-${index + 1}`} key={category}>
-              <span className="style-number">0{index + 1}</span><h3>{category}</h3><span className="style-arrow">↗</span>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <section className="section projects-section">
         <div className="section-heading">
           <div><p className="eyebrow">YOUR WORKSPACE</p><h2>Мои проекты</h2></div>
