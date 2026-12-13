@@ -107,6 +107,17 @@ button { -webkit-tap-highlight-color: transparent; }
 .layer-control:hover { background: #e3dacf; }
 .layer-control.delete { color: #a34f45; font-size: 19px; }
 
+.grid-edit-controls { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; }
+.grid-edit-controls > span { color: #81766d; font-size: 10px; line-height: 1.4; }
+.panel-action.active { border-color: #9a8170; background: #eee8e0; color: #39332e; }
+.grid-boundary-handle { position: absolute; z-index: 30; display: block; padding: 0; border: 0; background: transparent; touch-action: none; }
+.grid-boundary-handle::after { content: ''; position: absolute; display: block; border-radius: 99px; background: rgba(250, 248, 244, .92); box-shadow: 0 0 0 1px rgba(111, 91, 75, .65); transition: background .15s ease, box-shadow .15s ease; }
+.grid-boundary-handle:hover::after, .grid-boundary-handle:active::after { background: #9a8170; box-shadow: 0 0 0 2px rgba(250, 248, 244, .9); }
+.grid-boundary-handle.vertical { width: 20px; margin-left: -10px; cursor: col-resize; }
+.grid-boundary-handle.vertical::after { top: 0; bottom: 0; left: 9px; width: 2px; }
+.grid-boundary-handle.horizontal { height: 20px; margin-top: -10px; cursor: row-resize; }
+.grid-boundary-handle.horizontal::after { left: 0; right: 0; top: 9px; height: 2px; }
+
 /* Photo layout templates */
 .canvas-photo { display: block; max-width: none; }
 .layouts-panel { width: 100%; }
