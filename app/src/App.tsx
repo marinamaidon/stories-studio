@@ -46,6 +46,47 @@ function photoLayouts(count: number) {
   ]
 }
 
+type GridBoundary = {
+  id: string
+  axis: 'vertical' | 'horizontal'
+  position: number
+  start: number
+  end: number
+  first: CanvasCell
+  second: CanvasCell
+}
+
+function getGridBoundaries(cells: CanvasCell[]): GridBoundary[] {
+  const boundaries: GridBoundary[] = []
+  for (let i = 0; i < cells.length; i += 1) {
+    for (let j = i + 1; j < cells.length; j += 1) {
+      const a = cells[i]
+      const b = cells[j]
+      const aRight = a.x + a.width
+      const bRight = b.x + b.width
+      const aBottom = a.y + a.height
+      const bBottom = b.y + b.height
+      const verticalOverlap = Math.min(aBottom, bBottom) - Math.max(a.y, b.y)
+      const horizontalOverlap = Math.min(aRight, bRight) - Math.max(a.x, b.x)
+      const verticalGap = b.x - aRight
+      const reverseVerticalGap = a.x - bRight
+      const horizontalGap = b.y - aBottom
+      const reverseHorizontalGap = a.y - bBottom
+
+      if (verticalOverlap > 0.08 && verticalGap >= -0.002 && verticalGap <= 0.06) {
+        boundaries.push({ id: a.id + '-' + b.id + '-v', axis: 'vertical', position: (aRight + b.x) / 2, start: Math.max(a.y, b.y), end: Math.min(aBottom, bBottom), first: a, second: b })
+      } else if (verticalOverlap > 0.08 && reverseVerticalGap >= -0.002 && reverseVerticalGap <= 0.06) {
+        boundaries.push({ id: b.id + '-' + a.id + '-v', axis: 'vertical', position: (bRight + a.x) / 2, start: Math.max(a.y, b.y), end: Math.min(aBottom, bBottom), first: b, second: a })
+      } else if (horizontalOverlap > 0.08 && horizontalGap >= -0.002 && horizontalGap <= 0.06) {
+        boundaries.push({ id: a.id + '-' + b.id + '-h', axis: 'horizontal', position: (aBottom + b.y) / 2, start: Math.max(a.x, b.x), end: Math.min(aRight, bRight), first: a, second: b })
+      } else if (horizontalOverlap > 0.08 && reverseHorizontalGap >= -0.002 && reverseHorizontalGap <= 0.06) {
+        boundaries.push({ id: b.id + '-' + a.id + '-h', axis: 'horizontal', position: (bBottom + a.y) / 2, start: Math.max(a.x, b.x), end: Math.min(aRight, bRight), first: b, second: a })
+      }
+    }
+  }
+  return boundaries
+}
+
 const storyCanvas: CanvasSettings = {
   format: 'story',
   width: 1080,
@@ -58,6 +99,8 @@ export default function App() {
   const [editorOpen, setEditorOpen] = useState(false)
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
   const [activeTool, setActiveTool] = useState('Макеты')
+  const [gridEditMode, setGridEditMode] = useState(false)
+  const gridDragState = useRef<{ boundary: GridBoundary; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
@@ -467,6 +510,57 @@ export default function App() {
                 </button>
               )}
 
+              {gridEditMode && story.cells && getGridBoundaries(story.cells).map((boundary) => (
+                <button
+                  key={boundary.id}
+                  type="button"
+                  className={`grid-boundary-handle ${boundary.axis}`}
+                  aria-label="Изменить пропорции ячеек"
+                  style={boundary.axis === 'vertical'
+                    ? { left: `${boundary.position * 100}%`, top: `${boundary.start * 100}%`, height: `${(boundary.end - boundary.start) * 100}%` }
+                    : { top: `${boundary.position * 100}%`, left: `${boundary.start * 100}%`, width: `${(boundary.end - boundary.start) * 100}%` }}
+                  onPointerDown={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    const bounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
+                    if (!bounds) return
+                    gridDragState.current = { boundary, pointerX: event.clientX, pointerY: event.clientY, canvasWidth: bounds.width, canvasHeight: bounds.height }
+                    event.currentTarget.setPointerCapture(event.pointerId)
+                  }}
+                  onPointerMove={(event) => {
+                    const drag = gridDragState.current
+                    if (!drag || drag.boundary.id !== boundary.id) return
+                    event.preventDefault()
+                    const { first, second, axis } = drag.boundary
+                    const rawDelta = axis === 'vertical'
+                      ? (event.clientX - drag.pointerX) / drag.canvasWidth
+                      : (event.clientY - drag.pointerY) / drag.canvasHeight
+                    const firstSize = axis === 'vertical' ? first.width : first.height
+                    const secondSize = axis === 'vertical' ? second.width : second.height
+                    const delta = Math.max(0.08 - firstSize, Math.min(secondSize - 0.08, rawDelta))
+                    setStory((current) => ({
+                      ...current,
+                      updatedAt: new Date().toISOString(),
+                      cells: current.cells?.map((cell) => {
+                        if (cell.id === first.id) {
+                          return axis === 'vertical'
+                            ? { ...cell, width: first.width + delta }
+                            : { ...cell, height: first.height + delta }
+                        }
+                        if (cell.id === second.id) {
+                          return axis === 'vertical'
+                            ? { ...cell, x: second.x + delta, width: second.width - delta }
+                            : { ...cell, y: second.y + delta, height: second.height - delta }
+                        }
+                        return cell
+                      }),
+                    }))
+                  }}
+                  onPointerUp={() => { gridDragState.current = null }}
+                  onPointerCancel={() => { gridDragState.current = null }}
+                  onLostPointerCapture={() => { gridDragState.current = null }}
+                />
+              ))}
             </Canvas>
           </div>
 
@@ -475,7 +569,7 @@ export default function App() {
           <section className="tool-dock">
             <nav className="tool-tabs" aria-label="Инструменты редактора">
               {tools.map((tool, index) => (
-                <button key={tool} className={activeTool === tool ? 'tool-tab active' : 'tool-tab'} onClick={() => setActiveTool(tool)}>
+                <button key={tool} className={activeTool === tool ? 'tool-tab active' : 'tool-tab'} onClick={() => { setActiveTool(tool); if (tool !== 'Макеты') setGridEditMode(false) }}>
                   <span className="tool-symbol">{['▦', '▧', 'T', '▤', '◐'][index]}</span>
                   {tool}
                 </button>
@@ -499,6 +593,14 @@ export default function App() {
 
                   <strong>Макеты · {story.layers.filter((layer) => layer.type === 'photo').length} / 6 фото</strong>
                   <span>{layoutMessage}</span>
+                  {story.cells && story.cells.length > 1 && (
+                    <div className="grid-edit-controls">
+                      <button type="button" className={gridEditMode ? 'panel-action active' : 'panel-action'} aria-pressed={gridEditMode} onClick={() => setGridEditMode((current) => !current)}>
+                        {gridEditMode ? 'Завершить настройку' : 'Настроить сетку'}
+                      </button>
+                      <span>{gridEditMode ? 'Перетаскивай разделители между ячейками.' : 'Можно менять пропорции ячеек прямо на холсте.'}</span>
+                    </div>
+                  )}
                   <div className="layout-options">
                     {photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length).map((layout) => (
                       <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
