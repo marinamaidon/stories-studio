@@ -320,7 +320,7 @@ export default function App() {
       <aside className="home-moodboard" aria-label="Декоративный фотоколлаж">
         <div className="moodboard-palette" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="moodboard-photo moodboard-photo-main"><span className="photo-shape photo-shape-sun" /><span className="photo-shape photo-shape-hill" /></div>
-        <div className="moodboard-photo moodboard-photo-small"><span className="photo-shape photo-shape-flower">✳</span></div>
+        <div className="moodboard-photo moodboard-photo-small" />
         <span className="moodboard-tape moodboard-tape-one" />
         <span className="moodboard-tape moodboard-tape-two" />
       </aside>
