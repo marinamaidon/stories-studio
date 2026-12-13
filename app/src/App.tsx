@@ -99,6 +99,7 @@ export default function App() {
   const [editorOpen, setEditorOpen] = useState(false)
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
   const [activeTool, setActiveTool] = useState('Макеты')
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(false)
   const [gridEditMode, setGridEditMode] = useState(false)
   const gridDragState = useRef<{ boundary: GridBoundary; firstIds: string[]; secondIds: string[]; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
@@ -592,13 +593,13 @@ export default function App() {
           <section className="tool-dock">
             <nav className="tool-tabs" aria-label="Инструменты редактора">
               {tools.map((tool, index) => (
-                <button key={tool} className={activeTool === tool ? 'tool-tab active' : 'tool-tab'} onClick={() => { setActiveTool(tool); if (tool !== 'Макеты') setGridEditMode(false) }}>
+                <button key={tool} className={activeTool === tool ? 'tool-tab active' : 'tool-tab'} onClick={() => { if (window.matchMedia('(max-width: 700px)').matches) setMobilePanelOpen((open) => activeTool === tool ? !open : true); setActiveTool(tool); if (tool !== 'Макеты') setGridEditMode(false) }}>
                   <span className="tool-symbol">{['▦', '▧', 'T', '▤', '◐'][index]}</span>
                   {tool}
                 </button>
               ))}
             </nav>
-            <div className="tool-panel">
+            <div className={mobilePanelOpen ? "tool-panel mobile-panel-open" : "tool-panel"}>
               {activeTool === 'Фото' && (
                 <div className="photos-panel">
                   <div className="photos-panel-heading"><div><strong>Фотографии · {story.layers.filter((layer) => layer.type === 'photo').length} / 6</strong><span>Выбери снимок, чтобы выделить его на холсте.</span></div><button className="panel-action" disabled={story.layers.filter((layer) => layer.type === 'photo').length >= 6} onClick={() => fileInput.current?.click()}>Добавить фото</button></div>
