@@ -236,14 +236,6 @@ function App() {
   useEffect(() => { if (photos.length <= 1 && layout !== 'grid') setLayout('grid') }, [photos.length, layout])
   useEffect(() => { if (photos.length <= 1 && framePanelMode !== 'canvas') setFramePanelMode('canvas') }, [photos.length, framePanelMode])
 
-  const toneCurveTable = Array.from({ length: 33 }, (_, index) => {
-    const x = index / 32
-    const shadowWeight = Math.max(0, 1 - x * 2) ** 2
-    const highlightWeight = Math.max(0, x * 2 - 1) ** 2
-    const midtoneWeight = Math.sin(Math.PI * x)
-    return Math.max(0, Math.min(1, x + (curveShadows * shadowWeight + curveMidtones * midtoneWeight + curveHighlights * highlightWeight) / 160)).toFixed(4)
-  }).join(' ')
-
   const selectedPhoto = photos.find((photo) => photo.id === selectedPhotoId) ?? null
   const overlappingPhotos = (() => {
     if (layout !== 'free' || !selectedPhoto) return []
@@ -754,7 +746,7 @@ function App() {
       const fit = Math.min(imageCell.width / image.naturalWidth, imageCell.height / image.naturalHeight)
       const drawWidth = image.naturalWidth * fit
       const drawHeight = image.naturalHeight * fit
-      context.filter = [photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * 0.12}%)`, `blur(${blur + denoise * 0.012}px)`, `contrast(${contrast + sharpness * 0.12 + (highlights - shadows) * 0.1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * 0.35) + (tint * 0.25) + hslHue}deg)`, `url(#stories-tone-curve)`, `saturate(${Math.max(0, 1 + hslSaturation / 100)})`, `brightness(${100 + hslLightness}%)`].join(' ')
+      context.filter = [photoFrame === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * 0.12}%)`, `blur(${blur + denoise * 0.012}px)`, `contrast(${contrast + sharpness * 0.12 + (highlights - shadows) * 0.1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * 0.35) + (tint * 0.25) + hslHue}deg)`, `brightness(${100 + (curveMidtones * .18) + (curveHighlights + curveShadows) * .06}%)`, `contrast(${100 + (curveHighlights - curveShadows) * .18}%)`, `saturate(${Math.max(0, 1 + hslSaturation / 100)})`, `brightness(${100 + hslLightness}%)`].join(' ')
       context.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight)
       context.filter = 'none'
       if (fade > 0) { context.fillStyle = `rgba(255,255,255,${fade / 100 * .42})`; context.fillRect(-drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight) }
@@ -872,7 +864,6 @@ function App() {
 
   return (
     <main className="app">
-      <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}><defs><filter id="stories-tone-curve" colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues={toneCurveTable} /><feFuncG type="table" tableValues={toneCurveTable} /><feFuncB type="table" tableValues={toneCurveTable} /></feComponentTransfer></filter></defs></svg>
       <header className="header">
         <h1><button className="header-title-button" type="button" onClick={refreshApp}>Stories Studio</button></h1>
       </header>
@@ -976,7 +967,7 @@ function App() {
                       >
                         <div className="photo-image-viewport" onPointerDown={(event) => handleCropPointerDown(event, photo)} onPointerMove={handleCropPointerMove} onPointerUp={handleCropPointerUp} onPointerCancel={handleCropPointerUp}>
                           <img src={photo.url} alt={photo.name} draggable={false} style={{
-                            filter: beforeAfter ? 'none' : [(frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * .12}%)`, `blur(${blur + denoise * .012}px)`, `contrast(${contrast + sharpness * .12 + (highlights - shadows) * .1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * .35) + (tint * .25) + hslHue}deg)`, `url(#stories-tone-curve)`, `saturate(${Math.max(0, 1 + hslSaturation / 100)})`, `brightness(${100 + hslLightness}%)`].join(' '),
+                            filter: beforeAfter ? 'none' : [(frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * .12}%)`, `blur(${blur + denoise * .012}px)`, `contrast(${contrast + sharpness * .12 + (highlights - shadows) * .1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * .35) + (tint * .25) + hslHue}deg)`, `brightness(${100 + (curveMidtones * .18) + (curveHighlights + curveShadows) * .06}%)`, `contrast(${100 + (curveHighlights - curveShadows) * .18}%)`, `saturate(${Math.max(0, 1 + hslSaturation / 100)})`, `brightness(${100 + hslLightness}%)`].join(' '),
                             position: 'absolute',
                             left: `calc(50% + ${photo.cropPositions[layout].x}%)`,
                             top: `calc(50% + ${photo.cropPositions[layout].y}%)`,

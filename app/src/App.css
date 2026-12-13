@@ -2955,12 +2955,7 @@ button {
   pointer-events: none;
 }
 
-/* The active tool moves above the dock; the remaining tools stay below. */
-.editor-tools > details.tool-section[open] { order: -1 !important; }
-.editor-tools > details.tool-section:not([open]) { order: 1 !important; }
 
 
 /* Disabled tool chips remain visibly inactive. */
 .editor-tools details.tool-section-disabled > summary { cursor: not-allowed; pointer-events: none; }
-.editor-tools > details.tool-section[open] { order: -1 !important; }
-.editor-tools > details.tool-section:not([open]) { order: 1 !important; }
