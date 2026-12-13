@@ -132,6 +132,8 @@ function App() {
   const [showIosInstallHelp, setShowIosInstallHelp] = useState(false)
   const [isAppInstalled, setIsAppInstalled] = useState(false)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
+  const [isCheckingUpdate, setIsCheckingUpdate] = useState(false)
+  const [updateStatus, setUpdateStatus] = useState('')
 
   const projectLoadedRef = useRef(false)
   const correctionHistoryRef = useRef<CorrectionSnapshot[]>([])
@@ -183,6 +185,46 @@ function App() {
     await installPrompt.prompt()
     await installPrompt.userChoice
     setInstallPrompt(null)
+  }
+
+  async function refreshApp() {
+    if (!('serviceWorker' in navigator)) {
+      window.location.reload()
+      return
+    }
+    setIsCheckingUpdate(true)
+    setUpdateStatus('')
+    try {
+      const registration = await navigator.serviceWorker.getRegistration()
+      if (!registration) {
+        window.location.reload()
+        return
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true })
+      await registration.update()
+      if (registration.waiting) {
+        registration.waiting.postMessage({ type: 'SKIP_WAITING' })
+        return
+      }
+      if (registration.installing) {
+        const installingWorker = registration.installing
+        await new Promise<void>((resolve) => {
+          installingWorker.addEventListener('statechange', () => {
+            if (installingWorker.state === 'installed' || installingWorker.state === 'redundant') resolve()
+          })
+        })
+        if (registration.waiting) {
+          registration.waiting.postMessage({ type: 'SKIP_WAITING' })
+          return
+        }
+      }
+      setUpdateStatus('Установлена последняя версия')
+    } catch (error) {
+      console.error('Не удалось проверить обновление:', error)
+      setUpdateStatus('Не удалось проверить обновление')
+    } finally {
+      setIsCheckingUpdate(false)
+    }
   }
 
   useEffect(() => {
@@ -376,6 +418,18 @@ function App() {
       return
     }
     const remainingSlots = Math.max(0, 6 - photos.length)
+    if (photos.length === 0) {
+      setSelectedStyle(null)
+      setFilterIntensity(70)
+      setFilterMode('all')
+      setBrightness(100); setBlur(0); setContrast(100); setSaturation(100)
+      setTemperature(0); setTint(0); setFade(0); setHighlights(0); setShadows(0)
+      setVignette(0); setGrain(0); setSharpness(0); setDenoise(0)
+      setHslHue(0); setHslSaturation(0); setHslLightness(0)
+      setCurveShadows(0); setCurveMidtones(0); setCurveHighlights(0)
+      correctionHistoryRef.current = []
+      setHistoryIndex(-1); setHistorySize(0)
+    }
     const acceptedFiles = files.slice(0, remainingSlots)
     const additions = acceptedFiles.map((file) => ({
       id: Date.now() + Math.random(),
@@ -941,8 +995,13 @@ function App() {
     <main className="app">
       <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}><defs><filter id="stories-tone-curve" colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues={toneCurveTable} /><feFuncG type="table" tableValues={toneCurveTable} /><feFuncB type="table" tableValues={toneCurveTable} /></feComponentTransfer></filter></defs></svg>
       <header className="header">
-        <h1><button className="header-title-button" type="button" onClick={() => window.location.reload()}>Stories Studio</button></h1>
-        <span>YOUR CREATIVE SPACE</span>
+        <h1><button className="header-title-button" type="button" onClick={refreshApp}>Stories Studio</button></h1>
+        <div className="header-update">
+          <button type="button" className="header-refresh-button" onClick={refreshApp} disabled={isCheckingUpdate}>
+            {isCheckingUpdate ? 'Проверяем…' : 'Обновить'}
+          </button>
+          {updateStatus && <span role="status">{updateStatus}</span>}
+        </div>
       </header>
       {!isOnline && (
         <div className="offline-notice" role="status">
