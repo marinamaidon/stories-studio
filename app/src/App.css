@@ -1911,7 +1911,10 @@ button {
   gap:8px;
   width:100%;
 }
-.project-manager-actions .font-select { flex:1 1 auto; min-width:0; width:auto; }
+.project-manager-actions .font-select { flex:1 1 100%; min-width:0; width:100%; }
+.project-action-button { min-height:38px; padding:0 12px; border:1px solid #ded5cb; border-radius:11px; background:#fffdfa; color:#665343; font:600 12px 'Manrope',Arial,sans-serif; cursor:pointer; }
+.project-action-button:hover:not(:disabled) { background:#f7f2ec;border-color:#b9a797; }
+.project-action-button:disabled { opacity:.35;cursor:not-allowed; }
 .project-icon-button {
   display:grid;
   flex:0 0 38px;
@@ -1938,6 +1941,7 @@ button {
   .project-icon-button { flex-basis:34px;width:34px;height:36px;border-radius:9px; }
   .project-icon-button svg { width:16px;height:16px; }
   .project-manager-actions .font-select { min-width:0; font-size:12px; }
+  .project-action-button { min-height:34px; padding:0 9px; font-size:11px; }
 }
 
 
