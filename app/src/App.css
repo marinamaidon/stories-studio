@@ -1160,3 +1160,26 @@ button { -webkit-tap-highlight-color: transparent; }
     transition: none;
   }
 }
+
+
+/* Show the selected mobile tool panel above the bottom tool tabs */
+@media (max-width: 700px) {
+  .tool-panel.mobile-panel-open {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    max-height: 28dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 10px 12px;
+    border-top: 1px solid #e6dfd6;
+    background: #faf8f4;
+    animation: mobile-tool-panel-in .2s ease-out;
+  }
+
+  @keyframes mobile-tool-panel-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
