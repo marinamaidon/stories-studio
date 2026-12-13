@@ -1262,3 +1262,33 @@ button { -webkit-tap-highlight-color: transparent; }
     overscroll-behavior: none;
   }
 }
+
+
+/* Keep the mobile tool menu fixed above the browser safe area */
+@media (max-width: 700px) {
+  .editor-workspace {
+    padding-bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+
+  .tool-dock {
+    position: fixed;
+    z-index: 100;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #faf8f4;
+    box-shadow: 0 -4px 16px #44382a12;
+  }
+
+  .tool-tabs {
+    flex: 0 0 58px;
+    min-height: 58px;
+  }
+
+  .tool-panel.mobile-panel-open {
+    max-height: min(28dvh, 220px);
+  }
+}
