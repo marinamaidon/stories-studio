@@ -40,6 +40,7 @@ export interface PhotoLayer extends BaseLayer {
   zoom?: number
   panX?: number
   panY?: number
+  imageRotation?: number
 }
 
 export interface TextLayer extends BaseLayer {
