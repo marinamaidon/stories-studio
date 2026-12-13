@@ -181,7 +181,7 @@ export default function App() {
         <header className="editor-topbar">
           <button className="back-button" onClick={() => setEditorOpen(false)} aria-label="Вернуться на главную"><span aria-hidden="true">←</span></button>
           <a className="brand" href="./"><img src="./favicon.svg" alt="" /><span>Stories Studio</span></a>
-          <button className="save-button" disabled>Сохранить</button>
+          <button className="save-button" disabled aria-label="Сохранить" title="Сохранить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8" /></svg></button>
         </header>
 
         <div className="editor-workspace">
