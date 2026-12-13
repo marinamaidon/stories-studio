@@ -46,6 +46,18 @@ function photoLayouts(count: number) {
   ]
 }
 
+function getPhotoPanLimits(layer: PhotoLayer, frameWidth: number, frameHeight: number, zoom: number, naturalWidth: number, naturalHeight: number) {
+  const fitScale = layer.fit === 'contain'
+    ? Math.min(frameWidth / naturalWidth, frameHeight / naturalHeight)
+    : Math.max(frameWidth / naturalWidth, frameHeight / naturalHeight)
+  const renderedWidth = naturalWidth * fitScale * zoom
+  const renderedHeight = naturalHeight * fitScale * zoom
+  return {
+    x: Math.max(0, (renderedWidth - frameWidth) / 2 / frameWidth * layer.transform.width),
+    y: Math.max(0, (renderedHeight - frameHeight) / 2 / frameHeight * layer.transform.height),
+  }
+}
+
 const storyCanvas: CanvasSettings = {
   format: 'story',
   width: 1080,
@@ -62,7 +74,7 @@ export default function App() {
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
-  const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; frameWidth: number; frameHeight: number } | null>(null)
+  const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; frameWidth: number; frameHeight: number; maxPanX: number; maxPanY: number } | null>(null)
   const activePointers = useRef(new Map<number, { x: number; y: number }>())
   const pinchState = useRef<{ layerId: string; pointerIds: [number, number]; startDistance: number; startZoom: number } | null>(null)
   const resizeState = useRef<{ layerId: string; corner: 'nw' | 'ne' | 'sw' | 'se'; pointerX: number; pointerY: number; start: PhotoLayer['transform']; canvasWidth: number; canvasHeight: number } | null>(null)
@@ -207,7 +219,11 @@ export default function App() {
                         pinchState.current = { layerId: layer.id, pointerIds: [entries[0][0], entries[1][0]], startDistance: Math.hypot(second.x - first.x, second.y - first.y), startZoom: layer.zoom ?? 1 }
                         dragState.current = null
                       } else {
-                        dragState.current = { layerId: layer.id, pointerX: event.clientX, pointerY: event.clientY, startPanX: layer.panX ?? 0, startPanY: layer.panY ?? 0, frameWidth: bounds.width, frameHeight: bounds.height }
+                        const image = event.currentTarget.querySelector('img')
+                        const limits = image?.naturalWidth && image?.naturalHeight
+                          ? getPhotoPanLimits(layer, bounds.width, bounds.height, layer.zoom ?? 1, image.naturalWidth, image.naturalHeight)
+                          : { x: 0, y: 0 }
+                        dragState.current = { layerId: layer.id, pointerX: event.clientX, pointerY: event.clientY, startPanX: layer.panX ?? 0, startPanY: layer.panY ?? 0, frameWidth: bounds.width, frameHeight: bounds.height, maxPanX: limits.x, maxPanY: limits.y }
                       }
                       setSelectedLayerId(layer.id)
                     }}
@@ -228,10 +244,8 @@ export default function App() {
                       const zoom = layer.zoom ?? 1
                       const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * layer.transform.width
                       const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * layer.transform.height
-                      const maxPanX = layer.transform.width * (zoom - 1) / 2
-                      const maxPanY = layer.transform.height * (zoom - 1) / 2
-                      const panX = Math.max(-maxPanX, Math.min(maxPanX, drag.startPanX + deltaX))
-                      const panY = Math.max(-maxPanY, Math.min(maxPanY, drag.startPanY + deltaY))
+                      const panX = Math.max(-drag.maxPanX, Math.min(drag.maxPanX, drag.startPanX + deltaX))
+                      const panY = Math.max(-drag.maxPanY, Math.min(drag.maxPanY, drag.startPanY + deltaY))
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, panX, panY } : item) }))
                     }}
                     onPointerUp={(event) => {
@@ -248,7 +262,10 @@ export default function App() {
                       if (layer.locked) return
                       event.preventDefault()
                       const zoom = Math.max(1, Math.min(4, (layer.zoom ?? 1) * Math.exp(-event.deltaY * 0.0015)))
-                      setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX: Math.max(-item.transform.width * (zoom - 1) / 2, Math.min(item.transform.width * (zoom - 1) / 2, item.panX ?? 0)), panY: Math.max(-item.transform.height * (zoom - 1) / 2, Math.min(item.transform.height * (zoom - 1) / 2, item.panY ?? 0)) } : item) }))
+                      const bounds = event.currentTarget.getBoundingClientRect()
+                      const image = event.currentTarget.querySelector('img')
+                      const limits = image?.naturalWidth && image?.naturalHeight ? getPhotoPanLimits(layer, bounds.width, bounds.height, zoom, image.naturalWidth, image.naturalHeight) : { x: 0, y: 0 }
+                      setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX: Math.max(-limits.x, Math.min(limits.x, item.panX ?? 0)), panY: Math.max(-limits.y, Math.min(limits.y, item.panY ?? 0)) } : item) }))
                     }}
                   >
                     <div className="canvas-photo-viewport">
