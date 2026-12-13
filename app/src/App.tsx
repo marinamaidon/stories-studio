@@ -941,7 +941,7 @@ function App() {
     <main className="app">
       <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}><defs><filter id="stories-tone-curve" colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues={toneCurveTable} /><feFuncG type="table" tableValues={toneCurveTable} /><feFuncB type="table" tableValues={toneCurveTable} /></feComponentTransfer></filter></defs></svg>
       <header className="header">
-        <h1>Stories Studio</h1>
+        <h1><button className="header-title-button" type="button" onClick={() => window.location.reload()}>Stories Studio</button></h1>
         <span>YOUR CREATIVE SPACE</span>
       </header>
       {!isOnline && (
