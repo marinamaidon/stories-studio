@@ -296,6 +296,11 @@ button { -webkit-tap-highlight-color: transparent; }
   margin-top: 0;
 }
 @media (max-width: 700px) {
+  .editor {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
   .editor-topbar .brand {
     font-size: 16px;
   }
