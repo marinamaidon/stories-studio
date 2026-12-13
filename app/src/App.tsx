@@ -76,7 +76,7 @@ export default function App() {
               {story.layers.some((layer) => layer.type === 'photo') ? (
                 story.layers.filter((layer) => layer.type === 'photo').map((layer) => {
                   const url = getPhotoAssetUrl(layer.assetId)
-                  return url ? <img key={layer.id} className={selectedLayerId === layer.id ? "canvas-photo selected" : "canvas-photo"} src={url} alt={layer.name} onClick={() => setSelectedLayerId(layer.id)} /> : null
+                  return url && layer.visible ? <img key={layer.id} className={selectedLayerId === layer.id ? "canvas-photo selected" : "canvas-photo"} src={url} alt={layer.name} onClick={() => !layer.locked && setSelectedLayerId(layer.id)} /> : null
                 })
               ) : (
                 <button className="canvas-empty" onClick={() => fileInput.current?.click()}>
@@ -114,14 +114,14 @@ export default function App() {
                   {story.layers.length === 0
                     ? <span>Пока нет объектов на холсте.</span>
                     : story.layers.map((layer) => (
-                      <button
-                        key={layer.id}
-                        className={selectedLayerId === layer.id ? 'layer-item selected' : 'layer-item'}
-                        onClick={() => setSelectedLayerId(layer.id)}
-                        type="button"
-                      >
-                        {layer.name}
-                      </button>
+                      <div key={layer.id} className={selectedLayerId === layer.id ? 'layer-row selected' : 'layer-row'}>
+                        <button className="layer-name" onClick={() => setSelectedLayerId(layer.id)} type="button">
+                          {layer.name}{layer.locked ? ' · 🔒' : ''}
+                        </button>
+                        <button className="layer-control" type="button" aria-label={layer.visible ? 'Скрыть слой' : 'Показать слой'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, visible: !item.visible } : item) }))}>{layer.visible ? '◉' : '○'}</button>
+                        <button className="layer-control" type="button" aria-label={layer.locked ? 'Разблокировать слой' : 'Заблокировать слой'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, locked: !item.locked } : item) }))}>{layer.locked ? '🔒' : '⌑'}</button>
+                        <button className="layer-control delete" type="button" aria-label="Удалить слой" onClick={() => { setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((item) => item.id !== layer.id) })); if (selectedLayerId === layer.id) setSelectedLayerId(null) }}>×</button>
+                      </div>
                     ))}
                 </div>
               )}
