@@ -20,6 +20,7 @@ export default function App() {
   const [editorOpen, setEditorOpen] = useState(false)
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
   const [activeTool, setActiveTool] = useState('Фото')
+  const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -48,6 +49,7 @@ export default function App() {
         updatedAt: new Date().toISOString(),
         layers: [...current.layers, photoLayer],
       }))
+      setSelectedLayerId(photoLayer.id)
       setEditorOpen(true)
       setActiveTool('Фото')
       event.target.value = ''
@@ -74,7 +76,7 @@ export default function App() {
               {story.layers.some((layer) => layer.type === 'photo') ? (
                 story.layers.filter((layer) => layer.type === 'photo').map((layer) => {
                   const url = getPhotoAssetUrl(layer.assetId)
-                  return url ? <img key={layer.id} className="canvas-photo" src={url} alt={layer.name} /> : null
+                  return url ? <img key={layer.id} className={selectedLayerId === layer.id ? "canvas-photo selected" : "canvas-photo"} src={url} alt={layer.name} onClick={() => setSelectedLayerId(layer.id)} /> : null
                 })
               ) : (
                 <button className="canvas-empty" onClick={() => fileInput.current?.click()}>
@@ -111,7 +113,16 @@ export default function App() {
                   <strong>Слои · {story.layers.length}</strong>
                   {story.layers.length === 0
                     ? <span>Пока нет объектов на холсте.</span>
-                    : story.layers.map((layer) => <span key={layer.id}>{layer.name}</span>)}
+                    : story.layers.map((layer) => (
+                      <button
+                        key={layer.id}
+                        className={selectedLayerId === layer.id ? 'layer-item selected' : 'layer-item'}
+                        onClick={() => setSelectedLayerId(layer.id)}
+                        type="button"
+                      >
+                        {layer.name}
+                      </button>
+                    ))}
                 </div>
               )}
               {activeTool === 'Фон' && <div><strong>Фон</strong><span>Настройки фона добавим вместе с системой объектов.</span></div>}
