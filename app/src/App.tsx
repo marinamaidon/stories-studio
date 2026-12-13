@@ -154,11 +154,6 @@ export default function App() {
     })
   }
 
-  function openEditor() {
-    setEditorOpen(true)
-    setActiveTool('Фото')
-  }
-
   if (editorOpen) {
     return (
       <main className="editor">
@@ -280,7 +275,7 @@ export default function App() {
       <section className="welcome">
         <p className="eyebrow">A LITTLE SPACE FOR YOUR STORIES</p>
         <h1>Every moment<br /><em>has a story.</em></h1>
-        <p className="intro">Создавай визуальные истории в своём стиле.</p>
+        <p className="intro">Создавай истории, которые хочется сохранить.</p>
         <button className="create-button" onClick={() => fileInput.current?.click()}>
           <span className="plus">+</span>
           Добавить
