@@ -7,31 +7,6 @@ import './App.css'
 
 const tools = ['Макеты', 'Фото', 'Текст', 'Слои', 'Фон']
 
-function getGridBoundaries(photos: PhotoLayer[], canvasWidth: number, canvasHeight: number) {
-  const boundaries: { id: string; axis: 'x' | 'y'; firstId: string; secondId: string; left: number; top: number; width: number; height: number }[] = []
-  for (let i = 0; i < photos.length; i += 1) {
-    for (let j = i + 1; j < photos.length; j += 1) {
-      const a = photos[i].transform
-      const b = photos[j].transform
-      const tolerance = 2
-      const overlapY = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)
-      const overlapX = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)
-      if (overlapY > 24 && Math.abs(a.x + a.width - b.x) <= tolerance) {
-        boundaries.push({ id: photos[i].id + ':' + photos[j].id, axis: 'x', firstId: photos[i].id, secondId: photos[j].id, left: (a.x + a.width) / canvasWidth * 100, top: Math.max(a.y, b.y) / canvasHeight * 100, width: 0, height: overlapY / canvasHeight * 100 })
-      } else if (overlapY > 24 && Math.abs(b.x + b.width - a.x) <= tolerance) {
-        boundaries.push({ id: photos[j].id + ':' + photos[i].id, axis: 'x', firstId: photos[j].id, secondId: photos[i].id, left: (b.x + b.width) / canvasWidth * 100, top: Math.max(a.y, b.y) / canvasHeight * 100, width: 0, height: overlapY / canvasHeight * 100 })
-      }
-      if (overlapX > 24 && Math.abs(a.y + a.height - b.y) <= tolerance) {
-        boundaries.push({ id: photos[i].id + ':' + photos[j].id, axis: 'y', firstId: photos[i].id, secondId: photos[j].id, left: Math.max(a.x, b.x) / canvasWidth * 100, top: (a.y + a.height) / canvasHeight * 100, width: overlapX / canvasWidth * 100, height: 0 })
-      } else if (overlapX > 24 && Math.abs(b.y + b.height - a.y) <= tolerance) {
-        boundaries.push({ id: photos[j].id + ':' + photos[i].id, axis: 'y', firstId: photos[j].id, secondId: photos[i].id, left: Math.max(a.x, b.x) / canvasWidth * 100, top: (b.y + b.height) / canvasHeight * 100, width: overlapX / canvasWidth * 100, height: 0 })
-      }
-    }
-  }
-  return boundaries
-}
-
-
 const makeGrid = (count: number, columns: number) => Array.from({ length: count }, (_, i) => ({
   x: (i % columns) / columns,
   y: Math.floor(i / columns) / Math.ceil(count / columns),
@@ -86,7 +61,6 @@ export default function App() {
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
-  const gridDragState = useRef<{ axis: 'x' | 'y'; firstId: string; secondId: string; pointerStart: number; firstStart: PhotoLayer['transform']; secondStart: PhotoLayer['transform']; canvasSize: number } | null>(null)
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
   const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; frameWidth: number; frameHeight: number } | null>(null)
   const activePointers = useRef(new Map<number, { x: number; y: number }>())
@@ -277,6 +251,7 @@ export default function App() {
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX: Math.max(-item.transform.width * (zoom - 1) / 2, Math.min(item.transform.width * (zoom - 1) / 2, item.panX ?? 0)), panY: Math.max(-item.transform.height * (zoom - 1) / 2, Math.min(item.transform.height * (zoom - 1) / 2, item.panY ?? 0)) } : item) }))
                     }}
                   >
+                    <div className="canvas-photo-viewport">
                     <img
                       className="canvas-photo"
                       src={url}
@@ -284,6 +259,7 @@ export default function App() {
                       draggable={false}
                       style={{ width: '100%', height: '100%', objectFit: layer.fit, objectPosition: '50% 50%', transform: `translate(${(layer.panX ?? 0) / layer.transform.width * 100}%, ${(layer.panY ?? 0) / layer.transform.height * 100}%) scale(${layer.zoom ?? 1})`, transformOrigin: 'center' }}
                     />
+                    </div>
                     {selectedLayerId === layer.id && !layer.locked && (['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
                       <button
                         key={corner}
@@ -333,43 +309,7 @@ export default function App() {
                   <span>Выбери изображение для своей истории</span>
                 </button>
               )}
-              {getGridBoundaries(story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo'), story.canvas.width, story.canvas.height).map((edge) => (
-                <button
-                  key={edge.id}
-                  type="button"
-                  className={edge.axis === 'x' ? 'grid-boundary grid-boundary-vertical' : 'grid-boundary grid-boundary-horizontal'}
-                  aria-label="Изменить размер ячеек сетки"
-                  style={{ left: edge.left + '%', top: edge.top + '%', width: edge.width ? edge.width + '%' : undefined, height: edge.height ? edge.height + '%' : undefined }}
-                  onPointerDown={(event) => {
-                    event.preventDefault()
-                    event.stopPropagation()
-                    const first = story.layers.find((layer): layer is PhotoLayer => layer.id === edge.firstId && layer.type === 'photo')
-                    const second = story.layers.find((layer): layer is PhotoLayer => layer.id === edge.secondId && layer.type === 'photo')
-                    if (!first || !second) return
-                    const bounds = event.currentTarget.parentElement?.getBoundingClientRect()
-                    if (!bounds) return
-                    gridDragState.current = { axis: edge.axis, firstId: first.id, secondId: second.id, pointerStart: edge.axis === 'x' ? event.clientX : event.clientY, firstStart: { ...first.transform }, secondStart: { ...second.transform }, canvasSize: edge.axis === 'x' ? bounds.width : bounds.height }
-                    event.currentTarget.setPointerCapture(event.pointerId)
-                  }}
-                  onPointerMove={(event) => {
-                    const drag = gridDragState.current
-                    if (!drag) return
-                    const delta = (drag.axis === 'x' ? event.clientX : event.clientY) - drag.pointerStart
-                    const scale = drag.axis === 'x' ? story.canvas.width : story.canvas.height
-                    const change = delta / drag.canvasSize * scale
-                    const firstSize = drag.axis === 'x' ? drag.firstStart.width : drag.firstStart.height
-                    const secondSize = drag.axis === 'x' ? drag.secondStart.width : drag.secondStart.height
-                    const bounded = Math.max(-firstSize + scale * 0.12, Math.min(secondSize - scale * 0.12, change))
-                    setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((layer) => {
-                      if (layer.id === drag.firstId && layer.type === 'photo') return { ...layer, transform: drag.axis === 'x' ? { ...drag.firstStart, width: drag.firstStart.width + bounded } : { ...drag.firstStart, height: drag.firstStart.height + bounded } }
-                      if (layer.id === drag.secondId && layer.type === 'photo') return { ...layer, transform: drag.axis === 'x' ? { ...drag.secondStart, x: drag.secondStart.x + bounded, width: drag.secondStart.width - bounded } : { ...drag.secondStart, y: drag.secondStart.y + bounded, height: drag.secondStart.height - bounded } }
-                      return layer
-                    }) }))
-                  }}
-                  onPointerUp={() => { gridDragState.current = null }}
-                  onPointerCancel={() => { gridDragState.current = null }}
-                />
-              ))}
+
             </Canvas>
             <span className="canvas-caption">ИСТОРИЯ · 9:16</span>
           </div>
