@@ -867,6 +867,7 @@ function App() {
     <main className="app">
       <header className="header">
         <h1><button className="header-title-button" type="button" onClick={refreshApp}>Stories Studio</button></h1>
+        {!photos.length && <span className="header-eyebrow">CREATE SOMETHING BEAUTIFUL</span>}
       </header>
       {!isOnline && (
         <div className="offline-notice" role="status">
@@ -888,7 +889,6 @@ function App() {
       )}
 
       <section className="welcome editor-welcome">
-        <p className="eyebrow">CREATE SOMETHING BEAUTIFUL</p>
         <h2>Твоя история.<br />Твой стиль.</h2>
         <p className="description">Превращай любимые фотографии в красивые истории.</p>
         <button className="primary-button upload-primary-button" onClick={photos.length ? startNewStory : () => fileInputRef.current?.click()}>
