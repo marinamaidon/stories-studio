@@ -158,6 +158,10 @@ export default function App() {
           return {
             ...layer,
             cellId: cell.id,
+            zoom: 1,
+            panX: 0,
+            panY: 0,
+            imageRotation: 0,
             transform: {
               ...layer.transform,
               x: cell.x * current.canvas.width,
@@ -288,6 +292,7 @@ export default function App() {
                       }
                       const drag = dragState.current
                       if (!drag || drag.layerId !== layer.id) return
+                      if (Math.hypot(event.clientX - drag.pointerX, event.clientY - drag.pointerY) < 4) return
                       const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * frameTransform.width
                       const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * frameTransform.height
                       const panX = Math.max(-drag.maxPanX, Math.min(drag.maxPanX, drag.startPanX + deltaX))
