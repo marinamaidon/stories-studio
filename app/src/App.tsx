@@ -962,15 +962,14 @@ function App() {
 
       <section className="welcome editor-welcome">
         <p className="eyebrow">CREATE SOMETHING BEAUTIFUL</p>
-        <h2>Твои истории.<br />Твой стиль.</h2>
-        <p className="description">Создавай уникальные истории с помощью фотографий, коллажей и творческих инструментов.</p>
+        <h2>Твоя история.<br />Твой стиль.</h2>
+        <p className="description">Превращай любимые фотографии в красивые истории.</p>
         <button className="primary-button upload-primary-button" onClick={photos.length ? startNewStory : () => fileInputRef.current?.click()}>
           <span className="upload-icon" aria-hidden="true">⇧</span>
           {photos.length ? 'Новая история' : 'Загрузить фотографии'}
         </button>
-        <p className="upload-limit-hint">Максимум 6 фотографий в одной истории</p>
+        <p className="upload-limit-hint">До 6 фотографий в одной истории</p>
         <input ref={fileInputRef} className="file-input" type="file" accept="image/*" multiple onChange={handlePhotoChange} aria-label="Выбрать фотографии" />
-        <p className="upload-hint">Твоя история начинается здесь.</p>
         {uploadNotice && !uploadModalOpen && <p className="upload-error" role="status">{uploadNotice}</p>}
       </section>
 
