@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import Canvas from './editor/Canvas'
 import { createEmptyStoryDocument, createId } from './editor/model'
 import { getPhotoAssetUrl, registerPhotoAsset } from './editor/photoAssets'
-import type { CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
+import type { CanvasCell, CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
 import './App.css'
 
 const tools = ['Макеты', 'Фото', 'Текст', 'Слои', 'Фон']
@@ -102,14 +102,24 @@ export default function App() {
         const layers = [...current.layers, ...newLayers]
         const photos = layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
         const layout = photoLayouts(photos.length)[0]
+        const cells: CanvasCell[] = layout.cells.map((cell, index) => ({
+          id: createId(),
+          name: `Ячейка ${index + 1}`,
+          ...cell,
+          shape: 'rectangle',
+          cornerRadius: 0,
+          background: '#f3eee7',
+        }))
         return {
           ...current,
           updatedAt: new Date().toISOString(),
+          layoutId: layout.id,
+          cells,
           layers: layers.map((layer) => {
             const index = photos.findIndex((photo) => photo.id === layer.id)
             if (index < 0 || layer.type !== 'photo') return layer
-            const cell = layout.cells[index]
-            return { ...layer, fit: 'cover', transform: { ...layer.transform, x: cell.x * current.canvas.width, y: cell.y * current.canvas.height, width: cell.width * current.canvas.width, height: cell.height * current.canvas.height } }
+            const cell = cells[index]
+            return { ...layer, cellId: cell.id, fit: 'cover', transform: { ...layer.transform, x: cell.x * current.canvas.width, y: cell.y * current.canvas.height, width: cell.width * current.canvas.width, height: cell.height * current.canvas.height } }
           }),
         }
       })
@@ -127,28 +137,41 @@ export default function App() {
     const photos = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
     const layout = photoLayouts(photos.length).find((item) => item.id === layoutId)
     if (!layout) return
-    setStory((current) => ({
-      ...current,
-      updatedAt: new Date().toISOString(),
-      layers: current.layers.map((layer) => {
-        const index = photos.findIndex((photo) => photo.id === layer.id)
-        if (index < 0 || layer.type !== 'photo') return layer
-        const cell = layout.cells[index]
-        return {
-          ...layer,
-          fit: 'cover',
-          cropX: 50,
-          cropY: 50,
-          transform: {
-            ...layer.transform,
-            x: cell.x * current.canvas.width,
-            y: cell.y * current.canvas.height,
-            width: cell.width * current.canvas.width,
-            height: cell.height * current.canvas.height,
-          },
-        }
-      }),
-    }))
+    setStory((current) => {
+      const cells: CanvasCell[] = layout.cells.map((cell, index) => ({
+        id: createId(),
+        name: `Ячейка ${index + 1}`,
+        ...cell,
+        shape: 'rectangle',
+        cornerRadius: 0,
+        background: '#f3eee7',
+      }))
+      return {
+        ...current,
+        updatedAt: new Date().toISOString(),
+        layoutId: layout.id,
+        cells,
+        layers: current.layers.map((layer) => {
+          const index = photos.findIndex((photo) => photo.id === layer.id)
+          if (index < 0 || layer.type !== 'photo') return layer
+          const cell = cells[index]
+          return {
+            ...layer,
+            cellId: cell.id,
+            fit: 'cover',
+            cropX: 50,
+            cropY: 50,
+            transform: {
+              ...layer.transform,
+              x: cell.x * current.canvas.width,
+              y: cell.y * current.canvas.height,
+              width: cell.width * current.canvas.width,
+              height: cell.height * current.canvas.height,
+            },
+          }
+        }),
+      }
+    })
     setSelectedLayoutId(layout.id)
     setLayoutMessage('Применён макет «' + layout.name + '». Фотографии остаются отдельными слоями.')
   }
@@ -188,6 +211,25 @@ export default function App() {
         <div className="editor-workspace">
           <div className="canvas-area">
             <Canvas settings={story.canvas}>
+              {story.cells?.map((cell) => (
+                <div
+                  key={cell.id}
+                  className="canvas-layout-cell"
+                  aria-label={cell.name}
+                  style={{
+                    position: 'absolute',
+                    left: `${cell.x * 100}%`,
+                    top: `${cell.y * 100}%`,
+                    width: `${cell.width * 100}%`,
+                    height: `${cell.height * 100}%`,
+                    boxSizing: 'border-box',
+                    border: '1px solid #b9aa98',
+                    borderRadius: `${cell.cornerRadius}px`,
+                    background: cell.background,
+                    pointerEvents: 'none',
+                  }}
+                />
+              ))}
               {story.layers.some((layer) => layer.type === 'photo') ? (
                 story.layers.filter((layer) => layer.type === 'photo').map((layer) => {
                   const url = getPhotoAssetUrl(layer.assetId)
@@ -302,33 +344,7 @@ export default function App() {
                       })()}
                     />
                     </div>
-                    <button
-                      type="button"
-                      className="photo-rotate-button"
-                      aria-label="Повернуть фотографию на 90 градусов по часовой стрелке"
-                      title="Повернуть на 90° по часовой стрелке"
-                      disabled={layer.locked}
-                      onPointerDown={(event) => {
-                        event.preventDefault()
-                        event.stopPropagation()
-                      }}
-                      onClick={(event) => {
-                        event.preventDefault()
-                        event.stopPropagation()
-                        setStory((current) => ({
-                          ...current,
-                          updatedAt: new Date().toISOString(),
-                          layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo'
-                            ? { ...item, imageRotation: ((item.imageRotation ?? 0) + 90) % 360 }
-                            : item),
-                        }))
-                        setSelectedLayerId(layer.id)
-                      }}
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M21 7v5h-5M20.2 12a8.2 8.2 0 1 1-2.4-5.8L21 9" />
-                      </svg>
-                    </button>
+
                     {selectedLayerId === layer.id && !layer.locked && (['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
                       <button
                         key={corner}
