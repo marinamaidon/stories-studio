@@ -14,6 +14,19 @@ export interface CanvasSettings {
   background: string
 }
 
+export interface CanvasCell {
+  id: string
+  name: string
+  // Положение и размер относительно холста: значения от 0 до 1.
+  x: number
+  y: number
+  width: number
+  height: number
+  shape: 'rectangle' | 'ellipse'
+  cornerRadius: number
+  background: string
+}
+
 export interface LayerTransform {
   x: number
   y: number
@@ -41,6 +54,8 @@ export interface PhotoLayer extends BaseLayer {
   panX?: number
   panY?: number
   imageRotation?: number
+  // Не задано — фотография свободно размещена на холсте.
+  cellId?: string
 }
 
 export interface TextLayer extends BaseLayer {
@@ -77,6 +92,9 @@ export interface StoryDocument {
   createdAt: string
   updatedAt: string
   canvas: CanvasSettings
+  // Необязательные поля сохраняют совместимость со старыми документами.
+  layoutId?: string
+  cells?: CanvasCell[]
   layers: EditorLayer[]
 }
 
@@ -95,6 +113,7 @@ export function createEmptyStoryDocument(name = 'Новая история'): St
       height: 1920,
       background: '#ffffff',
     },
+    cells: [],
     layers: [],
   }
 }
