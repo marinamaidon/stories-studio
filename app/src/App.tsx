@@ -305,8 +305,8 @@ export default function App() {
                     <button
                       type="button"
                       className="photo-rotate-button"
-                      aria-label="Повернуть фотографию на 90 градусов"
-                      title="Повернуть на 90°"
+                      aria-label="Повернуть фотографию на 90 градусов по часовой стрелке"
+                      title="Повернуть на 90° по часовой стрелке"
                       disabled={layer.locked}
                       onPointerDown={(event) => {
                         event.preventDefault()
@@ -326,7 +326,7 @@ export default function App() {
                       }}
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M20 7v5h-5M4.5 10a8 8 0 0 1 13.7-3L20 9M4 17v-5h5m10.5 2a8 8 0 0 1-13.7 3L4 15" />
+                        <path d="M21 7v5h-5M20.2 12a8.2 8.2 0 1 1-2.4-5.8L21 9" />
                       </svg>
                     </button>
                     {selectedLayerId === layer.id && !layer.locked && (['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
