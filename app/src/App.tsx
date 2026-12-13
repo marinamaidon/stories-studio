@@ -62,7 +62,7 @@ export default function App() {
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
-  const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startCropX: number; startCropY: number; overflowX: number; overflowY: number; pointerX: number; pointerY: number; frameWidth: number; frameHeight: number } | null>(null)
+  const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startCropX: number; startCropY: number; overflowX: number; overflowY: number; frameWidth: number; frameHeight: number } | null>(null)
   const activePointers = useRef(new Map<number, { x: number; y: number }>())
   const pinchState = useRef<{ layerId: string; pointerIds: [number, number]; startDistance: number; startZoom: number } | null>(null)
   const resizeState = useRef<{ layerId: string; corner: 'nw' | 'ne' | 'sw' | 'se'; pointerX: number; pointerY: number; start: PhotoLayer['transform']; canvasWidth: number; canvasHeight: number } | null>(null)
