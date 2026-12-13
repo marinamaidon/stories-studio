@@ -762,3 +762,28 @@ button { -webkit-tap-highlight-color: transparent; }
   .grid-boundary-vertical { width: 22px; }
   .grid-boundary-horizontal { height: 22px; }
 }
+
+
+/* Resize handles for the selected photo layer */
+.transform-handle {
+  position: absolute;
+  z-index: 5;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #786252;
+  box-shadow: 0 1px 5px #29252155;
+  touch-action: none;
+  cursor: nwse-resize;
+}
+.transform-handle-nw { top: 0; left: 0; transform: translate(-50%, -50%); }
+.transform-handle-ne { top: 0; right: 0; transform: translate(50%, -50%); }
+.transform-handle-sw { bottom: 0; left: 0; transform: translate(-50%, 50%); }
+.transform-handle-se { bottom: 0; right: 0; transform: translate(50%, 50%); }
+@media (max-width: 700px) {
+  .transform-handle { width: 20px; height: 20px; min-width: 20px; min-height: 20px; }
+}
