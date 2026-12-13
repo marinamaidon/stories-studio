@@ -197,3 +197,13 @@ button { -webkit-tap-highlight-color: transparent; }
   .home .empty-projects span:last-child { font-size: 11px; }
   .home .footer { font-size: 10px; }
 }
+
+.layout-option.selected {
+  border-color: #786252;
+  background: #e8dfd5;
+  box-shadow: inset 0 0 0 1px #786252;
+}
+.layout-option.selected .layout-preview {
+  outline: 2px solid #786252;
+  outline-offset: 2px;
+}
