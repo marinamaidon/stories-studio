@@ -90,6 +90,7 @@ export default function App() {
   const gridDragState = useRef<{ axis: 'x' | 'y'; firstId: string; secondId: string; pointerStart: number; firstStart: PhotoLayer['transform']; secondStart: PhotoLayer['transform']; canvasSize: number } | null>(null)
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
   const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startCropX: number; startCropY: number; frameWidth: number; frameHeight: number } | null>(null)
+  const resizeState = useRef<{ layerId: string; corner: 'nw' | 'ne' | 'sw' | 'se'; pointerX: number; pointerY: number; start: PhotoLayer['transform']; canvasWidth: number; canvasHeight: number } | null>(null)
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
@@ -247,6 +248,46 @@ export default function App() {
                       draggable={false}
                       style={{ width: '100%', height: '100%', objectFit: layer.fit, objectPosition: `${layer.cropX ?? 50}% ${layer.cropY ?? 50}%` }}
                     />
+                    {selectedLayerId === layer.id && !layer.locked && (['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
+                      <button
+                        key={corner}
+                        type="button"
+                        className={`transform-handle transform-handle-${corner}`}
+                        aria-label="Изменить размер фотографии"
+                        onPointerDown={(event) => {
+                          event.preventDefault()
+                          event.stopPropagation()
+                          const bounds = event.currentTarget.parentElement?.parentElement?.getBoundingClientRect()
+                          if (!bounds) return
+                          resizeState.current = { layerId: layer.id, corner, pointerX: event.clientX, pointerY: event.clientY, start: { ...layer.transform }, canvasWidth: bounds.width, canvasHeight: bounds.height }
+                          event.currentTarget.setPointerCapture(event.pointerId)
+                        }}
+                        onPointerMove={(event) => {
+                          const resize = resizeState.current
+                          if (!resize || resize.layerId !== layer.id || resize.corner !== corner) return
+                          const dx = (event.clientX - resize.pointerX) / resize.canvasWidth * story.canvas.width
+                          const dy = (event.clientY - resize.pointerY) / resize.canvasHeight * story.canvas.height
+                          const minWidth = story.canvas.width * 0.06
+                          const minHeight = story.canvas.height * 0.06
+                          let { x, y, width, height } = resize.start
+                          if (corner.includes('e')) width = Math.max(minWidth, resize.start.width + dx)
+                          if (corner.includes('s')) height = Math.max(minHeight, resize.start.height + dy)
+                          if (corner.includes('w')) {
+                            const nextWidth = Math.max(minWidth, resize.start.width - dx)
+                            x = resize.start.x + resize.start.width - nextWidth
+                            width = nextWidth
+                          }
+                          if (corner.includes('n')) {
+                            const nextHeight = Math.max(minHeight, resize.start.height - dy)
+                            y = resize.start.y + resize.start.height - nextHeight
+                            height = nextHeight
+                          }
+                          setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, transform: { ...resize.start, x, y, width, height } } : item) }))
+                        }}
+                        onPointerUp={() => { resizeState.current = null }}
+                        onPointerCancel={() => { resizeState.current = null }}
+                      />
+                    ))}
                   </div> : null
                 })
               ) : (
