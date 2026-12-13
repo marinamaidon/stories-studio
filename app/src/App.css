@@ -653,3 +653,26 @@ button { -webkit-tap-highlight-color: transparent; }
     font-size: 9px;
   }
 }
+
+
+/* Photos are cropped and moved inside their fixed layout frames */
+.canvas-photo-frame {
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.canvas-photo-frame:active { cursor: grabbing; }
+.canvas-photo-frame.selected {
+  outline: 2px solid #9a8170;
+  outline-offset: -2px;
+}
+.canvas-photo-frame .canvas-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
