@@ -537,21 +537,21 @@ export default function App() {
                     event.stopPropagation()
                     const bounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
                     if (!bounds) return
-                    const overlapStart = boundary.start
-                    const overlapEnd = boundary.end
+                    const groupStart = boundary.axis === 'vertical' ? boundary.first.y : boundary.first.x
+                    const groupEnd = groupStart + (boundary.axis === 'vertical' ? boundary.first.height : boundary.first.width)
                     const firstEdge = boundary.axis === 'vertical' ? boundary.first.x + boundary.first.width : boundary.first.y + boundary.first.height
                     const secondEdge = boundary.axis === 'vertical' ? boundary.second.x : boundary.second.y
                     const firstIds = (story.cells ?? []).filter((cell) => {
                       const edge = boundary.axis === 'vertical' ? cell.x + cell.width : cell.y + cell.height
                       const start = boundary.axis === 'vertical' ? cell.y : cell.x
                       const end = start + (boundary.axis === 'vertical' ? cell.height : cell.width)
-                      return Math.abs(edge - firstEdge) < 0.002 && Math.min(end, overlapEnd) - Math.max(start, overlapStart) > 0.001
+                      return Math.abs(edge - firstEdge) < 0.002 && Math.min(end, groupEnd) - Math.max(start, groupStart) > 0.001
                     }).map((cell) => cell.id)
                     const secondIds = (story.cells ?? []).filter((cell) => {
                       const edge = boundary.axis === 'vertical' ? cell.x : cell.y
                       const start = boundary.axis === 'vertical' ? cell.y : cell.x
                       const end = start + (boundary.axis === 'vertical' ? cell.height : cell.width)
-                      return Math.abs(edge - secondEdge) < 0.002 && Math.min(end, overlapEnd) - Math.max(start, overlapStart) > 0.001
+                      return Math.abs(edge - secondEdge) < 0.002 && Math.min(end, groupEnd) - Math.max(start, groupStart) > 0.001
                     }).map((cell) => cell.id)
                     gridDragState.current = { boundary, firstIds, secondIds, pointerX: event.clientX, pointerY: event.clientY, canvasWidth: bounds.width, canvasHeight: bounds.height }
                     event.currentTarget.setPointerCapture(event.pointerId)
