@@ -971,9 +971,10 @@ function App() {
                 </div>
               </div>}
             </div>
+          </div>
 
-            <aside className="editor-tools">
-              <details className="tool-section">
+          <aside className="editor-tools">
+              <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
                 <summary>Макет коллажа<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <div className="tool-options">
                   <button className={layout === 'grid' ? 'tool-option active' : 'tool-option'} onClick={() => setLayout('grid')}>Сетка</button>
@@ -985,7 +986,7 @@ function App() {
                   <input type="range" min="0" max="30" step="1" value={photoGap} disabled={photos.length < 2 || layout === 'free'} onChange={(event) => setPhotoGap(Number(event.target.value))} />
                 </label>
               </details>
-              <details className={`tool-section ${photos.length < 2 || layout !== 'grid' ? 'tool-section-disabled' : ''}`}>
+              <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className={`tool-section ${photos.length < 2 || layout !== 'grid' ? 'tool-section-disabled' : ''}`}>
                 <summary>Шаблон композиции<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <div className="tool-options">
                   <button className={template === 'classic' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('classic')} disabled={layout !== 'grid' || photos.length < 2}>Равные фото</button>
@@ -997,54 +998,7 @@ function App() {
                   : <p className="position-hint template-hint">Шаблоны доступны в режиме «Сетка». Они меняют только расположение фотографий.</p>}
               </details>
 
-              <details className="tool-section">
-                <summary>Фильтр<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
-                <div className="tool-options filter-mode-options">
-                  <button className="tool-option" onClick={() => setBeforeAfter((value) => !value)}>{beforeAfter ? 'Показать после' : 'До / После'}</button>
-                  <button className="tool-option" onClick={undoCorrection} disabled={historyIndex <= 0}>↶ Отменить</button>
-                  <button className="tool-option" onClick={redoCorrection} disabled={historyIndex >= historySize - 1}>↷ Повторить</button>
-                </div>
-                <p className="position-hint">{beforeAfter ? 'Показан оригинал без коррекции.' : `История коррекции: ${Math.max(0, historyIndex + 1)} из ${historySize}.`}</p>
-                <div className="tool-options filter-mode-options">
-                  <button className={filterMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('all')}>Ко всем фото</button>
-                  <button className={filterMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('selected')} disabled={photos.length <= 1 || !selectedPhoto}>К выбранному</button>
-                </div>
-                <label className="range-control">Вариант фильтра
-                  <select className="font-select" value={activeFilterStyle ?? ''} onChange={(event) => applyFilterStyle((event.target.value || null) as StyleId | null)}>
-                    <option value="">Без фильтра</option>
-                    {styles.map((style) => <option key={style.id} value={style.id}>{style.name} · {style.description}</option>)}
-                  </select>
-                </label>
-                {activeFilterStyle && <label className="range-control">Интенсивность <output>{activeFilterIntensity}%</output><input type="range" min="0" max="100" value={activeFilterIntensity} onChange={(event) => applyFilterIntensity(Number(event.target.value))} /></label>}
-                <div className="filter-adjustments">
-                  <strong>Ручная коррекция</strong>
-                  <label className="range-control">Яркость <output>{brightness}%</output><input type="range" min="50" max="150" value={brightness} onChange={(event) => setBrightness(Number(event.target.value))} /></label>
-                  <label className="range-control">Размытие <output>{blur}px</output><input type="range" min="0" max="8" step=".5" value={blur} onChange={(event) => setBlur(Number(event.target.value))} /></label>
-                  <label className="range-control">Контраст <output>{contrast}%</output><input type="range" min="50" max="150" value={contrast} onChange={(event) => setContrast(Number(event.target.value))} /></label>
-                  <label className="range-control">Насыщенность <output>{saturation}%</output><input type="range" min="0" max="180" value={saturation} onChange={(event) => setSaturation(Number(event.target.value))} /></label>
-                  <label className="range-control">Температура <output>{temperature > 0 ? '+' : ''}{temperature}</output><input type="range" min="-50" max="50" value={temperature} onChange={(event) => setTemperature(Number(event.target.value))} /></label>
-                  <label className="range-control">Оттенок <output>{tint > 0 ? '+' : ''}{tint}</output><input type="range" min="-50" max="50" value={tint} onChange={(event) => setTint(Number(event.target.value))} /></label>
-                  <label className="range-control">Выцветание <output>{fade}%</output><input type="range" min="0" max="100" value={fade} onChange={(event) => setFade(Number(event.target.value))} /></label>
-                  <label className="range-control">Светлые участки <output>{highlights > 0 ? '+' : ''}{highlights}</output><input type="range" min="-50" max="50" value={highlights} onChange={(event) => setHighlights(Number(event.target.value))} /></label>
-                  <label className="range-control">Тени <output>{shadows > 0 ? '+' : ''}{shadows}</output><input type="range" min="-50" max="50" value={shadows} onChange={(event) => setShadows(Number(event.target.value))} /></label>
-                  <label className="range-control">Виньетка <output>{vignette}%</output><input type="range" min="0" max="100" value={vignette} onChange={(event) => setVignette(Number(event.target.value))} /></label>
-                  <strong>HSL · Общая коррекция цвета</strong>
-                  <label className="range-control">Оттенок <output>{hslHue > 0 ? '+' : ''}{hslHue}°</output><input type="range" min="-180" max="180" value={hslHue} onChange={(event) => setHslHue(Number(event.target.value))} /></label>
-                  <label className="range-control">Насыщенность HSL <output>{hslSaturation > 0 ? '+' : ''}{hslSaturation}</output><input type="range" min="-100" max="100" value={hslSaturation} onChange={(event) => setHslSaturation(Number(event.target.value))} /></label>
-                  <label className="range-control">Светлота HSL <output>{hslLightness > 0 ? '+' : ''}{hslLightness}</output><input type="range" min="-50" max="50" value={hslLightness} onChange={(event) => setHslLightness(Number(event.target.value))} /></label>
-                  <strong>Тоновые кривые</strong>
-                  <label className="range-control">Тени <output>{curveShadows > 0 ? '+' : ''}{curveShadows}</output><input type="range" min="-80" max="80" value={curveShadows} onChange={(event) => setCurveShadows(Number(event.target.value))} /></label>
-                  <label className="range-control">Средние тона <output>{curveMidtones > 0 ? '+' : ''}{curveMidtones}</output><input type="range" min="-80" max="80" value={curveMidtones} onChange={(event) => setCurveMidtones(Number(event.target.value))} /></label>
-                  <label className="range-control">Света <output>{curveHighlights > 0 ? '+' : ''}{curveHighlights}</output><input type="range" min="-80" max="80" value={curveHighlights} onChange={(event) => setCurveHighlights(Number(event.target.value))} /></label>
-                  <strong>Детализация</strong>
-                  <label className="range-control">Зернистость <output>{grain}%</output><input type="range" min="0" max="100" value={grain} onChange={(event) => setGrain(Number(event.target.value))} /></label>
-                  <label className="range-control">Резкость <output>{sharpness}%</output><input type="range" min="0" max="100" value={sharpness} onChange={(event) => setSharpness(Number(event.target.value))} /></label>
-                  <label className="range-control">Шумоподавление <output>{denoise}%</output><input type="range" min="0" max="100" value={denoise} onChange={(event) => setDenoise(Number(event.target.value))} /></label>
-                  <button className="tool-option" onClick={() => { setBrightness(100); setBlur(0); setContrast(100); setSaturation(100); setTemperature(0); setTint(0); setFade(0); setHighlights(0); setShadows(0); setVignette(0); setGrain(0); setSharpness(0); setDenoise(0); setHslHue(0); setHslSaturation(0); setHslLightness(0); setCurveShadows(0); setCurveMidtones(0); setCurveHighlights(0) }}>Сбросить коррекцию</button>
-                </div>
-              </details>
-
-              <details className="tool-section">
+          <details className="tool-section">
                 <summary>Рамка<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <div className="tool-options filter-mode-options">
                   <button className={framePanelMode === 'canvas' ? 'tool-option active' : 'tool-option'} onClick={() => setFramePanelMode('canvas')}>Общая</button>
@@ -1090,14 +1044,60 @@ function App() {
                   </>}
                 </>}
               </details>
-              <details className="tool-section sticker-library"><summary>Библиотека элементов<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
-                <input className="story-text-input sticker-search" value={stickerSearch} onChange={(event) => setStickerSearch(event.target.value)} placeholder="Поиск элементов..." />
-                <div className="tool-options sticker-library-tabs"><button className={!showStickerFavorites ? 'tool-option active' : 'tool-option'} onClick={() => setShowStickerFavorites(false)}>Категории</button><button className={showStickerFavorites ? 'tool-option active' : 'tool-option'} onClick={() => setShowStickerFavorites(true)}>♡ Избранное ({stickerFavorites.length})</button></div>
-                {!showStickerFavorites && !stickerSearch && <div className="sticker-category-list">{stickerCategories.map((category) => <button key={category.id} className={stickerCategory === category.id ? 'tool-option active' : 'tool-option'} onClick={() => setStickerCategory(category.id)}>{category.icon} {category.name}</button>)}</div>}
-                {stickerCategories.filter((category) => showStickerFavorites ? true : stickerSearch ? true : category.id === stickerCategory).map((category) => <div key={category.id}>{category.groups.map((group) => { const items = group.items.filter((item) => (!showStickerFavorites || stickerFavorites.includes(item)) && (!stickerSearch || item.toLowerCase().includes(stickerSearch.toLowerCase()))); if (!items.length) return null; return <div key={group.id}><p className="position-hint">{group.name}</p><div className="sticker-glyph-grid">{items.map((item, index) => <div className="sticker-glyph-cell" key={item + index}><button className="sticker-glyph" onClick={() => addSticker(item)}>{item}</button><button className={stickerFavorites.includes(item) ? 'sticker-favorite active' : 'sticker-favorite'} onClick={() => setStickerFavorites((current) => current.includes(item) ? current.filter((value) => value !== item) : [...current, item])}>♡</button></div>)}</div></div> })}</div>)}
-                {showStickerFavorites && stickerFavorites.length === 0 && <p className="position-hint">Пока пусто. Добавляй элементы в избранное кнопкой ♡.</p>}
-                {selectedStickerId !== null && stickers.some((item) => item.id === selectedStickerId) && <><label className="range-control">Размер <output>{stickers.find((item) => item.id === selectedStickerId)?.size}px</output><input type="range" min="18" max="180" value={stickers.find((item) => item.id === selectedStickerId)?.size ?? 54} onChange={(event) => updateSticker(selectedStickerId, { size: Number(event.target.value) })} /></label><div className="tool-options"><button className="tool-option" onClick={() => updateSticker(selectedStickerId, { rotation: (stickers.find((item) => item.id === selectedStickerId)?.rotation ?? 0) + 15 })}>↻ Повернуть</button><button className="tool-option danger-option" onClick={() => { setStickers((current) => current.filter((item) => item.id !== selectedStickerId)); setSelectedStickerId(null) }}>Удалить элемент</button></div></>}</details>
-              <details className="tool-section text-tool-section">
+
+              <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
+                <summary>Фильтры<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <div className="tool-options filter-mode-options">
+                  <button className="tool-option" onClick={() => setBeforeAfter((value) => !value)}>{beforeAfter ? 'Показать после' : 'До / После'}</button>
+                  <button className="tool-option" onClick={undoCorrection} disabled={historyIndex <= 0}>↶ Отменить</button>
+                  <button className="tool-option" onClick={redoCorrection} disabled={historyIndex >= historySize - 1}>↷ Повторить</button>
+                </div>
+                <p className="position-hint">{beforeAfter ? 'Показан оригинал без коррекции.' : `История коррекции: ${Math.max(0, historyIndex + 1)} из ${historySize}.`}</p>
+                <div className="tool-options filter-mode-options">
+                  <button className={filterMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('all')}>Ко всем фото</button>
+                  <button className={filterMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('selected')} disabled={photos.length <= 1 || !selectedPhoto}>К выбранному</button>
+                </div>
+                <label className="range-control">Вариант фильтра
+                  <select className="font-select" value={activeFilterStyle ?? ''} onChange={(event) => applyFilterStyle((event.target.value || null) as StyleId | null)}>
+                    <option value="">Без фильтра</option>
+                    {styles.map((style) => <option key={style.id} value={style.id}>{style.name} · {style.description}</option>)}
+                  </select>
+                </label>
+                {activeFilterStyle && <label className="range-control">Интенсивность <output>{activeFilterIntensity}%</output><input type="range" min="0" max="100" value={activeFilterIntensity} onChange={(event) => applyFilterIntensity(Number(event.target.value))} /></label>}
+              </details>
+
+              <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
+                <summary>Эффекты и коррекция<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <div className="filter-adjustments">
+                  <strong>Ручная коррекция</strong>
+                  <label className="range-control">Яркость <output>{brightness}%</output><input type="range" min="50" max="150" value={brightness} onChange={(event) => setBrightness(Number(event.target.value))} /></label>
+                  <label className="range-control">Размытие <output>{blur}px</output><input type="range" min="0" max="8" step=".5" value={blur} onChange={(event) => setBlur(Number(event.target.value))} /></label>
+                  <label className="range-control">Контраст <output>{contrast}%</output><input type="range" min="50" max="150" value={contrast} onChange={(event) => setContrast(Number(event.target.value))} /></label>
+                  <label className="range-control">Насыщенность <output>{saturation}%</output><input type="range" min="0" max="180" value={saturation} onChange={(event) => setSaturation(Number(event.target.value))} /></label>
+                  <label className="range-control">Температура <output>{temperature > 0 ? '+' : ''}{temperature}</output><input type="range" min="-50" max="50" value={temperature} onChange={(event) => setTemperature(Number(event.target.value))} /></label>
+                  <label className="range-control">Оттенок <output>{tint > 0 ? '+' : ''}{tint}</output><input type="range" min="-50" max="50" value={tint} onChange={(event) => setTint(Number(event.target.value))} /></label>
+                  <label className="range-control">Выцветание <output>{fade}%</output><input type="range" min="0" max="100" value={fade} onChange={(event) => setFade(Number(event.target.value))} /></label>
+                  <label className="range-control">Светлые участки <output>{highlights > 0 ? '+' : ''}{highlights}</output><input type="range" min="-50" max="50" value={highlights} onChange={(event) => setHighlights(Number(event.target.value))} /></label>
+                  <label className="range-control">Тени <output>{shadows > 0 ? '+' : ''}{shadows}</output><input type="range" min="-50" max="50" value={shadows} onChange={(event) => setShadows(Number(event.target.value))} /></label>
+                  <label className="range-control">Виньетка <output>{vignette}%</output><input type="range" min="0" max="100" value={vignette} onChange={(event) => setVignette(Number(event.target.value))} /></label>
+                  <strong>HSL · Общая коррекция цвета</strong>
+                  <label className="range-control">Оттенок <output>{hslHue > 0 ? '+' : ''}{hslHue}°</output><input type="range" min="-180" max="180" value={hslHue} onChange={(event) => setHslHue(Number(event.target.value))} /></label>
+                  <label className="range-control">Насыщенность HSL <output>{hslSaturation > 0 ? '+' : ''}{hslSaturation}</output><input type="range" min="-100" max="100" value={hslSaturation} onChange={(event) => setHslSaturation(Number(event.target.value))} /></label>
+                  <label className="range-control">Светлота HSL <output>{hslLightness > 0 ? '+' : ''}{hslLightness}</output><input type="range" min="-50" max="50" value={hslLightness} onChange={(event) => setHslLightness(Number(event.target.value))} /></label>
+                  <strong>Тоновые кривые</strong>
+                  <label className="range-control">Тени <output>{curveShadows > 0 ? '+' : ''}{curveShadows}</output><input type="range" min="-80" max="80" value={curveShadows} onChange={(event) => setCurveShadows(Number(event.target.value))} /></label>
+                  <label className="range-control">Средние тона <output>{curveMidtones > 0 ? '+' : ''}{curveMidtones}</output><input type="range" min="-80" max="80" value={curveMidtones} onChange={(event) => setCurveMidtones(Number(event.target.value))} /></label>
+                  <label className="range-control">Света <output>{curveHighlights > 0 ? '+' : ''}{curveHighlights}</output><input type="range" min="-80" max="80" value={curveHighlights} onChange={(event) => setCurveHighlights(Number(event.target.value))} /></label>
+                  <strong>Детализация</strong>
+                  <label className="range-control">Зернистость <output>{grain}%</output><input type="range" min="0" max="100" value={grain} onChange={(event) => setGrain(Number(event.target.value))} /></label>
+                  <label className="range-control">Резкость <output>{sharpness}%</output><input type="range" min="0" max="100" value={sharpness} onChange={(event) => setSharpness(Number(event.target.value))} /></label>
+                  <label className="range-control">Шумоподавление <output>{denoise}%</output><input type="range" min="0" max="100" value={denoise} onChange={(event) => setDenoise(Number(event.target.value))} /></label>
+                  <button className="tool-option" onClick={() => { setBrightness(100); setBlur(0); setContrast(100); setSaturation(100); setTemperature(0); setTint(0); setFade(0); setHighlights(0); setShadows(0); setVignette(0); setGrain(0); setSharpness(0); setDenoise(0); setHslHue(0); setHslSaturation(0); setHslLightness(0); setCurveShadows(0); setCurveMidtones(0); setCurveHighlights(0) }}>Сбросить коррекцию</button>
+                </div>
+              </details>
+
+    
+              <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section text-tool-section">
                 <summary>Текст на истории<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 {!textOverlay ? <button className="tool-option" onClick={() => setTextOverlay({ value: 'Твоя надпись', font: textFonts[0].value, size: 48, color: '#000000', opacity: 100, outlineColor: '#ffffff', outlineWidth: 0, x: 50, y: 50, align: 'center' })}>＋ Добавить текст</button> : <>
                   <textarea className="story-text-input" value={textOverlay.value} onFocus={() => { if (textOverlay.value === 'Твоя надпись') setTextOverlay({ ...textOverlay, value: '' }) }} onChange={(event) => setTextOverlay({ ...textOverlay, value: event.target.value })} placeholder="Напиши что-нибудь..." rows={3} />
@@ -1114,6 +1114,13 @@ function App() {
                   <p className="position-hint">Надпись можно перетаскивать по холсту и выносить за его края.</p>
                 </>}
               </details>
+              <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section sticker-library"><summary>Библиотека элементов<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <input className="story-text-input sticker-search" value={stickerSearch} onChange={(event) => setStickerSearch(event.target.value)} placeholder="Поиск элементов..." />
+                <div className="tool-options sticker-library-tabs"><button className={!showStickerFavorites ? 'tool-option active' : 'tool-option'} onClick={() => setShowStickerFavorites(false)}>Категории</button><button className={showStickerFavorites ? 'tool-option active' : 'tool-option'} onClick={() => setShowStickerFavorites(true)}>♡ Избранное ({stickerFavorites.length})</button></div>
+                {!showStickerFavorites && !stickerSearch && <div className="sticker-category-list">{stickerCategories.map((category) => <button key={category.id} className={stickerCategory === category.id ? 'tool-option active' : 'tool-option'} onClick={() => setStickerCategory(category.id)}>{category.icon} {category.name}</button>)}</div>}
+                {stickerCategories.filter((category) => showStickerFavorites ? true : stickerSearch ? true : category.id === stickerCategory).map((category) => <div key={category.id}>{category.groups.map((group) => { const items = group.items.filter((item) => (!showStickerFavorites || stickerFavorites.includes(item)) && (!stickerSearch || item.toLowerCase().includes(stickerSearch.toLowerCase()))); if (!items.length) return null; return <div key={group.id}><p className="position-hint">{group.name}</p><div className="sticker-glyph-grid">{items.map((item, index) => <div className="sticker-glyph-cell" key={item + index}><button className="sticker-glyph" onClick={() => addSticker(item)}>{item}</button><button className={stickerFavorites.includes(item) ? 'sticker-favorite active' : 'sticker-favorite'} onClick={() => setStickerFavorites((current) => current.includes(item) ? current.filter((value) => value !== item) : [...current, item])}>♡</button></div>)}</div></div> })}</div>)}
+                {showStickerFavorites && stickerFavorites.length === 0 && <p className="position-hint">Пока пусто. Добавляй элементы в избранное кнопкой ♡.</p>}
+                {selectedStickerId !== null && stickers.some((item) => item.id === selectedStickerId) && <><label className="range-control">Размер <output>{stickers.find((item) => item.id === selectedStickerId)?.size}px</output><input type="range" min="18" max="180" value={stickers.find((item) => item.id === selectedStickerId)?.size ?? 54} onChange={(event) => updateSticker(selectedStickerId, { size: Number(event.target.value) })} /></label><div className="tool-options"><button className="tool-option" onClick={() => updateSticker(selectedStickerId, { rotation: (stickers.find((item) => item.id === selectedStickerId)?.rotation ?? 0) + 15 })}>↻ Повернуть</button><button className="tool-option danger-option" onClick={() => { setStickers((current) => current.filter((item) => item.id !== selectedStickerId)); setSelectedStickerId(null) }}>Удалить элемент</button></div></>}</details>
 
               {selectedPhoto && <details className="tool-section">
                 <summary>Слои фотографий<span className="panel-chevron" aria-hidden="true">⌄</span></summary>

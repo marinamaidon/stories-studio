@@ -1568,3 +1568,67 @@ button {
   .header-refresh-button { min-height: 36px; padding: 6px 9px; }
   .header-update > span { max-width: 120px; text-align: right; }
 }
+
+
+/* Unified editor flow: photo first, all editing tools below it */
+.editor-layout {
+  display: block;
+}
+.preview-column {
+  width: min(100%, 620px);
+  margin: 0 auto 28px;
+}
+.editor-tools {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.editor-tools .tool-section {
+  width: 100%;
+  padding: 0 0 10px;
+  margin: 0;
+  border-bottom: 1px solid #e8e0d7;
+}
+.editor-tools details.tool-section > summary {
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid #eee7df;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 13px;
+}
+.editor-tools details.tool-section[open] > summary {
+  margin-bottom: 12px;
+  border-color: #cbb9a8;
+  border-radius: 7px 7px 0 0;
+  background: #f8f4ef;
+}
+.editor-tools details.tool-section[open] {
+  padding-bottom: 16px;
+}
+.editor-tools details.tool-section > :not(summary) {
+  margin-left: 14px;
+  margin-right: 14px;
+}
+.editor-tools .tool-options {
+  gap: 8px;
+}
+@media (max-width: 600px) {
+  .preview-column {
+    margin-bottom: 20px;
+    gap: 10px;
+  }
+  .editor-tools {
+    gap: 0;
+  }
+  .editor-tools details.tool-section > summary {
+    min-height: 48px;
+    padding: 0 12px;
+  }
+  .editor-tools details.tool-section > :not(summary) {
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+}
