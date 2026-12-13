@@ -84,7 +84,22 @@ function getGridBoundaries(cells: CanvasCell[]): GridBoundary[] {
       }
     }
   }
-  return boundaries
+  const mergedBoundaries: GridBoundary[] = []
+  for (const boundary of boundaries) {
+    const existing = mergedBoundaries.find((item) =>
+      item.axis === boundary.axis &&
+      Math.abs(item.position - boundary.position) < 0.002 &&
+      boundary.start <= item.end + 0.002 &&
+      boundary.end >= item.start - 0.002
+    )
+    if (existing) {
+      existing.start = Math.min(existing.start, boundary.start)
+      existing.end = Math.max(existing.end, boundary.end)
+    } else {
+      mergedBoundaries.push({ ...boundary })
+    }
+  }
+  return mergedBoundaries
 }
 
 const storyCanvas: CanvasSettings = {
@@ -537,8 +552,8 @@ export default function App() {
                     event.stopPropagation()
                     const bounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
                     if (!bounds) return
-                    const groupStart = boundary.axis === 'vertical' ? boundary.first.y : boundary.first.x
-                    const groupEnd = groupStart + (boundary.axis === 'vertical' ? boundary.first.height : boundary.first.width)
+                    const groupStart = boundary.start
+                    const groupEnd = boundary.end
                     const firstEdge = boundary.axis === 'vertical' ? boundary.first.x + boundary.first.width : boundary.first.y + boundary.first.height
                     const secondEdge = boundary.axis === 'vertical' ? boundary.second.x : boundary.second.y
                     const firstIds = (story.cells ?? []).filter((cell) => {
