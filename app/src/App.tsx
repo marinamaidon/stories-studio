@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import Canvas from './editor/Canvas'
-import type { CanvasSettings } from './editor/model'
+import { createEmptyStoryDocument } from './editor/model'
+import type { CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
 import './App.css'
 
 const categories = ['Editorial', 'Film', 'Minimal', 'Scrapbook', 'Art', 'Colorful']
@@ -17,14 +18,41 @@ export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
   const [editorOpen, setEditorOpen] = useState(false)
   const [imageUrl, setImageUrl] = useState('')
+  const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
   const [activeTool, setActiveTool] = useState('Фото')
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (file) {
-      setImageUrl(URL.createObjectURL(file))
+      const assetId = crypto.randomUUID()
+      const url = URL.createObjectURL(file)
+      const photoLayer: PhotoLayer = {
+        id: crypto.randomUUID(),
+        type: 'photo',
+        name: file.name,
+        assetId,
+        fit: 'cover',
+        visible: true,
+        locked: false,
+        transform: {
+          x: 0,
+          y: 0,
+          width: storyCanvas.width,
+          height: storyCanvas.height,
+          rotation: 0,
+          opacity: 1,
+        },
+      }
+
+      setImageUrl(url)
+      setStory((current) => ({
+        ...current,
+        updatedAt: new Date().toISOString(),
+        layers: [...current.layers, photoLayer],
+      }))
       setEditorOpen(true)
       setActiveTool('Фото')
+      event.target.value = ''
     }
   }
 
@@ -44,7 +72,7 @@ export default function App() {
 
         <div className="editor-workspace">
           <div className="canvas-area">
-            <Canvas settings={storyCanvas}>
+            <Canvas settings={story.canvas}>
               {imageUrl ? (
                 <img className="canvas-photo" src={imageUrl} alt="Загруженная фотография" />
               ) : (
@@ -77,7 +105,14 @@ export default function App() {
                 </>
               )}
               {activeTool === 'Текст' && <div><strong>Текст</strong><span>Добавление текстовых объектов появится на следующем этапе.</span></div>}
-              {activeTool === 'Слои' && <div><strong>Слои</strong><span>Здесь будет список объектов композиции.</span></div>}
+              {activeTool === 'Слои' && (
+                <div>
+                  <strong>Слои · {story.layers.length}</strong>
+                  {story.layers.length === 0
+                    ? <span>Пока нет объектов на холсте.</span>
+                    : story.layers.map((layer) => <span key={layer.id}>{layer.name}</span>)}
+                </div>
+              )}
               {activeTool === 'Фон' && <div><strong>Фон</strong><span>Настройки фона добавим вместе с системой объектов.</span></div>}
             </div>
           </section>
