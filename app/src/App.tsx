@@ -235,7 +235,7 @@ export default function App() {
                         const second = activePointers.current.get(pinch.pointerIds[1])
                         if (!first || !second) return
                         const distance = Math.hypot(second.x - first.x, second.y - first.y)
-                        const zoom = Math.max(1, pinch.startZoom * distance / Math.max(1, pinch.startDistance))
+                        const zoom = Math.max(0.1, pinch.startZoom * distance / Math.max(1, pinch.startDistance))
                         setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom } : item) }))
                         return
                       }
@@ -260,7 +260,7 @@ export default function App() {
                     onWheel={(event) => {
                       if (layer.locked) return
                       event.preventDefault()
-                      const zoom = Math.max(1, (layer.zoom ?? 1) * Math.exp(-event.deltaY * 0.0015))
+                      const zoom = Math.max(0.1, (layer.zoom ?? 1) * Math.exp(-event.deltaY * 0.0015))
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom } : item) }))
                     }}
                   >
@@ -292,12 +292,39 @@ export default function App() {
                           height: `${imageHeight}%`,
                           maxWidth: 'none',
                           objectFit: 'fill' as const,
-                          transform: `translate(-50%, -50%) scale(${layer.zoom ?? 1})`,
+                          transform: `translate(-50%, -50%) scale(${layer.zoom ?? 1}) rotate(${layer.imageRotation ?? 0}deg)`,
                           transformOrigin: 'center',
                         }
                       })()}
                     />
                     </div>
+                    <button
+                      type="button"
+                      className="photo-rotate-button"
+                      aria-label="Повернуть фотографию на 90 градусов"
+                      title="Повернуть на 90°"
+                      disabled={layer.locked}
+                      onPointerDown={(event) => {
+                        event.preventDefault()
+                        event.stopPropagation()
+                      }}
+                      onClick={(event) => {
+                        event.preventDefault()
+                        event.stopPropagation()
+                        setStory((current) => ({
+                          ...current,
+                          updatedAt: new Date().toISOString(),
+                          layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo'
+                            ? { ...item, imageRotation: ((item.imageRotation ?? 0) + 90) % 360 }
+                            : item),
+                        }))
+                        setSelectedLayerId(layer.id)
+                      }}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 7v5h-5M4.5 10a8 8 0 0 1 13.7-3L20 9M4 17v-5h5m10.5 2a8 8 0 0 1-13.7 3L4 15" />
+                      </svg>
+                    </button>
                     {selectedLayerId === layer.id && !layer.locked && (['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
                       <button
                         key={corner}
