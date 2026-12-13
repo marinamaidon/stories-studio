@@ -92,6 +92,13 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .layer-item { display: block; width: 100%; padding: 9px 10px; border: 1px solid #e6dfd6; background: transparent; color: #71665d; text-align: left; cursor: pointer; font-size: 11px; }
 .layer-item.selected { border-color: #9a8170; background: #eee8e0; color: #39332e; }
+.canvas-photo {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  cursor: grab;
+}
+.canvas-photo:active { cursor: grabbing; }
 .canvas-photo.selected { outline: 2px solid #9a8170; outline-offset: -4px; }
 
 .layer-row { display: flex; align-items: center; gap: 4px; width: 100%; padding: 4px; border: 1px solid #e6dfd6; background: transparent; }
