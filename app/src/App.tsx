@@ -970,10 +970,17 @@ function App() {
                   </div>
                 </div>
               </div>
+                <div className="photo-current-caption" aria-live="polite">
+                  <strong>{photos.findIndex((photo) => photo.id === selectedPhotoId) + 1} / {photos.length}</strong>
+                  <span title={selectedPhoto?.name}>{selectedPhoto?.name}</span>
+                </div>
                 </div>
                 {selectedPhoto && <aside className="photo-side-tools photo-edit-tools" aria-label="Действия с фотографией">
-                  <button className="side-tool-button" onClick={() => updateSelected({ rotation: selectedPhoto.rotation - 90 })} aria-label="Повернуть фото" title="Повернуть">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M20 12a8 8 0 1 1-2.34-5.66L20 9" /></svg>
+                  <button className="side-tool-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6} aria-label="Добавить фото" title="Добавить фото">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  </button>
+                  <button className="side-tool-button" onClick={() => updateSelected({ rotation: selectedPhoto.rotation - 90 })} aria-label="Повернуть фото на 90 градусов" title="Повернуть на 90°">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7H3V3M3.5 7A9 9 0 1 1 3 12" /><path d="M12 7v5l3 2" /></svg>
                   </button>
                   <button className="side-tool-button side-tool-danger" onClick={removeSelected} aria-label="Удалить фото" title="Удалить">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>
