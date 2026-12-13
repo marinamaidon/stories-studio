@@ -58,6 +58,18 @@ export default function App() {
     }
   }
 
+  function moveLayer(layerId: string, direction: 'up' | 'down') {
+    setStory((current) => {
+      const index = current.layers.findIndex((layer) => layer.id === layerId)
+      const targetIndex = direction === 'up' ? index + 1 : index - 1
+      if (index < 0 || targetIndex < 0 || targetIndex >= current.layers.length) return current
+
+      const layers = [...current.layers]
+      ;[layers[index], layers[targetIndex]] = [layers[targetIndex], layers[index]]
+      return { ...current, updatedAt: new Date().toISOString(), layers }
+    })
+  }
+
   function openEditor() {
     setEditorOpen(true)
     setActiveTool('Фото')
@@ -115,12 +127,14 @@ export default function App() {
                   <strong>Слои · {story.layers.length}</strong>
                   {story.layers.length === 0
                     ? <span>Пока нет объектов на холсте.</span>
-                    : story.layers.map((layer) => (
+                    : story.layers.map((layer, index) => (
                       <div key={layer.id} className={selectedLayerId === layer.id ? 'layer-row selected' : 'layer-row'}>
                         <button className="layer-name" onClick={() => setSelectedLayerId(layer.id)} type="button">
                           {layer.name}{layer.locked ? ' · 🔒' : ''}
                         </button>
                         <button className="layer-control" type="button" aria-label={layer.visible ? 'Скрыть слой' : 'Показать слой'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, visible: !item.visible } : item) }))}>{layer.visible ? '◉' : '○'}</button>
+                        <button className="layer-control" type="button" aria-label="Переместить слой выше" title="Выше" disabled={index === story.layers.length - 1} onClick={() => moveLayer(layer.id, 'up')}>↑</button>
+                        <button className="layer-control" type="button" aria-label="Переместить слой ниже" title="Ниже" disabled={index === 0} onClick={() => moveLayer(layer.id, 'down')}>↓</button>
                         <button className="layer-control" type="button" aria-label={layer.locked ? 'Разблокировать слой' : 'Заблокировать слой'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, locked: !item.locked } : item) }))}>{layer.locked ? '🔒' : '⌑'}</button>
                         <button className="layer-control delete" type="button" aria-label="Удалить слой" onClick={() => { setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((item) => item.id !== layer.id) })); if (selectedLayerId === layer.id) setSelectedLayerId(null) }}>×</button>
                       </div>
