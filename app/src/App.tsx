@@ -1013,7 +1013,7 @@ function App() {
                   <span className="side-tool-divider" />
                   <button className="side-tool-button" onClick={undoCorrection} disabled={historyIndex <= 0} aria-label="Отменить коррекцию" title="Отменить">↶</button>
                   <button className="side-tool-button" onClick={redoCorrection} disabled={historyIndex >= historySize - 1} aria-label="Повторить коррекцию" title="Повторить">↷</button>
-                  <button className="side-tool-button" onClick={() => setBeforeAfter((value) => !value)} aria-label={beforeAfter ? 'Показать обработанное фото' : 'Показать оригинал'} title={beforeAfter ? 'Показать обработанное' : 'Показать оригинал'}>{beforeAfter ? 'После' : 'Оригинал'}</button>
+                  <button type="button" className="side-tool-button" onPointerDown={() => setBeforeAfter(true)} onPointerUp={() => setBeforeAfter(false)} onPointerLeave={() => setBeforeAfter(false)} onPointerCancel={() => setBeforeAfter(false)} onKeyDown={(event) => { if (event.key === ' ' || event.key === 'Enter') setBeforeAfter(true) }} onKeyUp={() => setBeforeAfter(false)} onBlur={() => setBeforeAfter(false)} aria-label="Удерживай, чтобы показать оригинал" title="Удерживай, чтобы показать оригинал">Оригинал</button>
                   <span className="side-tool-divider" />
                   <button className="side-tool-button side-tool-export" onClick={exportStory} aria-label="Экспортировать историю в PNG" title="Экспорт PNG">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4" /></svg>
@@ -1026,7 +1026,6 @@ function App() {
           <aside className="editor-tools">
           <details onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.parentElement?.querySelectorAll<HTMLDetailsElement>('details.tool-section[open]').forEach((panel) => { if (panel !== event.currentTarget) panel.open = false }) }} className="tool-section">
                 <summary><span>Рамка</span><span className="panel-chevron" aria-hidden="true">⌄</span></summary>
-                <p className="position-hint frame-explainer">Общая рамка охватывает весь холст и все фотографии.</p>
                 <div className="frame-mode-row">
                   <button className={framePanelMode === 'canvas' ? 'tool-option active' : 'tool-option'} onClick={() => setFramePanelMode('canvas')}>Общая</button>
                   <button className={framePanelMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => { setFramePanelMode('all'); setFrameMode('all') }} disabled={photos.length <= 1}>Ко всем фото</button>
@@ -1046,6 +1045,7 @@ function App() {
                     <option value="rounded">Скруглённая</option>
                     <option value="polaroid">Polaroid</option>
                   </select>
+                  <span className="frame-inline-explainer">{framePanelMode === 'canvas' ? 'Общая рамка охватывает холст и все фотографии.' : framePanelMode === 'all' ? 'Одинаковая рамка для всех фотографий.' : 'Рамка только для выбранной фотографии.'}</span>
                 </label>
                 {framePanelMode === 'canvas' ? <>
                   {canvasFrame !== 'none' && <>
