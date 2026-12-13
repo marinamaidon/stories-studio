@@ -512,14 +512,15 @@ function App() {
 
   async function saveNamedCurrentProject() {
     if (!photos.length) return
-    const name = window.prompt('Название проекта:', 'Моя история')
+    const existingProject = savedProjects.find((project) => project.id === selectedSavedProjectId)
+    const name = existingProject?.name ?? window.prompt('Название проекта:', 'Моя история')
     if (!name?.trim()) return
-    const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now())
+    const id = existingProject?.id ?? (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now()))
     try {
       await saveNamedProject(id, name.trim(), getCurrentProject())
       await refreshSavedProjects()
       setSelectedSavedProjectId(id)
-      window.alert('Проект сохранён.')
+      window.alert(existingProject ? 'Изменения сохранены.' : 'Проект сохранён.')
     } catch (error) {
       console.error('Не удалось сохранить проект:', error)
       window.alert('Не удалось сохранить проект.')
@@ -868,6 +869,10 @@ function App() {
       <header className="header">
         <h1><button className="header-title-button" type="button" onClick={refreshApp}>Stories Studio</button></h1>
         {!photos.length && <span className="header-eyebrow">CREATE SOMETHING BEAUTIFUL</span>}
+        {photos.length > 0 && <div className="editor-header-actions">
+          <button type="button" className="editor-header-button" onClick={() => void saveNamedCurrentProject()}>Сохранить</button>
+          <button type="button" className="editor-header-button editor-header-done" onClick={() => void exportStory()}>Готово</button>
+        </div>}
       </header>
       {!isOnline && (
         <div className="offline-notice" role="status">
@@ -1007,9 +1012,6 @@ function App() {
                   <button className="side-tool-button" onClick={redoCorrection} disabled={historyIndex >= historySize - 1} aria-label="Повторить коррекцию" title="Повторить">↷</button>
                   <button type="button" className="side-tool-button" onPointerDown={() => setBeforeAfter(true)} onPointerUp={() => setBeforeAfter(false)} onPointerLeave={() => setBeforeAfter(false)} onPointerCancel={() => setBeforeAfter(false)} onKeyDown={(event) => { if (event.key === ' ' || event.key === 'Enter') setBeforeAfter(true) }} onKeyUp={() => setBeforeAfter(false)} onBlur={() => setBeforeAfter(false)} aria-label="Удерживай, чтобы показать оригинал" title="Удерживай, чтобы показать оригинал">Оригинал</button>
                   <span className="side-tool-divider" />
-                  <button className="side-tool-button side-tool-export" onClick={exportStory} aria-label="Экспортировать историю в PNG" title="Экспорт PNG">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4" /></svg>
-                  </button>
                 </aside>}
               </div>
             </div>
@@ -1172,9 +1174,6 @@ function App() {
           <div className="project-manager">
             <strong className="project-manager-title">Мои проекты</strong>
             <div className="project-manager-actions">
-              <button className="project-icon-button" onClick={saveNamedCurrentProject} aria-label="Сохранить проект" title="Сохранить проект">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>
-              </button>
               <select className="font-select project-select" aria-label="Выбрать сохранённый проект" value={selectedSavedProjectId} onFocus={refreshSavedProjects} onChange={(event) => { setSelectedSavedProjectId(event.target.value); if (event.target.value) openSavedProject(event.target.value) }}>
                 <option value="" disabled hidden>Выберите сохранённый проект...</option>
                 {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
