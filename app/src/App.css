@@ -114,7 +114,16 @@ button {
 }
 
 .file-input {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .photo-workspace {
@@ -2014,7 +2023,7 @@ button {
   .project-manager-actions { gap:5px; }
   .project-icon-button { flex-basis:32px; width:32px; height:32px; }
   .project-manager-actions .font-select { min-height:34px; }
-  .site-footer { display:none; }
+  .site-footer { display:block; }
 }
 
 
@@ -2717,4 +2726,42 @@ button {
   .project-manager { border-radius: 14px; }
   .editor-tools .tool-option { min-height: 34px; padding: 6px 9px; }
   .editor-tools .range-control input[type="range"] { width: 100%; }
+}
+
+
+/* Mobile home: keep saved projects and the branded footer visible. */
+.home-saved-project-empty {
+  margin: 0;
+  padding: 14px 15px;
+  border: 1px dashed #e5dacf;
+  border-radius: 12px;
+  color: #9a8b7e;
+  background: rgba(255,253,250,.7);
+  font: 11px/1.55 'Manrope', Arial, sans-serif;
+}
+@media (max-width: 600px) {
+  .app:not(:has(.editor-workspace)) .site-footer {
+    display: block;
+    margin-top: 30px;
+    padding: 24px 18px max(18px, env(safe-area-inset-bottom));
+  }
+  .app:not(:has(.editor-workspace)) .home-saved-projects {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 24px;
+    padding: 20px 14px 0;
+  }
+  .app:not(:has(.editor-workspace)) .home-saved-projects-heading h3 { font-size: 21px; }
+  .app:not(:has(.editor-workspace)) .site-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+  }
+  .app:has(.editor-workspace) .project-manager {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0 0 !important;
+  }
+  .app:has(.editor-workspace) .project-manager-title { display: block; }
 }
