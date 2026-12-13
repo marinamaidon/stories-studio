@@ -889,23 +889,24 @@ function App() {
               <p>Продолжи с того места, где остановилась.</p>
             </div>
             {savedProjects.length > 0 ? (
-              <div className="home-saved-project-list">
+              <select
+                className="font-select project-select home-saved-project-select"
+                aria-label="Выбрать проект для открытия"
+                value=""
+                onChange={(event) => {
+                  const projectId = event.target.value
+                  if (!projectId) return
+                  setSelectedSavedProjectId(projectId)
+                  void openSavedProject(projectId)
+                }}
+              >
+                <option value="" disabled>Выбери проект для открытия...</option>
                 {savedProjects.map((project) => (
-                  <button
-                    className="home-saved-project"
-                    key={project.id}
-                    type="button"
-                    onClick={() => { setSelectedSavedProjectId(project.id); void openSavedProject(project.id) }}
-                  >
-                    <span className="home-saved-project-icon" aria-hidden="true">✦</span>
-                    <span className="home-saved-project-copy">
-                      <strong>{project.name}</strong>
-                      <small>Изменён {new Date(project.updatedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })}</small>
-                    </span>
-                    <span className="home-saved-project-arrow" aria-hidden="true">→</span>
-                  </button>
+                  <option key={project.id} value={project.id}>
+                    {project.name} · {new Date(project.updatedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                  </option>
                 ))}
-              </div>
+              </select>
             ) : <p className="home-saved-project-empty">Здесь появятся проекты, которые ты сохранишь в редакторе.</p>}
           </div>
         )}
