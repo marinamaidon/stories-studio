@@ -540,6 +540,25 @@ function App() {
     }
   }
 
+  async function duplicateSavedProject() {
+    if (!selectedSavedProjectId) return
+    const source = savedProjects.find((item) => item.id === selectedSavedProjectId)
+    if (!source) return
+    try {
+      const data = await loadNamedProject<unknown>(selectedSavedProjectId)
+      if (!data) throw new Error('Сохранённый проект не найден.')
+      const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now())
+      const copyName = source.name + ' — копия'
+      await saveNamedProject(id, copyName, data)
+      await refreshSavedProjects()
+      setSelectedSavedProjectId(id)
+      await openSavedProject(id)
+      window.alert('Копия проекта создана.')
+    } catch (error) {
+      console.error('Не удалось создать копию проекта:', error)
+      window.alert('Не удалось создать копию проекта.')
+    }
+  }
   async function renameSavedProject() {
     if (!selectedSavedProjectId) return
     const project = savedProjects.find((item) => item.id === selectedSavedProjectId)
@@ -1133,10 +1152,12 @@ function App() {
           <div className="project-manager">
             <strong className="project-manager-title">Мои проекты</strong>
             <div className="project-manager-actions">
-              <select className="font-select project-select" aria-label="Выбрать сохранённый проект" value={selectedSavedProjectId} onFocus={refreshSavedProjects} onChange={(event) => { setSelectedSavedProjectId(event.target.value); if (event.target.value) openSavedProject(event.target.value) }}>
+              <select className="font-select project-select" aria-label="Выбрать сохранённый проект" value={selectedSavedProjectId} onFocus={refreshSavedProjects} onChange={(event) => setSelectedSavedProjectId(event.target.value)}>
                 <option value="" disabled hidden>Выберите сохранённый проект...</option>
                 {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
               </select>
+              <button className="project-action-button" onClick={() => { if (selectedSavedProjectId) void openSavedProject(selectedSavedProjectId) }} disabled={!selectedSavedProjectId}>Открыть</button>
+              <button className="project-action-button" onClick={() => void duplicateSavedProject()} disabled={!selectedSavedProjectId}>Создать копию</button>
               <button className="project-icon-button" onClick={renameSavedProject} disabled={!selectedSavedProjectId} aria-label="Переименовать проект" title="Переименовать">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg>
               </button>
