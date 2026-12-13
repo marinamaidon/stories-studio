@@ -907,13 +907,16 @@ function App() {
     canvas.toBlob(async (blob) => {
       if (!blob) return
       const file = new File([blob], 'stories-studio-story.png', { type: 'image/png' })
-      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      const canShareFile = navigator.canShare?.({ files: [file] }) ?? isIOS
+      if (navigator.share && (isIOS || canShareFile)) {
         try {
           await navigator.share({ files: [file], title: 'Stories Studio', text: 'Моя история' })
           return
         } catch (error) {
           if (error instanceof DOMException && error.name === 'AbortError') return
-          console.error('Не удалось открыть меню «Поделиться»:', error)
+          console.error('Не удалось открыть меню «Поделиться»: ', error)
         }
       }
       const url = URL.createObjectURL(blob)
