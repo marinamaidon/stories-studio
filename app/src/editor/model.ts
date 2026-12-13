@@ -1,5 +1,12 @@
 export type CanvasFormat = 'story' | 'portrait' | 'square'
 
+export function createId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+}
+
 export interface CanvasSettings {
   format: CanvasFormat
   width: number
@@ -72,7 +79,7 @@ export function createEmptyStoryDocument(name = 'Новая история'): St
 
   return {
     schemaVersion: 1,
-    id: crypto.randomUUID(),
+    id: createId(),
     name,
     createdAt: now,
     updatedAt: now,
