@@ -1834,3 +1834,40 @@ button {
   .photo-side-tools { flex-basis:30px; min-width:30px; }
   .side-tool-button { width:26px; height:26px; flex-basis:26px; }
 }
+
+
+/* Clear photo identity and familiar, branded photo actions. */
+.photo-current-caption {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  width:100%;
+  margin:7px auto 0;
+  color:#51483f;
+  font:11px/1.35 'Manrope',Arial,sans-serif;
+  text-align:center;
+}
+.photo-current-caption strong { font-size:12px; font-weight:750; font-variant-numeric:tabular-nums; letter-spacing:.04em; }
+.photo-current-caption span { max-width:100%; overflow:hidden; color:#8a7b6e; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.photo-edit-tools .side-tool-button {
+  width:36px;height:36px;flex-basis:36px;border-radius:11px;
+  border-color:#ded5cb;background:#fffdfa;color:#786252;
+  box-shadow:0 2px 6px rgba(57,51,46,.045);
+}
+.photo-edit-tools .side-tool-button:hover:not(:disabled) { border-color:#b9a797;background:#f7f2ec;color:#514338; }
+.photo-edit-tools .side-tool-button:disabled { opacity:.38;cursor:not-allowed; }
+.photo-edit-tools .side-tool-danger { color:#a45a50;background:#fbf5f2;border-color:#ead8d2; }
+.photo-edit-tools .side-tool-danger:hover:not(:disabled) { background:#f7eae6;border-color:#d9b8ad;color:#934f43; }
+.project-manager { display:flex;flex-direction:column;gap:10px; }
+.project-manager-heading { display:flex;flex-direction:column;gap:3px; }
+.project-manager-heading strong { color:#39332e;font:700 13px 'Manrope',Arial,sans-serif; }
+.project-manager-heading span { color:#827a72;font:11px/1.45 'Manrope',Arial,sans-serif; }
+.project-manager-actions { display:flex;flex-wrap:wrap;align-items:center;gap:8px; }
+@media (max-width:600px) {
+  .photo-edit-tools .side-tool-button { width:31px;height:31px;flex-basis:31px; }
+  .photo-current-caption { margin-top:5px; }
+  .photo-current-caption span { max-width:170px;font-size:9px; }
+  .project-manager-actions { gap:7px; }
+  .project-manager-actions > * { min-height:40px; }
+}

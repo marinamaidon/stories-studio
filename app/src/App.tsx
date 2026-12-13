@@ -923,7 +923,6 @@ function App() {
               </div>
               <div className="preview-stage">
                 {selectedPhoto && <aside className="photo-side-tools photo-scale-tools" aria-label="Масштаб фотографии">
-                  <span className="photo-file-label" title={selectedPhoto.name}>{selectedPhoto.name}</span>
                   <span className="side-tool-caption">МАСШТАБ</span>
                   <output className="side-tool-value">{Math.round(selectedPhoto.scale)}%</output>
                   <button className="side-tool-button" onClick={() => updateSelected({ scale: Math.min(1000, selectedPhoto.scale * 1.15) })} aria-label="Увеличить масштаб">＋</button>
@@ -985,7 +984,6 @@ function App() {
                   </button>
                 </aside>}
               </div>
-              <div className="editor-actions preview-actions"><button className="add-photo-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6}>＋ Добавить фото</button></div>
             </div>
           </div>
 
@@ -1149,8 +1147,13 @@ function App() {
 
               
             </aside>
-          <div className="project-manager" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 16 }}>
-            <button className="tool-option" onClick={saveNamedCurrentProject}>Сохранить копию</button>
+          <div className="project-manager">
+            <div className="project-manager-heading">
+              <strong>Мои проекты</strong>
+              <span>Сохраните отдельную копию истории, чтобы вернуться к ней позже.</span>
+            </div>
+            <div className="project-manager-actions">
+            <button className="tool-option" onClick={saveNamedCurrentProject}>Сохранить проект</button>
             <select className="font-select" aria-label="Сохранённые проекты" value={selectedSavedProjectId} onFocus={refreshSavedProjects} onChange={(event) => { setSelectedSavedProjectId(event.target.value); if (event.target.value) openSavedProject(event.target.value) }}>
               <option value="" disabled hidden>Мои проекты</option>
               <optgroup label="Мои проекты">
@@ -1159,6 +1162,7 @@ function App() {
             </select>
             <button className="tool-option" onClick={renameSavedProject} disabled={!selectedSavedProjectId}>Переименовать</button>
             <button className="tool-option" onClick={removeSavedProject} disabled={!selectedSavedProjectId}>Удалить</button>
+            </div>
           </div>
         </section>
       )}
