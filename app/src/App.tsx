@@ -23,33 +23,35 @@ export default function App() {
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    if (file) {
-      const { id: assetId } = registerPhotoAsset(file)
-      const photoLayer: PhotoLayer = {
-        id: createId(),
-        type: 'photo',
-        name: file.name,
-        assetId,
-        fit: 'cover',
-        visible: true,
-        locked: false,
-        transform: {
-          x: 0,
-          y: 0,
-          width: storyCanvas.width,
-          height: storyCanvas.height,
-          rotation: 0,
-          opacity: 1,
-        },
-      }
+    const files = Array.from(event.target.files ?? [])
+    if (files.length > 0) {
+      const newLayers: PhotoLayer[] = files.map((file) => {
+        const { id: assetId } = registerPhotoAsset(file)
+        return {
+          id: createId(),
+          type: 'photo',
+          name: file.name,
+          assetId,
+          fit: 'cover',
+          visible: true,
+          locked: false,
+          transform: {
+            x: 0,
+            y: 0,
+            width: storyCanvas.width,
+            height: storyCanvas.height,
+            rotation: 0,
+            opacity: 1,
+          },
+        }
+      })
 
       setStory((current) => ({
         ...current,
         updatedAt: new Date().toISOString(),
-        layers: [...current.layers, photoLayer],
+        layers: [...current.layers, ...newLayers],
       }))
-      setSelectedLayerId(photoLayer.id)
+      setSelectedLayerId(newLayers[newLayers.length - 1].id)
       setEditorOpen(true)
       setActiveTool('Фото')
       event.target.value = ''
@@ -89,7 +91,7 @@ export default function App() {
             <span className="canvas-caption">ИСТОРИЯ · 9:16</span>
           </div>
 
-          <input ref={fileInput} className="visually-hidden" type="file" accept="image/*" onChange={handlePhotoChange} />
+          <input ref={fileInput} className="visually-hidden" type="file" accept="image/*" multiple onChange={handlePhotoChange} />
 
           <section className="tool-dock">
             <nav className="tool-tabs" aria-label="Инструменты редактора">
@@ -103,8 +105,8 @@ export default function App() {
             <div className="tool-panel">
               {activeTool === 'Фото' && (
                 <>
-                  <div><strong>Фотография</strong><span>Добавь изображение на холст</span></div>
-                  <button className="panel-action" onClick={() => fileInput.current?.click()}>Выбрать фото</button>
+                  <div><strong>Фотографии</strong><span>Можно выбрать сразу несколько изображений</span></div>
+                  <button className="panel-action" onClick={() => fileInput.current?.click()}>Добавить фото</button>
                 </>
               )}
               {activeTool === 'Текст' && <div><strong>Текст</strong><span>Добавление текстовых объектов появится на следующем этапе.</span></div>}
