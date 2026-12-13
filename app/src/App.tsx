@@ -912,7 +912,7 @@ function App() {
         <section className="editor-workspace">
           <div className="editor-topline">
             <div className="editor-topline-title"><p className="eyebrow">STORY EDITOR</p><h3>Твоя история</h3></div>
-            <div className="editor-photo-meta"><span className="editor-photo-count">{photos.length} / 6 фото</span><span className="editor-photo-name" title={selectedPhoto?.name}>{selectedPhoto?.name}</span></div>
+            <div className="editor-photo-meta"><span className="editor-photo-count">{photos.length}/6</span><span className="editor-photo-name" title={selectedPhoto?.name}>{selectedPhoto?.name}</span></div>
           </div>
 
           <div className="editor-layout">
