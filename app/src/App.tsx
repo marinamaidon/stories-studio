@@ -66,6 +66,7 @@ export default function App() {
   const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; maxPanX: number; maxPanY: number; frameWidth: number; frameHeight: number } | null>(null)
   const activePointers = useRef(new Map<number, { x: number; y: number; layerId: string }>())
   const pinchState = useRef<{ layerId: string; pointerIds: [number, number]; startDistance: number; startZoom: number; startAngle: number; startRotation: number } | null>(null)
+  const resizeState = useRef<{ layerId: string; corner: 'nw' | 'ne' | 'sw' | 'se'; pointerX: number; pointerY: number; start: PhotoLayer['transform']; canvasWidth: number; canvasHeight: number } | null>(null)
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
@@ -328,6 +329,49 @@ export default function App() {
                         <path d="M21 7v5h-5M20.2 12a8.2 8.2 0 1 1-2.4-5.8L21 9" />
                       </svg>
                     </button>
+                    {selectedLayerId === layer.id && !layer.locked && (['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
+                      <button
+                        key={corner}
+                        type="button"
+                        className={`transform-handle transform-handle-${corner}`}
+                        aria-label="Изменить размер области фотографии"
+                        onPointerDown={(event) => {
+                          event.preventDefault()
+                          event.stopPropagation()
+                          const bounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
+                          if (!bounds) return
+                          resizeState.current = { layerId: layer.id, corner, pointerX: event.clientX, pointerY: event.clientY, start: { ...layer.transform }, canvasWidth: bounds.width, canvasHeight: bounds.height }
+                          event.currentTarget.setPointerCapture(event.pointerId)
+                        }}
+                        onPointerMove={(event) => {
+                          const resize = resizeState.current
+                          if (!resize || resize.layerId !== layer.id || resize.corner !== corner) return
+                          const dx = (event.clientX - resize.pointerX) / resize.canvasWidth * story.canvas.width
+                          const dy = (event.clientY - resize.pointerY) / resize.canvasHeight * story.canvas.height
+                          const minWidth = story.canvas.width * 0.06
+                          const minHeight = story.canvas.height * 0.06
+                          const start = resize.start
+                          let { x, y, width, height } = start
+                          if (corner.includes('e')) width = Math.min(story.canvas.width - start.x, Math.max(minWidth, start.width + dx))
+                          if (corner.includes('s')) height = Math.min(story.canvas.height - start.y, Math.max(minHeight, start.height + dy))
+                          if (corner.includes('w')) {
+                            const nextWidth = Math.min(start.x + start.width, Math.max(minWidth, start.width - dx))
+                            x = start.x + start.width - nextWidth
+                            width = nextWidth
+                          }
+                          if (corner.includes('n')) {
+                            const nextHeight = Math.min(start.y + start.height, Math.max(minHeight, start.height - dy))
+                            y = start.y + start.height - nextHeight
+                            height = nextHeight
+                          }
+                          x = Math.max(0, Math.min(story.canvas.width - width, x))
+                          y = Math.max(0, Math.min(story.canvas.height - height, y))
+                          setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, transform: { ...start, x, y, width, height } } : item) }))
+                        }}
+                        onPointerUp={() => { resizeState.current = null }}
+                        onPointerCancel={() => { resizeState.current = null }}
+                      />
+                    ))}
 
                   </div> : null
                 })
