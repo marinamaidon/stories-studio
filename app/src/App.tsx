@@ -11,6 +11,13 @@ type InstallPromptEvent = Event & {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
 }
+type CorrectionSnapshot = {
+  selectedStyle: StyleId | null; filterIntensity: number; filterMode: 'all' | 'selected'
+  brightness: number; blur: number; contrast: number; saturation: number; temperature: number; tint: number
+  fade: number; highlights: number; shadows: number; vignette: number; grain: number; sharpness: number; denoise: number
+  hslHue: number; hslSaturation: number; hslLightness: number; curveShadows: number; curveMidtones: number; curveHighlights: number
+}
+
 type SavedProject = {
   photos: Array<Omit<PhotoItem, 'url'>>
   selectedPhotoId: number | null
@@ -84,6 +91,9 @@ function App() {
   const [curveShadows, setCurveShadows] = useState(0)
   const [curveMidtones, setCurveMidtones] = useState(0)
   const [curveHighlights, setCurveHighlights] = useState(0)
+  const [beforeAfter, setBeforeAfter] = useState(false)
+  const [historyIndex, setHistoryIndex] = useState(-1)
+  const [historySize, setHistorySize] = useState(0)
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all')
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
   const [photoGap, setPhotoGap] = useState(10)
@@ -123,6 +133,8 @@ function App() {
   const [isOnline, setIsOnline] = useState(navigator.onLine)
 
   const projectLoadedRef = useRef(false)
+  const correctionHistoryRef = useRef<CorrectionSnapshot[]>([])
+  const historyApplyRef = useRef(false)
   const photosRef = useRef<PhotoItem[]>([])
   const dragRef = useRef<{ id: number; pointerId: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
   const cropDragRef = useRef<{ id: number; pointerId: number; pointerX: number; pointerY: number; positionX: number; positionY: number } | null>(null)
@@ -271,6 +283,41 @@ function App() {
     }, 500)
     return () => window.clearTimeout(timeout)
   }, [photos, selectedPhotoId, selectedStyle, filterIntensity, brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, hslHue, hslSaturation, hslLightness, curveShadows, curveMidtones, curveHighlights, filterMode, layout, photoGap, template, frame, frameMode, framePanelMode, frameColor, frameInnerColor, frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor, canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay, stickers])
+  useEffect(() => {
+    if (!projectLoadedRef.current) return
+    if (historyApplyRef.current) { historyApplyRef.current = false; return }
+    const snapshot: CorrectionSnapshot = { selectedStyle, filterIntensity, filterMode, brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, hslHue, hslSaturation, hslLightness, curveShadows, curveMidtones, curveHighlights }
+    const history = correctionHistoryRef.current
+    if (history[history.length - 1] && JSON.stringify(history[history.length - 1]) === JSON.stringify(snapshot)) return
+    const next = history.slice(0, historyIndex + 1)
+    next.push(snapshot)
+    if (next.length > 40) next.shift()
+    correctionHistoryRef.current = next
+    setHistoryIndex(next.length - 1)
+    setHistorySize(next.length)
+  }, [selectedStyle, filterIntensity, filterMode, brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, hslHue, hslSaturation, hslLightness, curveShadows, curveMidtones, curveHighlights])
+
+  function applyCorrectionSnapshot(snapshot: CorrectionSnapshot, nextIndex: number) {
+    historyApplyRef.current = true
+    setSelectedStyle(snapshot.selectedStyle); setFilterIntensity(snapshot.filterIntensity); setFilterMode(snapshot.filterMode)
+    setBrightness(snapshot.brightness); setBlur(snapshot.blur); setContrast(snapshot.contrast); setSaturation(snapshot.saturation)
+    setTemperature(snapshot.temperature); setTint(snapshot.tint); setFade(snapshot.fade); setHighlights(snapshot.highlights); setShadows(snapshot.shadows); setVignette(snapshot.vignette)
+    setGrain(snapshot.grain); setSharpness(snapshot.sharpness); setDenoise(snapshot.denoise)
+    setHslHue(snapshot.hslHue); setHslSaturation(snapshot.hslSaturation); setHslLightness(snapshot.hslLightness)
+    setCurveShadows(snapshot.curveShadows); setCurveMidtones(snapshot.curveMidtones); setCurveHighlights(snapshot.curveHighlights)
+    setHistoryIndex(nextIndex)
+  }
+
+  function undoCorrection() {
+    if (historyIndex <= 0) return
+    applyCorrectionSnapshot(correctionHistoryRef.current[historyIndex - 1], historyIndex - 1)
+  }
+
+  function redoCorrection() {
+    if (historyIndex >= historySize - 1) return
+    applyCorrectionSnapshot(correctionHistoryRef.current[historyIndex + 1], historyIndex + 1)
+  }
+
   useEffect(() => { if (photos.length <= 1 && filterMode !== 'all') setFilterMode('all') }, [photos.length, filterMode])
   useEffect(() => { if (photos.length <= 1 && layout !== 'grid') setLayout('grid') }, [photos.length, layout])
   useEffect(() => { if (photos.length <= 1 && framePanelMode !== 'canvas') setFramePanelMode('canvas') }, [photos.length, framePanelMode])
@@ -965,14 +1012,14 @@ function App() {
                       >
                         <div className="photo-image-viewport" onPointerDown={(event) => handleCropPointerDown(event, photo)} onPointerMove={handleCropPointerMove} onPointerUp={handleCropPointerUp} onPointerCancel={handleCropPointerUp}>
                           <img src={photo.url} alt={photo.name} draggable={false} style={{
-                            filter: [(frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * .12}%)`, `blur(${blur + denoise * .012}px)`, `contrast(${contrast + sharpness * .12 + (highlights - shadows) * .1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * .35) + (tint * .25) + hslHue}deg)`, `url(#stories-tone-curve)`, `saturate(${Math.max(0, 1 + hslSaturation / 100)})`, `brightness(${100 + hslLightness}%)`].join(' '),
+                            filter: beforeAfter ? 'none' : [(frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * .12}%)`, `blur(${blur + denoise * .012}px)`, `contrast(${contrast + sharpness * .12 + (highlights - shadows) * .1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * .35) + (tint * .25) + hslHue}deg)`, `url(#stories-tone-curve)`, `saturate(${Math.max(0, 1 + hslSaturation / 100)})`, `brightness(${100 + hslLightness}%)`].join(' '),
                             position: 'absolute',
                             left: `calc(50% + ${photo.cropPositions[layout].x}%)`,
                             top: `calc(50% + ${photo.cropPositions[layout].y}%)`,
                             transform: `translate(-50%, -50%) rotate(${photo.rotation}deg) scale(${photo.scale / 100})`,
                           }} />
-                          {(fade > 0 || vignette > 0) && <div className="photo-adjustment-overlay" style={{ backgroundImage: `linear-gradient(rgba(255,255,255,${fade / 100 * .42}), rgba(255,255,255,${fade / 100 * .42})), radial-gradient(ellipse at center, transparent ${100 - vignette * .62}%, rgba(20,15,12,${vignette / 100 * .78}) 100%)` }} />}
-                          {grain > 0 && <div className="photo-grain-overlay" style={{ opacity: grain / 100 * .42 }} aria-hidden="true" />}
+                          {!beforeAfter && (fade > 0 || vignette > 0) && <div className="photo-adjustment-overlay" style={{ backgroundImage: `linear-gradient(rgba(255,255,255,${fade / 100 * .42}), rgba(255,255,255,${fade / 100 * .42})), radial-gradient(ellipse at center, transparent ${100 - vignette * .62}%, rgba(20,15,12,${vignette / 100 * .78}) 100%)` }} />}
+                          {!beforeAfter && grain > 0 && <div className="photo-grain-overlay" style={{ opacity: grain / 100 * .42 }} aria-hidden="true" />}
                         </div>
                         {layout === 'free' && <><span className="photo-resize-handle resize-nw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'nw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-n" onPointerDown={(event) => handleResizePointerDown(event, photo, 'n')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-ne" onPointerDown={(event) => handleResizePointerDown(event, photo, 'ne')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-e" onPointerDown={(event) => handleResizePointerDown(event, photo, 'e')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-se" onPointerDown={(event) => handleResizePointerDown(event, photo, 'se')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-s" onPointerDown={(event) => handleResizePointerDown(event, photo, 's')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-sw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'sw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-w" onPointerDown={(event) => handleResizePointerDown(event, photo, 'w')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-move-handle" role="button" aria-label="Переместить фотографию" onPointerDown={(event) => handleFreePhotoPointerDown(event, photo)} onPointerMove={handleFreePhotoPointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp}>✥</span></>}
                         <span className={`photo-selection-label ${selectedPhotoId === photo.id ? 'selected' : ''}`}>Фото {index + 1}{selectedPhotoId === photo.id ? ' · выбрано' : ''}</span>
@@ -1023,6 +1070,12 @@ function App() {
 
               <details className="tool-section">
                 <summary>Фильтр<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
+                <div className="tool-options filter-mode-options">
+                  <button className="tool-option" onClick={() => setBeforeAfter((value) => !value)}>{beforeAfter ? 'Показать после' : 'До / После'}</button>
+                  <button className="tool-option" onClick={undoCorrection} disabled={historyIndex <= 0}>↶ Отменить</button>
+                  <button className="tool-option" onClick={redoCorrection} disabled={historyIndex >= historySize - 1}>↷ Повторить</button>
+                </div>
+                <p className="position-hint">{beforeAfter ? 'Показан оригинал без коррекции.' : `История коррекции: ${Math.max(0, historyIndex + 1)} из ${historySize}.`}</p>
                 <div className="tool-options filter-mode-options">
                   <button className={filterMode === 'all' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('all')}>Ко всем фото</button>
                   <button className={filterMode === 'selected' ? 'tool-option active' : 'tool-option'} onClick={() => setFilterMode('selected')} disabled={photos.length <= 1 || !selectedPhoto}>К выбранному</button>
