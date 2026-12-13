@@ -468,7 +468,6 @@ export default function App() {
               )}
 
             </Canvas>
-            <span className="canvas-caption">ИСТОРИЯ · 9:16</span>
           </div>
 
           <input ref={fileInput} className="visually-hidden" type="file" accept="image/*" multiple onChange={handlePhotoChange} />
@@ -543,7 +542,6 @@ export default function App() {
             </div>
           </section>
         </div>
-        <footer className="footer editor-footer"><span>© 2026 Stories Studio</span><span className="footer-credit">by marinamaidon</span></footer>
       </main>
     )
   }
