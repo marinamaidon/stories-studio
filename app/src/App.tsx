@@ -104,14 +104,7 @@ export default function App() {
         const layers = [...current.layers, ...newLayers]
         const photos = layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
         const layout = photoLayouts(photos.length)[0]
-        const cells: CanvasCell[] = layout.cells.map((cell, index) => ({
-          id: createId(),
-          name: `Ячейка ${index + 1}`,
-          ...cell,
-          shape: 'rectangle',
-          cornerRadius: 0,
-          background: '#f3eee7',
-        }))
+        const cells: CanvasCell[] = createSpacedCells(layout, current, layoutGap, layoutPadding)
         return {
           ...current,
           updatedAt: new Date().toISOString(),
