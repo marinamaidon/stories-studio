@@ -1507,3 +1507,15 @@ button {
   .site-footer-brand h2 { margin-top: 20px; }
   .site-footer-bottom { align-items: flex-start; flex-direction: column; gap: 7px; }
 }
+
+
+/* Keep the footer at the bottom on the initial, empty welcome screen. */
+.app {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.site-footer {
+  margin-top: auto;
+}
