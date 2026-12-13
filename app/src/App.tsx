@@ -98,7 +98,16 @@ export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
   const [editorOpen, setEditorOpen] = useState(false)
   useEffect(() => {
-    if (editorOpen) window.scrollTo(0, 0)
+    if (!editorOpen) return
+    const html = document.documentElement
+    const body = document.body
+    html.classList.add('editor-open')
+    body.classList.add('editor-open')
+    window.scrollTo(0, 0)
+    return () => {
+      html.classList.remove('editor-open')
+      body.classList.remove('editor-open')
+    }
   }, [editorOpen])
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
   const [activeTool, setActiveTool] = useState('Макеты')
