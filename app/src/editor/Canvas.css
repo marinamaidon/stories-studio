@@ -1,0 +1,17 @@
+.story-canvas {
+  position: relative;
+  width: min(100%, 390px);
+  max-height: 68vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: 0 1 auto;
+  box-shadow: 0 14px 45px #44382a18;
+}
+
+@media (max-width: 700px) {
+  .story-canvas {
+    width: min(100%, 330px);
+    max-height: 58vh;
+  }
+}
