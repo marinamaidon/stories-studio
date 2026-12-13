@@ -202,7 +202,7 @@ function App() {
       }
       navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true })
       const activateWaitingWorker = () => {
-        const waitingWorker: ServiceWorker | null = registration.waiting
+        const waitingWorker = registration.waiting as unknown as ServiceWorker | null
         if (!waitingWorker) return false
         waitingWorker.postMessage({ type: 'SKIP_WAITING' })
         return true
