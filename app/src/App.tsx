@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Canvas from './editor/Canvas'
 import { createEmptyStoryDocument, createId } from './editor/model'
 import { getPhotoAssetUrl, registerPhotoAsset } from './editor/photoAssets'
@@ -97,6 +97,9 @@ const storyCanvas: CanvasSettings = {
 export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
   const [editorOpen, setEditorOpen] = useState(false)
+  useEffect(() => {
+    if (editorOpen) window.scrollTo(0, 0)
+  }, [editorOpen])
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
   const [activeTool, setActiveTool] = useState('Макеты')
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false)
