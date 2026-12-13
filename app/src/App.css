@@ -1871,3 +1871,63 @@ button {
   .project-manager-actions { gap:7px; }
   .project-manager-actions > * { min-height:40px; }
 }
+
+
+/* Larger story preview with side controls kept outside the canvas. */
+.preview-column { width:min(100%, 900px); }
+.preview-stage { width:100%; gap:10px; }
+.preview-canvas-wrap { flex:1 1 auto; max-width:none; min-width:0; }
+.preview-canvas-wrap > .plain-preview { width:100%; max-width:none; }
+.preview-canvas-wrap > .plain-preview .story-canvas {
+  width:min(100%, calc(82svh * 9 / 16));
+  max-width:none;
+  margin:0 auto;
+}
+@media (max-width:600px) {
+  .preview-column { width:100%; }
+  .preview-stage { gap:6px; }
+  .preview-canvas-wrap { flex:1 1 0; }
+  .preview-canvas-wrap > .plain-preview .story-canvas {
+    width:min(100%, calc(82svh * 9 / 16));
+    max-width:none;
+  }
+}
+
+/* One-line project controls: save, choose, rename, delete. */
+.project-manager { gap:8px; }
+.project-manager-title { color:#51483f; font:700 12px 'Manrope',Arial,sans-serif; }
+.project-manager-actions {
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:8px;
+  width:100%;
+}
+.project-manager-actions .font-select { flex:1 1 auto; min-width:0; width:auto; }
+.project-icon-button {
+  display:grid;
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+  place-items:center;
+  padding:0;
+  border:1px solid #ded5cb;
+  border-radius:11px;
+  background:#fffdfa;
+  color:#786252;
+  cursor:pointer;
+  transition:background .16s,border-color .16s,transform .16s;
+}
+.project-icon-button:hover:not(:disabled) { background:#f7f2ec;border-color:#b9a797; }
+.project-icon-button:active:not(:disabled) { transform:scale(.95); }
+.project-icon-button:disabled { opacity:.35;cursor:not-allowed; }
+.project-icon-button svg { width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
+.project-icon-danger { color:#a45a50;background:#fbf5f2;border-color:#ead8d2; }
+.project-icon-danger:hover:not(:disabled) { background:#f7eae6;border-color:#d9b8ad; }
+@media (max-width:600px) {
+  .project-manager { padding:9px; }
+  .project-manager-actions { gap:6px; }
+  .project-icon-button { flex-basis:34px;width:34px;height:36px;border-radius:9px; }
+  .project-icon-button svg { width:16px;height:16px; }
+  .project-manager-actions .font-select { min-width:0; font-size:12px; }
+}

@@ -1155,20 +1155,23 @@ function App() {
               
             </aside>
           <div className="project-manager">
-            <div className="project-manager-heading">
-              <strong>Мои проекты</strong>
-              <span>Сохраните отдельную копию истории, чтобы вернуться к ней позже.</span>
-            </div>
+            <strong className="project-manager-title">Мои проекты</strong>
             <div className="project-manager-actions">
-            <button className="tool-option" onClick={saveNamedCurrentProject}>Сохранить проект</button>
-            <select className="font-select" aria-label="Сохранённые проекты" value={selectedSavedProjectId} onFocus={refreshSavedProjects} onChange={(event) => { setSelectedSavedProjectId(event.target.value); if (event.target.value) openSavedProject(event.target.value) }}>
-              <option value="" disabled hidden>Мои проекты</option>
-              <optgroup label="Мои проекты">
-                {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
-              </optgroup>
-            </select>
-            <button className="tool-option" onClick={renameSavedProject} disabled={!selectedSavedProjectId}>Переименовать</button>
-            <button className="tool-option" onClick={removeSavedProject} disabled={!selectedSavedProjectId}>Удалить</button>
+              <button className="project-icon-button" onClick={saveNamedCurrentProject} aria-label="Сохранить проект" title="Сохранить проект">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>
+              </button>
+              <select className="font-select" aria-label="Выбрать сохранённый проект" value={selectedSavedProjectId} onFocus={refreshSavedProjects} onChange={(event) => { setSelectedSavedProjectId(event.target.value); if (event.target.value) openSavedProject(event.target.value) }}>
+                <option value="" disabled hidden>Выбрать проект</option>
+                <optgroup label="Мои проекты">
+                  {savedProjects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+                </optgroup>
+              </select>
+              <button className="project-icon-button" onClick={renameSavedProject} disabled={!selectedSavedProjectId} aria-label="Переименовать проект" title="Переименовать">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg>
+              </button>
+              <button className="project-icon-button project-icon-danger" onClick={removeSavedProject} disabled={!selectedSavedProjectId} aria-label="Удалить проект" title="Удалить">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>
+              </button>
             </div>
           </div>
         </section>
