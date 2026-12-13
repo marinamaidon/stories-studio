@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import Canvas from './editor/Canvas'
-import { createEmptyStoryDocument } from './editor/model'
+import { createEmptyStoryDocument, createId } from './editor/model'
 import { getPhotoAssetUrl, registerPhotoAsset } from './editor/photoAssets'
 import type { CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
 import './App.css'
@@ -26,7 +26,7 @@ export default function App() {
     if (file) {
       const { id: assetId } = registerPhotoAsset(file)
       const photoLayer: PhotoLayer = {
-        id: crypto.randomUUID(),
+        id: createId(),
         type: 'photo',
         name: file.name,
         assetId,
