@@ -2239,3 +2239,164 @@ button {
   .editor-tools select,
   .editor-tools .font-select { min-height: 32px; font-size: 10px; }
 }
+
+
+/* Mobile editor: compact header, full-size canvas, usable tool dock. */
+@media (max-width: 600px) {
+  .app:has(.editor-workspace) .header {
+    min-height: 48px;
+    height: 48px;
+    padding: 5px 14px;
+    margin-bottom: 0;
+    align-items: center;
+  }
+  .app:has(.editor-workspace) .header h1 { margin: 0; font-size: 19px; }
+  .app:has(.editor-workspace) .editor-welcome { display: none; }
+  .app:has(.editor-workspace) .offline-notice,
+  .app:has(.editor-workspace) .install-card { display: none; }
+  .app:has(.editor-workspace) .editor-workspace {
+    position: relative;
+    height: calc(100svh - 48px - env(safe-area-inset-top));
+    min-height: 0;
+    padding: 5px 7px max(5px, env(safe-area-inset-bottom));
+    gap: 4px;
+    overflow: hidden;
+  }
+  .app:has(.editor-workspace) .editor-topline {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 30px;
+    margin: 0;
+    padding: 0 3px;
+  }
+  .app:has(.editor-workspace) .editor-topline-title { display: none; }
+  .editor-photo-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    gap: 10px;
+  }
+  .editor-photo-count {
+    flex: 0 0 auto;
+    color: #806b59;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .editor-photo-name {
+    min-width: 0;
+    overflow: hidden;
+    color: #76695e;
+    font-size: 11px;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app:has(.editor-workspace) .editor-tools {
+    order: 1;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    width: 100%;
+    max-height: none;
+    min-height: 0;
+    gap: 5px;
+    padding: 1px 0 4px;
+    margin: 0;
+    overflow: visible;
+  }
+  .app:has(.editor-workspace) .editor-tools details.tool-section {
+    flex: 0 0 auto;
+    position: static;
+  }
+  .app:has(.editor-workspace) .editor-tools details.tool-section > summary,
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > summary {
+    min-height: 31px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] {
+    position: static;
+    flex: 0 0 auto;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .app:has(.editor-workspace) .editor-tools details.tool-section[open] > :not(summary) {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 60;
+    width: 100%;
+    max-height: min(42svh, 340px);
+    padding: 11px;
+    overflow: auto;
+    border: 1px solid #e6ddd3;
+    border-radius: 12px;
+    background: #fffdfa;
+    box-shadow: 0 12px 30px rgba(48,39,31,.16);
+  }
+  .app:has(.editor-workspace) .editor-layout {
+    order: 2;
+    flex: 1 1 0;
+    min-height: 0;
+    gap: 0;
+  }
+  .app:has(.editor-workspace) .preview-column {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    gap: 0;
+  }
+  .app:has(.editor-workspace) .preview-switch { display: none; }
+  .app:has(.editor-workspace) .preview-stage {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    gap: 4px;
+    align-items: stretch;
+  }
+  .app:has(.editor-workspace) .preview-canvas-wrap {
+    flex: 1 1 0;
+    width: auto;
+    height: 100%;
+    min-height: 0;
+    justify-content: center;
+  }
+  .app:has(.editor-workspace) .preview-canvas-wrap > .plain-preview {
+    flex: 1 1 0;
+    width: auto;
+    height: 100%;
+    min-height: 0;
+    max-width: none;
+    justify-content: center;
+  }
+  .app:has(.editor-workspace) .preview-canvas-wrap > .plain-preview .story-canvas {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 9 / 16;
+  }
+  .app:has(.editor-workspace) .photo-current-caption { display: none; }
+  .app:has(.editor-workspace) .photo-scale-tools,
+  .app:has(.editor-workspace) .photo-edit-tools {
+    flex: 0 0 32px;
+    min-width: 32px;
+  }
+  .app:has(.editor-workspace) .project-manager {
+    flex: 0 0 auto;
+    margin: 3px auto 0 !important;
+    padding: 5px 7px;
+  }
+  .app:has(.editor-workspace) .site-footer { display: none; }
+}

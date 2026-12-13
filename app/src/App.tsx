@@ -911,8 +911,8 @@ function App() {
       {photos.length > 0 && (
         <section className="editor-workspace">
           <div className="editor-topline">
-            <div><p className="eyebrow">STORY EDITOR</p><h3>Твоя история</h3></div>
-            <span>{photos.length} / 6 фото</span>
+            <div className="editor-topline-title"><p className="eyebrow">STORY EDITOR</p><h3>Твоя история</h3></div>
+            <div className="editor-photo-meta"><span className="editor-photo-count">{photos.length} / 6 фото</span><span className="editor-photo-name" title={selectedPhoto?.name}>{selectedPhoto?.name}</span></div>
           </div>
 
           <div className="editor-layout">
@@ -970,9 +970,6 @@ function App() {
                   </div>
                 </div>
               </div>
-                <div className="photo-current-caption" aria-live="polite">
-                  <span title={selectedPhoto?.name}>{selectedPhoto?.name}</span>
-                </div>
                 </div>
                 {selectedPhoto && <aside className="photo-side-tools photo-edit-tools" aria-label="Действия с фотографией">
                   <button className="side-tool-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6} aria-label="Добавить фото" title="Добавить фото">
