@@ -2016,3 +2016,68 @@ button {
   .project-manager-actions .font-select { min-height:34px; }
   .site-footer { display:none; }
 }
+
+
+/* Correct preview alignment: filename below canvas, side actions beside it. */
+.preview-stage { align-items:center; }
+.preview-canvas-wrap {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+}
+.preview-canvas-wrap > .plain-preview { flex:0 1 auto; }
+.photo-current-caption {
+  flex:0 0 auto;
+  width:100%;
+  margin:7px auto 0;
+  text-align:center;
+}
+@media (max-width:600px) {
+  .preview-stage {
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+  .photo-scale-tools,
+  .photo-edit-tools {
+    flex:0 0 34px;
+    min-width:34px;
+    align-self:center;
+  }
+  .preview-canvas-wrap {
+    flex:0 1 auto;
+    width:auto;
+    height:100%;
+    min-height:0;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .preview-canvas-wrap > .plain-preview {
+    flex:1 1 auto;
+    width:auto;
+    height:100%;
+    min-height:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .preview-canvas-wrap > .plain-preview .story-canvas {
+    flex:0 0 auto;
+    width:auto;
+    height:100%;
+    max-width:100%;
+    max-height:100%;
+    aspect-ratio:9 / 16;
+    margin:0 auto;
+  }
+  .photo-current-caption {
+    width:100%;
+    margin:5px auto 0;
+    text-align:center;
+  }
+}
