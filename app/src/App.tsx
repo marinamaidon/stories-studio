@@ -132,8 +132,6 @@ function App() {
   const [showIosInstallHelp, setShowIosInstallHelp] = useState(false)
   const [isAppInstalled, setIsAppInstalled] = useState(false)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
-  const [isCheckingUpdate, setIsCheckingUpdate] = useState(false)
-  const [updateStatus, setUpdateStatus] = useState('')
 
   const projectLoadedRef = useRef(false)
   const correctionHistoryRef = useRef<CorrectionSnapshot[]>([])
@@ -191,41 +189,7 @@ function App() {
     if (!('serviceWorker' in navigator)) {
       window.location.reload()
       return
-    }
-    setIsCheckingUpdate(true)
-    setUpdateStatus('')
-    try {
-      const registration = await navigator.serviceWorker.getRegistration()
-      if (!registration) {
-        window.location.reload()
-        return
-      }
-      navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true })
-      const activateWaitingWorker = () => {
-        const waitingWorker = registration.waiting as unknown as ServiceWorker | null
-        if (!waitingWorker) return false
-        waitingWorker.postMessage({ type: 'SKIP_WAITING' })
-        return true
-      }
-      await registration.update()
-      if (activateWaitingWorker()) return
-      if (registration.installing) {
-        const installingWorker = registration.installing
-        await new Promise<void>((resolve) => {
-          installingWorker.addEventListener('statechange', () => {
-            if (installingWorker.state === 'installed' || installingWorker.state === 'redundant') resolve()
-          })
-        })
-        if (activateWaitingWorker()) return
-      }
-      window.location.reload()
-    } catch (error) {
-      console.error('Не удалось проверить обновление:', error)
-      setUpdateStatus('Не удалось проверить обновление')
-    } finally {
-      setIsCheckingUpdate(false)
-    }
-  }
+  
 
   useEffect(() => {
     // Черновик редактора не восстанавливаем после перезагрузки.
@@ -902,12 +866,6 @@ function App() {
       <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}><defs><filter id="stories-tone-curve" colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues={toneCurveTable} /><feFuncG type="table" tableValues={toneCurveTable} /><feFuncB type="table" tableValues={toneCurveTable} /></feComponentTransfer></filter></defs></svg>
       <header className="header">
         <h1><button className="header-title-button" type="button" onClick={refreshApp}>Stories Studio</button></h1>
-        <div className="header-update">
-          <button type="button" className="header-refresh-button" onClick={refreshApp} disabled={isCheckingUpdate}>
-            {isCheckingUpdate ? 'Проверяем…' : 'Обновить'}
-          </button>
-          {updateStatus && <span role="status">{updateStatus}</span>}
-        </div>
       </header>
       {!isOnline && (
         <div className="offline-notice" role="status">
