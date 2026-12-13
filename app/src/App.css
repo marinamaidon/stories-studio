@@ -2947,3 +2947,14 @@ button {
   .app:not(:has(.editor-workspace)) .editor-welcome h2 { font-size: 31px; }
   .app:not(:has(.editor-workspace)) .site-footer-brand p { font-size: 8px; }
 }
+
+
+/* Disable collage and layers until at least two photos are added. */
+.editor-tools details.tool-section-disabled > summary {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* The active tool moves above the dock; the remaining tools stay below. */
+.editor-tools > details.tool-section[open] { order: -1 !important; }
+.editor-tools > details.tool-section:not([open]) { order: 1 !important; }
