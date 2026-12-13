@@ -86,7 +86,6 @@ export default function App() {
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
-  const [gridEditMode, setGridEditMode] = useState(false)
   const gridDragState = useRef<{ axis: 'x' | 'y'; firstId: string; secondId: string; pointerStart: number; firstStart: PhotoLayer['transform']; secondStart: PhotoLayer['transform']; canvasSize: number } | null>(null)
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
   const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startCropX: number; startCropY: number; frameWidth: number; frameHeight: number } | null>(null)
@@ -174,7 +173,6 @@ export default function App() {
       }),
     }))
     setSelectedLayoutId(layout.id)
-    setGridEditMode(false)
     setLayoutMessage('Применён макет «' + layout.name + '». Фотографии остаются отдельными слоями.')
   }
 
@@ -297,7 +295,7 @@ export default function App() {
                   <span>Выбери изображение для своей истории</span>
                 </button>
               )}
-              {gridEditMode && getGridBoundaries(story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo'), story.canvas.width, story.canvas.height).map((edge) => (
+              {getGridBoundaries(story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo'), story.canvas.width, story.canvas.height).map((edge) => (
                 <button
                   key={edge.id}
                   type="button"
@@ -367,8 +365,6 @@ export default function App() {
 
                   <strong>Макеты · {story.layers.filter((layer) => layer.type === 'photo').length} / 6 фото</strong>
                   <span>{layoutMessage}</span>
-                  {story.layers.filter((layer) => layer.type === 'photo').length > 1 && <button type="button" className={gridEditMode ? 'panel-action grid-edit-toggle active' : 'panel-action grid-edit-toggle'} onClick={() => setGridEditMode((value) => !value)}>{gridEditMode ? 'Готово' : 'Настроить сетку'}</button>}
-                  {gridEditMode && <span className="grid-edit-hint">Перетаскивай границы между соседними фотографиями.</span>}
                   <div className="layout-options">
                     {photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length).map((layout) => (
                       <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
