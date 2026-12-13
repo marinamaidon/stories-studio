@@ -657,15 +657,21 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* Photos are cropped and moved inside their fixed layout frames */
 .canvas-photo-frame {
-  overflow: hidden;
+  overflow: visible;
   touch-action: none;
   user-select: none;
   cursor: grab;
 }
 .canvas-photo-frame:active { cursor: grabbing; }
 .canvas-photo-frame.selected {
+  z-index: 15;
   outline: 2px solid #9a8170;
   outline-offset: -2px;
+}
+.canvas-photo-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 .canvas-photo-frame .canvas-photo {
   display: block;
@@ -732,21 +738,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 
-/* Instagram-style mobile tool rail and editable layout dividers */
-.grid-boundary {
-  position: absolute;
-  z-index: 20;
-  display: block;
-  padding: 0;
-  border: 0;
-  background: #fffaf0;
-  box-shadow: 0 0 0 1px #786252, 0 1px 5px #29252130;
-  touch-action: none;
-}
-.grid-boundary-vertical { width: 18px; min-height: 34px; transform: translateX(-50%); cursor: col-resize; }
-.grid-boundary-horizontal { height: 18px; min-width: 34px; transform: translateY(-50%); cursor: row-resize; }
-.grid-edit-toggle.active { background: #8a7463; }
-.grid-edit-hint { display: block; margin-top: 6px; }
+/* Instagram-style mobile tool rail */
 @media (max-width: 700px) {
   .editor-workspace { gap: 6px; padding: 6px 8px 0; }
   .tool-dock { display: flex; flex-direction: column-reverse; flex: 0 0 auto; width: calc(100% + 16px); margin: 0 -8px; border: 0; border-top: 1px solid #ded7ce; background: #faf8f4; }
@@ -759,15 +751,13 @@ button { -webkit-tap-highlight-color: transparent; }
   .layout-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .layout-option { min-height: 76px; padding: 5px 3px; }
   .layout-preview.layout-dynamic { width: 34px; height: 46px; }
-  .grid-boundary-vertical { width: 22px; }
-  .grid-boundary-horizontal { height: 22px; }
 }
 
 
 /* Resize handles for the selected photo layer */
 .transform-handle {
   position: absolute;
-  z-index: 5;
+  z-index: 30;
   width: 14px;
   height: 14px;
   min-width: 14px;
