@@ -1122,15 +1122,17 @@ function App() {
                   <input type="range" min="0" max="30" step="1" value={photoGap} disabled={photos.length < 2 || layout === 'free'} onChange={(event) => setPhotoGap(Number(event.target.value))} />
                 </label>
               </details>
-              <div className={`tool-section ${photos.length < 2 || layout !== 'grid' ? 'tool-section-disabled' : ''}`}>
-                <h4>Шаблон композиции</h4>
+              <details className={`tool-section ${photos.length < 2 || layout !== 'grid' ? 'tool-section-disabled' : ''}`}>
+                <summary>Шаблон композиции<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
                 <div className="tool-options">
                   <button className={template === 'classic' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('classic')} disabled={layout !== 'grid' || photos.length < 2}>Равные фото</button>
                   <button className={template === 'focus' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('focus')} disabled={layout !== 'grid' || photos.length < 2}>Главное фото</button>
                   <button className={template === 'editorial' ? 'tool-option active' : 'tool-option'} onClick={() => setTemplate('editorial')} disabled={layout !== 'grid' || photos.length < 2}>Журнал</button>
                 </div>
-                <p className="position-hint template-hint">Шаблоны доступны в режиме «Сетка». Они меняют только расположение фотографий.</p>
-              </div>
+                {photos.length < 2
+                  ? <p className="position-hint template-hint">Шаблоны композиции доступны для историй из двух и более фотографий.</p>
+                  : <p className="position-hint template-hint">Шаблоны доступны в режиме «Сетка». Они меняют только расположение фотографий.</p>}
+              </details>
 
               <details className="tool-section">
                 <summary>Фильтр<span className="panel-chevron" aria-hidden="true">⌄</span></summary>
