@@ -94,6 +94,7 @@ function App() {
   const [beforeAfter, setBeforeAfter] = useState(false)
   const [historyIndex, setHistoryIndex] = useState(-1)
   const [historySize, setHistorySize] = useState(0)
+  const [projectReady, setProjectReady] = useState(false)
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all')
   const [layout, setLayout] = useState<'free' | 'grid' | 'stack'>('grid')
   const [photoGap, setPhotoGap] = useState(10)
@@ -243,9 +244,11 @@ function App() {
         setStickers(saved.stickers ?? [])
       }
       projectLoadedRef.current = true
+      setProjectReady(true)
     }).catch((error) => {
       console.error('Не удалось восстановить проект:', error)
       projectLoadedRef.current = true
+      setProjectReady(true)
     })
     return () => { cancelled = true }
   }, [])
@@ -284,7 +287,7 @@ function App() {
     return () => window.clearTimeout(timeout)
   }, [photos, selectedPhotoId, selectedStyle, filterIntensity, brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, hslHue, hslSaturation, hslLightness, curveShadows, curveMidtones, curveHighlights, filterMode, layout, photoGap, template, frame, frameMode, framePanelMode, frameColor, frameInnerColor, frameThickness, canvasFrame, canvasFrameColor, canvasFrameInnerColor, canvasFrameThickness, canvasFrameInset, clearOutsideFrame, polaroidStyle, textOverlay, stickers])
   useEffect(() => {
-    if (!projectLoadedRef.current) return
+    if (!projectReady) return
     if (historyApplyRef.current) { historyApplyRef.current = false; return }
     const snapshot: CorrectionSnapshot = { selectedStyle, filterIntensity, filterMode, brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, hslHue, hslSaturation, hslLightness, curveShadows, curveMidtones, curveHighlights }
     const history = correctionHistoryRef.current
@@ -295,7 +298,7 @@ function App() {
     correctionHistoryRef.current = next
     setHistoryIndex(next.length - 1)
     setHistorySize(next.length)
-  }, [selectedStyle, filterIntensity, filterMode, brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, hslHue, hslSaturation, hslLightness, curveShadows, curveMidtones, curveHighlights])
+  }, [projectReady, selectedStyle, filterIntensity, filterMode, brightness, blur, contrast, saturation, temperature, tint, fade, highlights, shadows, vignette, grain, sharpness, denoise, hslHue, hslSaturation, hslLightness, curveShadows, curveMidtones, curveHighlights])
 
   function applyCorrectionSnapshot(snapshot: CorrectionSnapshot, nextIndex: number) {
     historyApplyRef.current = true
