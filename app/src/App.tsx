@@ -6,8 +6,7 @@ import { getGridComposition, type TemplateId } from './utils/gridComposition'
 import { getStyleFilter, styles, textFonts, type PhotoItem, type StyleId, type TextOverlay } from './editorConfig'
 import { deleteNamedProject, listProjects, loadNamedProject, renameNamedProject, saveNamedProject, type ProjectSummary } from './utils/projectStorage'
 import { stickerCategories } from './stickerCatalog'
-
-type StickerItem = { id: number; value: string; x: number; y: number; size: number; rotation: number }
+import { normalizeSavedProject, type SavedProject, type StickerItem } from './utils/projectSchema'
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
@@ -19,50 +18,6 @@ type CorrectionSnapshot = {
   hslHue: number; hslSaturation: number; hslLightness: number; curveShadows: number; curveMidtones: number; curveHighlights: number
 }
 
-type SavedProject = {
-  photos: Array<Omit<PhotoItem, 'url'>>
-  selectedPhotoId: number | null
-  selectedStyle: StyleId | null
-  filterIntensity: number
-  filterMode: 'all' | 'selected'
-  layout: 'free' | 'grid' | 'stack'
-  photoGap: number
-  template: TemplateId
-  frame: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'
-  frameMode: 'all' | 'selected'
-  framePanelMode: 'canvas' | 'all' | 'selected'
-  frameColor: string
-  frameInnerColor: string
-  frameThickness: number
-  canvasFrame: 'none' | 'double' | 'square' | 'rounded' | 'polaroid'
-  canvasFrameColor: string
-  canvasFrameInnerColor: string
-  canvasFrameThickness: number
-  canvasFrameInset: number
-  clearOutsideFrame: boolean
-  polaroidStyle: 'classic' | 'wide' | 'compact'
-  textOverlay: TextOverlay | null
-  stickers?: StickerItem[]
-  brightness?: number
-  blur?: number
-  contrast?: number
-  saturation?: number
-  temperature?: number
-  tint?: number
-  fade?: number
-  highlights?: number
-  shadows?: number
-  vignette?: number
-  grain?: number
-  sharpness?: number
-  denoise?: number
-  hslHue?: number
-  hslSaturation?: number
-  hslLightness?: number
-  curveShadows?: number
-  curveMidtones?: number
-  curveHighlights?: number
-}
 
 function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -501,6 +456,7 @@ function App() {
 
   function getCurrentProject(): SavedProject {
     return {
+      schemaVersion: 2,
       photos: photos.map(({ url: _url, ...photo }) => photo),
       selectedPhotoId, selectedStyle, filterIntensity, filterMode, layout, photoGap,
       template, frame, frameMode, framePanelMode, frameColor, frameInnerColor,
@@ -529,10 +485,12 @@ function App() {
 
   async function openSavedProject(id: string) {
     try {
-      const saved = await loadNamedProject<SavedProject>(id)
-      if (!saved) return
+      const stored = await loadNamedProject<unknown>(id)
+      if (!stored) return
+      const { project: saved, warnings } = normalizeSavedProject(stored)
+      const restoredPhotos = saved.photos.map((photo) => ({ ...photo, url: URL.createObjectURL(photo.blob) }))
       photos.forEach((photo) => URL.revokeObjectURL(photo.url))
-      setPhotos(saved.photos.map((photo) => ({ ...photo, url: URL.createObjectURL(photo.blob) })))
+      setPhotos(restoredPhotos)
       setSelectedPhotoId(saved.selectedPhotoId)
       setSelectedStyle(saved.selectedStyle)
       setFilterIntensity(saved.filterIntensity)
@@ -575,6 +533,7 @@ function App() {
       setCurveHighlights(saved.curveHighlights ?? 0)
       setStickers(saved.stickers ?? [])
       setSelectedSavedProjectId(id)
+      if (warnings.length) window.alert(warnings.join('\n'))
     } catch (error) {
       console.error('Не удалось открыть проект:', error)
       window.alert('Не удалось открыть проект.')
