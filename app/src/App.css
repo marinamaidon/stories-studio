@@ -93,3 +93,10 @@ button { -webkit-tap-highlight-color: transparent; }
 .layer-item { display: block; width: 100%; padding: 9px 10px; border: 1px solid #e6dfd6; background: transparent; color: #71665d; text-align: left; cursor: pointer; font-size: 11px; }
 .layer-item.selected { border-color: #9a8170; background: #eee8e0; color: #39332e; }
 .canvas-photo.selected { outline: 2px solid #9a8170; outline-offset: -4px; }
+
+.layer-row { display: flex; align-items: center; gap: 4px; width: 100%; padding: 4px; border: 1px solid #e6dfd6; background: transparent; }
+.layer-row.selected { border-color: #9a8170; background: #eee8e0; }
+.layer-name { flex: 1; min-width: 0; padding: 6px; overflow: hidden; border: 0; background: transparent; color: #39332e; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; font-size: 11px; }
+.layer-control { width: 28px; height: 28px; flex: 0 0 28px; border: 0; border-radius: 2px; background: transparent; color: #71665d; cursor: pointer; font-size: 14px; }
+.layer-control:hover { background: #e3dacf; }
+.layer-control.delete { color: #a34f45; font-size: 19px; }
