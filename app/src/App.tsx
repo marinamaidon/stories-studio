@@ -1,8 +1,17 @@
 import { useRef, useState } from 'react'
+import Canvas from './editor/Canvas'
+import type { CanvasSettings } from './editor/model'
 import './App.css'
 
 const categories = ['Editorial', 'Film', 'Minimal', 'Scrapbook', 'Art', 'Colorful']
 const tools = ['Фото', 'Текст', 'Слои', 'Фон']
+
+const storyCanvas: CanvasSettings = {
+  format: 'story',
+  width: 1080,
+  height: 1920,
+  background: '#e7e1d9',
+}
 
 export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
@@ -35,7 +44,7 @@ export default function App() {
 
         <div className="editor-workspace">
           <div className="canvas-area">
-            <div className="canvas">
+            <Canvas settings={storyCanvas}>
               {imageUrl ? (
                 <img className="canvas-photo" src={imageUrl} alt="Загруженная фотография" />
               ) : (
@@ -45,7 +54,7 @@ export default function App() {
                   <span>Выбери изображение для своей истории</span>
                 </button>
               )}
-            </div>
+            </Canvas>
             <span className="canvas-caption">ИСТОРИЯ · 9:16</span>
           </div>
 
