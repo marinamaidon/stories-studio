@@ -6,7 +6,7 @@ import type { CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
 import './App.css'
 
 const categories = ['Editorial', 'Film', 'Minimal', 'Scrapbook', 'Art', 'Colorful']
-const tools = ['Фото', 'Текст', 'Слои', 'Фон']
+const tools = ['Фото', 'Макеты', 'Текст', 'Слои', 'Фон']
 
 const storyCanvas: CanvasSettings = {
   format: 'story',
@@ -20,7 +20,7 @@ export default function App() {
   const [editorOpen, setEditorOpen] = useState(false)
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
   const [activeTool, setActiveTool] = useState('Фото')
-  const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
+  const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)\n  const [layoutMessage, setLayoutMessage] = useState('Выбери две фотографии и один из макетов.')
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
@@ -58,6 +58,31 @@ export default function App() {
     }
   }
 
+  function applyPhotoLayout(layout: 'vertical' | 'horizontal' | 'feature') {
+    const photos = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
+    if (photos.length !== 2) {
+      setLayoutMessage('Для этого макета нужно ровно две фотографии. Добавь или удали снимки.')
+      return
+    }
+
+    const positions = layout === 'vertical'
+      ? [{ x: 0, y: 0, width: 540, height: 1920 }, { x: 540, y: 0, width: 540, height: 1920 }]
+      : layout === 'horizontal'
+        ? [{ x: 0, y: 0, width: 1080, height: 960 }, { x: 0, y: 960, width: 1080, height: 960 }]
+        : [{ x: 0, y: 0, width: 700, height: 1920 }, { x: 700, y: 640, width: 380, height: 640 }]
+
+    setStory((current) => ({
+      ...current,
+      updatedAt: new Date().toISOString(),
+      layers: current.layers.map((layer) => {
+        const photoIndex = photos.findIndex((photo) => photo.id === layer.id)
+        if (photoIndex < 0 || layer.type !== 'photo') return layer
+        return { ...layer, fit: 'cover', transform: { ...layer.transform, ...positions[photoIndex] } }
+      }),
+    }))
+    setLayoutMessage('Макет применён. Фотографии можно выбирать и менять местами в списке слоёв.')
+  }
+
   function moveLayer(layerId: string, direction: 'up' | 'down') {
     setStory((current) => {
       const index = current.layers.findIndex((layer) => layer.id === layerId)
@@ -90,7 +115,7 @@ export default function App() {
               {story.layers.some((layer) => layer.type === 'photo') ? (
                 story.layers.filter((layer) => layer.type === 'photo').map((layer) => {
                   const url = getPhotoAssetUrl(layer.assetId)
-                  return url && layer.visible ? <img key={layer.id} className={selectedLayerId === layer.id ? "canvas-photo selected" : "canvas-photo"} src={url} alt={layer.name} onClick={() => !layer.locked && setSelectedLayerId(layer.id)} /> : null
+                  return url && layer.visible ? <img key={layer.id} className={selectedLayerId === layer.id ? "canvas-photo selected" : "canvas-photo"} style={{ position: 'absolute', left: `${layer.transform.x / story.canvas.width * 100}%`, top: `${layer.transform.y / story.canvas.height * 100}%`, width: `${layer.transform.width / story.canvas.width * 100}%`, height: `${layer.transform.height / story.canvas.height * 100}%`, objectFit: layer.fit, opacity: layer.transform.opacity, transform: `rotate(${layer.transform.rotation}deg)` }} src={url} alt={layer.name} onClick={() => !layer.locked && setSelectedLayerId(layer.id)} /> : null
                 })
               ) : (
                 <button className="canvas-empty" onClick={() => fileInput.current?.click()}>
@@ -109,7 +134,7 @@ export default function App() {
             <nav className="tool-tabs" aria-label="Инструменты редактора">
               {tools.map((tool, index) => (
                 <button key={tool} className={activeTool === tool ? 'tool-tab active' : 'tool-tab'} onClick={() => setActiveTool(tool)}>
-                  <span className="tool-symbol">{['▧', 'T', '▤', '◐'][index]}</span>
+                  <span className="tool-symbol">{['▧', '▦', 'T', '▤', '◐'][index]}</span>
                   {tool}
                 </button>
               ))}
@@ -120,6 +145,17 @@ export default function App() {
                   <div><strong>Фотографии</strong><span>Можно выбрать сразу несколько изображений</span></div>
                   <button className="panel-action" onClick={() => fileInput.current?.click()}>Добавить фото</button>
                 </>
+              )}
+              {activeTool === 'Макеты' && (
+                <div className="layouts-panel">
+                  <strong>Макеты для двух фото</strong>
+                  <span>{layoutMessage}</span>
+                  <div className="layout-options">
+                    <button className="layout-option" onClick={() => applyPhotoLayout('vertical')}><span className="layout-preview layout-vertical"><i /><i /></span><span>Рядом</span></button>
+                    <button className="layout-option" onClick={() => applyPhotoLayout('horizontal')}><span className="layout-preview layout-horizontal"><i /><i /></span><span>Друг над другом</span></button>
+                    <button className="layout-option" onClick={() => applyPhotoLayout('feature')}><span className="layout-preview layout-feature"><i /><i /></span><span>Большое + малое</span></button>
+                  </div>
+                </div>
               )}
               {activeTool === 'Текст' && <div><strong>Текст</strong><span>Добавление текстовых объектов появится на следующем этапе.</span></div>}
               {activeTool === 'Слои' && (
