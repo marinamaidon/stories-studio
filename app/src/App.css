@@ -1110,3 +1110,42 @@ button { -webkit-tap-highlight-color: transparent; }
     box-shadow: 0 12px 32px #44382a24;
   }
 }
+
+
+/* Interactive paper collage: gentle lift, tilt and tape movement */
+.home-moodboard {
+  pointer-events: auto;
+}
+.moodboard-palette,
+.moodboard-photo,
+.moodboard-tape {
+  transition: transform .55s cubic-bezier(.2,.75,.25,1), box-shadow .55s ease;
+  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-moodboard:hover .moodboard-palette {
+    transform: translate(-5px, 5px) rotate(-9deg);
+    box-shadow: 0 17px 32px #5546382b;
+  }
+  .home-moodboard:hover .moodboard-photo-main {
+    transform: translate(3px, -10px) rotate(11deg);
+    box-shadow: 0 19px 32px #55463830;
+  }
+  .home-moodboard:hover .moodboard-photo-small {
+    transform: translate(-7px, -5px) rotate(5deg);
+    box-shadow: 0 16px 28px #5546382b;
+  }
+  .home-moodboard:hover .moodboard-tape-one {
+    transform: translate(-3px, -3px) rotate(-17deg);
+  }
+  .home-moodboard:hover .moodboard-tape-two {
+    transform: translate(4px, -5px) rotate(29deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moodboard-palette,
+  .moodboard-photo,
+  .moodboard-tape {
+    transition: none;
+  }
+}
