@@ -172,7 +172,7 @@ export default function App() {
       )}
 
         <header className="editor-topbar">
-          <button className="back-button" onClick={() => setEditorOpen(false)} aria-label="Вернуться на главную">←</button>
+          <button className="back-button" onClick={() => setEditorOpen(false)} aria-label="Вернуться на главную"><span aria-hidden="true">←</span></button>
           <a className="brand" href="./"><img src="./favicon.svg" alt="" /><span>Stories Studio</span></a>
           <button className="save-button" disabled>Сохранить</button>
         </header>
@@ -227,7 +227,7 @@ export default function App() {
                   <span>{layoutMessage}</span>
                   <div className="layout-options">
                     {photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length).map((layout) => (
-                      <button className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
+                      <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
                         <span className="layout-preview layout-dynamic">
                           {layout.cells.map((cell, index) => <i key={index} style={{ width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%' }} />)}
                         </span>
@@ -261,6 +261,7 @@ export default function App() {
             </div>
           </section>
         </div>
+        <footer className="footer editor-footer"><span>© 2026 Stories Studio</span><span className="footer-credit">by marinamaidon</span></footer>
       </main>
     )
   }
