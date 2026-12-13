@@ -232,7 +232,7 @@ export default function App() {
                   const url = getPhotoAssetUrl(layer.assetId)
                   const linkedCell = story.cells?.find((cell) => cell.id === layer.cellId)
                   const frameTransform = linkedCell
-                    ? { x: linkedCell.x * story.canvas.width, y: linkedCell.y * story.canvas.height, width: linkedCell.width * story.canvas.width, height: linkedCell.height * story.canvas.height, rotation: frameTransform.rotation, opacity: frameTransform.opacity }
+                    ? { x: linkedCell.x * story.canvas.width, y: linkedCell.y * story.canvas.height, width: linkedCell.width * story.canvas.width, height: linkedCell.height * story.canvas.height, rotation: layer.transform.rotation, opacity: layer.transform.opacity }
                     : layer.transform
                   return url && layer.visible ? <div
                     key={layer.id}
