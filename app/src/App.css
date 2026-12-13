@@ -221,6 +221,30 @@ button { -webkit-tap-highlight-color: transparent; }
   width: 34px;
   height: 34px;
 }
+.editor-topbar .back-button,
+.editor-topbar .save-button {
+  min-height: 42px;
+  height: 42px;
+  border: 1px solid #d8cec3;
+  border-radius: 14px;
+  background: #f3eee8;
+  color: #51463d;
+  box-shadow: 0 2px 7px #44382a0d;
+}
+.editor-topbar .save-button {
+  padding: 0 18px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background .18s ease, transform .18s ease, border-color .18s ease;
+}
+.editor-topbar .back-button:hover,
+.editor-topbar .save-button:not(:disabled):hover {
+  border-color: #b9a493;
+  background: #e9e0d6;
+}
+.editor-topbar .save-button:disabled {
+  opacity: .45;
+}
 .back-button {
   display: inline-grid;
   place-items: center;
