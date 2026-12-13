@@ -2828,3 +2828,122 @@ button {
   .editor-tools > details.tool-section:not(:first-child) { order:1; }
   .filter-all-checkbox { min-height:30px; padding:5px 8px; font-size:10px; }
 }
+
+
+/* Compact mobile home: fit the main actions, projects and footer in one viewport. */
+@media (max-width: 600px) {
+  .app:not(:has(.editor-workspace)) {
+    min-height: 100svh;
+    padding: max(8px, env(safe-area-inset-top)) 16px max(8px, env(safe-area-inset-bottom));
+  }
+  .app:not(:has(.editor-workspace)) .header {
+    min-height: 42px;
+    padding: 2px 2px 8px;
+    border-bottom-color: #ece5dc;
+  }
+  .app:not(:has(.editor-workspace)) .header h1 { font-size: 21px; }
+  .app:not(:has(.editor-workspace)) .welcome.editor-welcome {
+    flex: 0 0 auto;
+    padding: 16px 0 0;
+  }
+  .app:not(:has(.editor-workspace)) .editor-welcome > .eyebrow {
+    margin: 0 0 5px;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+  }
+  .app:not(:has(.editor-workspace)) .editor-welcome h2 {
+    margin: 5px 0 7px;
+    font-size: clamp(31px, 8.5vw, 39px);
+    line-height: 1.02;
+  }
+  .app:not(:has(.editor-workspace)) .editor-welcome .description {
+    max-width: 340px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .app:not(:has(.editor-workspace)) .upload-primary-button {
+    min-height: 44px;
+    margin-top: 13px;
+    padding: 10px 19px;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .app:not(:has(.editor-workspace)) .upload-icon { width: 18px; height: 18px; flex-basis: 18px; }
+  .app:not(:has(.editor-workspace)) .upload-limit-hint {
+    margin: 4px 0 0;
+    font-size: 9px;
+  }
+  .app:not(:has(.editor-workspace)) .home-saved-projects {
+    margin: 13px auto 0;
+    padding: 11px 0 0;
+    border-top: 1px solid #eee7df;
+  }
+  .app:not(:has(.editor-workspace)) .home-saved-projects-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 2px 8px;
+    text-align: left;
+  }
+  .app:not(:has(.editor-workspace)) .home-saved-projects-heading .eyebrow,
+  .app:not(:has(.editor-workspace)) .home-saved-projects-heading p { display: none; }
+  .app:not(:has(.editor-workspace)) .home-saved-projects-heading h3 { font-size: 17px; }
+  .app:not(:has(.editor-workspace)) .home-saved-project-list {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 1px 2px 5px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  .app:not(:has(.editor-workspace)) .home-saved-project {
+    flex: 0 0 min(72vw, 245px);
+    min-height: 52px;
+    padding: 7px 9px;
+    gap: 8px;
+    scroll-snap-align: start;
+  }
+  .app:not(:has(.editor-workspace)) .home-saved-project-icon { flex-basis: 28px; width: 28px; height: 28px; font-size: 13px; }
+  .app:not(:has(.editor-workspace)) .home-saved-project-copy { gap: 1px; }
+  .app:not(:has(.editor-workspace)) .home-saved-project-copy strong { font-size: 10px; }
+  .app:not(:has(.editor-workspace)) .home-saved-project-copy small { font-size: 8px; }
+  .app:not(:has(.editor-workspace)) .home-saved-project-empty {
+    padding: 8px 10px;
+    font-size: 9px;
+    line-height: 1.35;
+  }
+  .app:not(:has(.editor-workspace)) .site-footer {
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding: 10px 2px 2px;
+  }
+  .app:not(:has(.editor-workspace)) .site-footer-brand p {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+  .app:not(:has(.editor-workspace)) .site-footer-bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-top: 7px;
+    padding-top: 7px;
+    font-size: 8px;
+  }
+  .app:not(:has(.editor-workspace)) .install-card {
+    margin: 7px 0 0;
+    padding: 7px 9px;
+    gap: 8px;
+  }
+  .app:not(:has(.editor-workspace)) .install-card-copy strong { font-size: 10px; }
+  .app:not(:has(.editor-workspace)) .install-card-copy span { font-size: 9px; line-height: 1.25; }
+  .app:not(:has(.editor-workspace)) .install-button { min-height: 30px; padding: 5px 9px; font-size: 9px; }
+}
+@media (max-width: 380px) {
+  .app:not(:has(.editor-workspace)) { padding-right: 12px; padding-left: 12px; }
+  .app:not(:has(.editor-workspace)) .editor-welcome h2 { font-size: 31px; }
+  .app:not(:has(.editor-workspace)) .site-footer-brand p { font-size: 8px; }
+}
