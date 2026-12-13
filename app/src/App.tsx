@@ -905,6 +905,32 @@ function App() {
           {photos.length ? 'Новая история' : 'Загрузить фотографии'}
         </button>
         <p className="upload-limit-hint">До 6 фотографий в одной истории</p>
+        {!photos.length && savedProjects.length > 0 && (
+          <div className="home-saved-projects" aria-label="Сохранённые проекты">
+            <div className="home-saved-projects-heading">
+              <span className="eyebrow">YOUR WORKSPACE</span>
+              <h3>Мои проекты</h3>
+              <p>Продолжи с того места, где остановилась.</p>
+            </div>
+            <div className="home-saved-project-list">
+              {savedProjects.map((project) => (
+                <button
+                  className="home-saved-project"
+                  key={project.id}
+                  type="button"
+                  onClick={() => { setSelectedSavedProjectId(project.id); void openSavedProject(project.id) }}
+                >
+                  <span className="home-saved-project-icon" aria-hidden="true">✦</span>
+                  <span className="home-saved-project-copy">
+                    <strong>{project.name}</strong>
+                    <small>Изменён {new Date(project.updatedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })}</small>
+                  </span>
+                  <span className="home-saved-project-arrow" aria-hidden="true">→</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <input ref={fileInputRef} className="file-input" type="file" accept="image/*" multiple onChange={handlePhotoChange} aria-label="Выбрать фотографии" />
         {uploadNotice && !uploadModalOpen && <p className="upload-error" role="status">{uploadNotice}</p>}
       </section>

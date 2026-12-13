@@ -2548,3 +2548,86 @@ button {
   .editor-topline { width:100%; padding:4px 7px; }
   .editor-photo-meta { max-width:100%; padding:3px 5px; }
 }
+
+
+/* Saved projects on the home screen. */
+.home-saved-projects {
+  width:min(100%,560px);
+  margin:34px auto 0;
+  padding-top:24px;
+  border-top:1px solid #eee7df;
+  text-align:left;
+}
+.home-saved-projects-heading { margin-bottom:13px; }
+.home-saved-projects-heading .eyebrow {
+  margin:0 0 5px;
+  color:#a18b78;
+  font-size:9px;
+  letter-spacing:.16em;
+}
+.home-saved-projects-heading h3 {
+  margin:0;
+  color:#40372f;
+  font:500 22px 'Playfair Display',serif;
+}
+.home-saved-projects-heading p {
+  margin:5px 0 0;
+  color:#948679;
+  font:12px/1.5 'Manrope',Arial,sans-serif;
+}
+.home-saved-project-list { display:grid; gap:8px; }
+.home-saved-project {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-width:0;
+  padding:12px 14px;
+  border:1px solid #eee7df;
+  border-radius:5px;
+  background:#fffdfa;
+  color:#51483f;
+  text-align:left;
+  cursor:pointer;
+  transition:border-color .18s ease,background .18s ease,transform .18s ease;
+}
+.home-saved-project:hover {
+  border-color:#c8b6a5;
+  background:#fffaf4;
+  transform:translateY(-1px);
+}
+.home-saved-project-icon {
+  display:grid;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  place-items:center;
+  border:1px solid #e8ded3;
+  border-radius:4px;
+  color:#8d7562;
+  font-size:16px;
+}
+.home-saved-project-copy {
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+}
+.home-saved-project-copy strong {
+  overflow:hidden;
+  color:#40372f;
+  font:600 12px 'Manrope',Arial,sans-serif;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.home-saved-project-copy small {
+  color:#9a8b7e;
+  font:10px 'Manrope',Arial,sans-serif;
+}
+.home-saved-project-arrow { color:#9a8170; font-size:18px; }
+@media (max-width:600px) {
+  .home-saved-projects { margin-top:25px; padding-top:19px; }
+  .home-saved-projects-heading h3 { font-size:20px; }
+  .home-saved-project { padding:11px 12px; }
+}
