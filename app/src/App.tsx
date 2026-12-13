@@ -564,6 +564,8 @@ export default function App() {
                     const rawDelta = axis === 'vertical'
                       ? (event.clientX - drag.pointerX) / drag.canvasWidth
                       : (event.clientY - drag.pointerY) / drag.canvasHeight
+                    drag.pointerX = event.clientX
+                    drag.pointerY = event.clientY
                     setStory((current) => {
                       const cells = current.cells ?? []
                       const firstCells = cells.filter((cell) => drag.firstIds.includes(cell.id))
