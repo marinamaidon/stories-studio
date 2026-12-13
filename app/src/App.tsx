@@ -63,7 +63,7 @@ export default function App() {
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
-  const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startX: number; startY: number; canvasWidth: number; canvasHeight: number } | null>(null)
+  const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startCropX: number; startCropY: number; frameWidth: number; frameHeight: number } | null>(null)
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
@@ -80,6 +80,8 @@ export default function App() {
           name: file.name,
           assetId,
           fit: 'cover',
+          cropX: 50,
+          cropY: 50,
           visible: true,
           locked: false,
           transform: {
@@ -132,6 +134,8 @@ export default function App() {
         return {
           ...layer,
           fit: 'cover',
+          cropX: 50,
+          cropY: 50,
           transform: {
             ...layer.transform,
             x: cell.x * current.canvas.width,
@@ -184,34 +188,39 @@ export default function App() {
               {story.layers.some((layer) => layer.type === 'photo') ? (
                 story.layers.filter((layer) => layer.type === 'photo').map((layer) => {
                   const url = getPhotoAssetUrl(layer.assetId)
-                  return url && layer.visible ? <img
+                  return url && layer.visible ? <div
                     key={layer.id}
-                    className={selectedLayerId === layer.id ? "canvas-photo selected" : "canvas-photo"}
-                    style={{ position: 'absolute', left: `${layer.transform.x / story.canvas.width * 100}%`, top: `${layer.transform.y / story.canvas.height * 100}%`, width: `${layer.transform.width / story.canvas.width * 100}%`, height: `${layer.transform.height / story.canvas.height * 100}%`, objectFit: layer.fit, opacity: layer.transform.opacity, transform: `rotate(${layer.transform.rotation}deg)` }}
-                    src={url}
-                    alt={layer.name}
-                    draggable={false}
+                    className={selectedLayerId === layer.id ? "canvas-photo-frame selected" : "canvas-photo-frame"}
+                    style={{ position: 'absolute', left: `${layer.transform.x / story.canvas.width * 100}%`, top: `${layer.transform.y / story.canvas.height * 100}%`, width: `${layer.transform.width / story.canvas.width * 100}%`, height: `${layer.transform.height / story.canvas.height * 100}%`, opacity: layer.transform.opacity, transform: `rotate(${layer.transform.rotation}deg)` }}
                     onPointerDown={(event) => {
                       if (layer.locked) return
                       event.preventDefault()
                       event.stopPropagation()
-                      const canvas = event.currentTarget.closest('.story-canvas')
-                      if (!canvas) return
-                      const bounds = canvas.getBoundingClientRect()
-                      dragState.current = { layerId: layer.id, pointerX: event.clientX, pointerY: event.clientY, startX: layer.transform.x, startY: layer.transform.y, canvasWidth: bounds.width, canvasHeight: bounds.height }
+                      const bounds = event.currentTarget.getBoundingClientRect()
+                      dragState.current = { layerId: layer.id, pointerX: event.clientX, pointerY: event.clientY, startCropX: layer.cropX ?? 50, startCropY: layer.cropY ?? 50, frameWidth: bounds.width, frameHeight: bounds.height }
                       event.currentTarget.setPointerCapture(event.pointerId)
                       setSelectedLayerId(layer.id)
                     }}
                     onPointerMove={(event) => {
                       const drag = dragState.current
                       if (!drag || drag.layerId !== layer.id) return
-                      const deltaX = (event.clientX - drag.pointerX) / drag.canvasWidth * story.canvas.width
-                      const deltaY = (event.clientY - drag.pointerY) / drag.canvasHeight * story.canvas.height
-                      setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, transform: { ...item.transform, x: drag.startX + deltaX, y: drag.startY + deltaY } } : item) }))
+                      const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * 100
+                      const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * 100
+                      const cropX = Math.max(0, Math.min(100, drag.startCropX - deltaX))
+                      const cropY = Math.max(0, Math.min(100, drag.startCropY - deltaY))
+                      setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, cropX, cropY } : item) }))
                     }}
                     onPointerUp={() => { dragState.current = null }}
                     onPointerCancel={() => { dragState.current = null }}
-                  /> : null
+                  >
+                    <img
+                      className="canvas-photo"
+                      src={url}
+                      alt={layer.name}
+                      draggable={false}
+                      style={{ width: '100%', height: '100%', objectFit: layer.fit, objectPosition: `${layer.cropX ?? 50}% ${layer.cropY ?? 50}%` }}
+                    />
+                  </div> : null
                 })
               ) : (
                 <button className="canvas-empty" onClick={() => fileInput.current?.click()}>
