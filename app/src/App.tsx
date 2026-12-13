@@ -281,23 +281,24 @@ export default function App() {
         <p className="eyebrow">A LITTLE SPACE FOR YOUR STORIES</p>
         <h1>Every moment<br /><em>has a story.</em></h1>
         <p className="intro">Создавай визуальные истории в своём стиле.</p>
-        <button className="create-button" onClick={openEditor}>
+        <button className="create-button" onClick={() => fileInput.current?.click()}>
           <span className="plus">+</span>
-          Создать историю
+          Добавить
         </button>
+        <p className="upload-note">До 6 фотографий</p>
       </section>
 
       <section className="section projects-section">
         <div className="section-heading">
           <div><p className="eyebrow">YOUR WORKSPACE</p><h2>Мои проекты</h2></div>
-          <span className="section-note">ЛОКАЛЬНО</span>
         </div>
         <div className="empty-projects">
           <span className="empty-mark">✳</span><p>Здесь появятся твои истории</p><span>Создай первую композицию, чтобы начать.</span>
         </div>
       </section>
 
-      <footer className="footer"><span>© 2026 Stories Studio</span><span>by marinamaidon</span></footer>
+      <input ref={fileInput} className="visually-hidden" type="file" accept="image/*" multiple onChange={handlePhotoChange} />
+      <footer className="footer"><span>© 2026 Stories Studio</span><span className="footer-credit">by marinamaidon</span></footer>
     </main>
   )
 }
