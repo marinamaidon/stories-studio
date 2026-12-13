@@ -50,11 +50,17 @@ export default function App() {
       setStory((current) => {
         const layers = [...current.layers, ...newLayers]
         const photos = layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
-        if (photos.length === 2) {
-          const positions = [
-            { x: 0, y: 0, width: storyCanvas.width / 2, height: storyCanvas.height },
-            { x: storyCanvas.width / 2, y: 0, width: storyCanvas.width / 2, height: storyCanvas.height },
-          ]
+        if (photos.length === 2 || photos.length === 3) {
+          const positions = photos.length === 2
+            ? [
+                { x: 0, y: 0, width: storyCanvas.width / 2, height: storyCanvas.height },
+                { x: storyCanvas.width / 2, y: 0, width: storyCanvas.width / 2, height: storyCanvas.height },
+              ]
+            : [
+                { x: 0, y: 0, width: storyCanvas.width, height: storyCanvas.height / 2 },
+                { x: 0, y: storyCanvas.height / 2, width: storyCanvas.width / 2, height: storyCanvas.height / 2 },
+                { x: storyCanvas.width / 2, y: storyCanvas.height / 2, width: storyCanvas.width / 2, height: storyCanvas.height / 2 },
+              ]
           return {
             ...current,
             updatedAt: new Date().toISOString(),
@@ -68,7 +74,9 @@ export default function App() {
         }
         return { ...current, updatedAt: new Date().toISOString(), layers }
       })
-      setLayoutMessage('Для двух фотографий автоматически применён макет «Рядом».')
+      setLayoutMessage(newLayers.length + story.layers.filter((layer) => layer.type === 'photo').length === 3
+        ? 'Для трёх фотографий автоматически применён макет «Большое + два».'
+        : 'Для двух фотографий автоматически применён макет «Рядом».')
       setSelectedLayerId(newLayers[newLayers.length - 1].id)
       setEditorOpen(true)
       setActiveTool('Макеты')
@@ -76,18 +84,24 @@ export default function App() {
     }
   }
 
-  function applyPhotoLayout(layout: 'vertical' | 'horizontal' | 'feature') {
+  function applyPhotoLayout(layout: 'vertical' | 'horizontal' | 'feature' | 'three-columns' | 'three-feature' | 'three-rows') {
     const photos = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
-    if (photos.length !== 2) {
-      setLayoutMessage('Для этого макета нужно ровно две фотографии. Добавь или удали снимки.')
+    if (photos.length !== 2 && photos.length !== 3) {
+      setLayoutMessage('Сейчас доступны макеты для двух или трёх фотографий.')
       return
     }
 
-    const positions = layout === 'vertical'
-      ? [{ x: 0, y: 0, width: 540, height: 1920 }, { x: 540, y: 0, width: 540, height: 1920 }]
-      : layout === 'horizontal'
-        ? [{ x: 0, y: 0, width: 1080, height: 960 }, { x: 0, y: 960, width: 1080, height: 960 }]
-        : [{ x: 0, y: 0, width: 700, height: 1920 }, { x: 700, y: 640, width: 380, height: 640 }]
+    const positions = photos.length === 2
+      ? layout === 'vertical'
+        ? [{ x: 0, y: 0, width: 540, height: 1920 }, { x: 540, y: 0, width: 540, height: 1920 }]
+        : layout === 'horizontal'
+          ? [{ x: 0, y: 0, width: 1080, height: 960 }, { x: 0, y: 960, width: 1080, height: 960 }]
+          : [{ x: 0, y: 0, width: 700, height: 1920 }, { x: 700, y: 640, width: 380, height: 640 }]
+      : layout === 'three-columns'
+        ? [0, 1, 2].map((index) => ({ x: index * 360, y: 0, width: 360, height: 1920 }))
+        : layout === 'three-rows'
+          ? [0, 1, 2].map((index) => ({ x: 0, y: index * 640, width: 1080, height: 640 }))
+          : [{ x: 0, y: 0, width: 700, height: 1920 }, { x: 700, y: 0, width: 380, height: 960 }, { x: 700, y: 960, width: 380, height: 960 }]
 
     setStory((current) => ({
       ...current,
@@ -98,7 +112,7 @@ export default function App() {
         return { ...layer, fit: 'cover', transform: { ...layer.transform, ...positions[photoIndex] } }
       }),
     }))
-    setLayoutMessage('Макет применён. Фотографии можно выбирать и менять местами в списке слоёв.')
+    setLayoutMessage('Макет применён. Каждую фотографию можно выбирать и перемещать отдельно через слои.')
   }
 
   function moveLayer(layerId: string, direction: 'up' | 'down') {
@@ -166,12 +180,22 @@ export default function App() {
               )}
               {activeTool === 'Макеты' && (
                 <div className="layouts-panel">
-                  <strong>Макеты для двух фото</strong>
+                  <strong>Макеты для {story.layers.filter((layer) => layer.type === 'photo').length} фото</strong>
                   <span>{layoutMessage}</span>
                   <div className="layout-options">
-                    <button className="layout-option" onClick={() => applyPhotoLayout('vertical')}><span className="layout-preview layout-vertical"><i /><i /></span><span>Рядом</span></button>
-                    <button className="layout-option" onClick={() => applyPhotoLayout('horizontal')}><span className="layout-preview layout-horizontal"><i /><i /></span><span>Друг над другом</span></button>
-                    <button className="layout-option" onClick={() => applyPhotoLayout('feature')}><span className="layout-preview layout-feature"><i /><i /></span><span>Большое + малое</span></button>
+                    {story.layers.filter((layer) => layer.type === 'photo').length === 3 ? (
+                      <>
+                        <button className="layout-option" onClick={() => applyPhotoLayout('three-feature')}><span className="layout-preview layout-feature"><i /><i /><i /></span><span>Большое + два</span></button>
+                        <button className="layout-option" onClick={() => applyPhotoLayout('three-columns')}><span className="layout-preview layout-vertical"><i /><i /><i /></span><span>Три колонки</span></button>
+                        <button className="layout-option" onClick={() => applyPhotoLayout('three-rows')}><span className="layout-preview layout-horizontal"><i /><i /><i /></span><span>Три ряда</span></button>
+                      </>
+                    ) : (
+                      <>
+                        <button className="layout-option" onClick={() => applyPhotoLayout('vertical')}><span className="layout-preview layout-vertical"><i /><i /></span><span>Рядом</span></button>
+                        <button className="layout-option" onClick={() => applyPhotoLayout('horizontal')}><span className="layout-preview layout-horizontal"><i /><i /></span><span>Друг над другом</span></button>
+                        <button className="layout-option" onClick={() => applyPhotoLayout('feature')}><span className="layout-preview layout-feature"><i /><i /></span><span>Большое + малое</span></button>
+                      </>
+                    )}
                   </div>
                 </div>
               )}
