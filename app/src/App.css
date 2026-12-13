@@ -222,6 +222,10 @@ button { -webkit-tap-highlight-color: transparent; }
   background: #e8dfd5;
   box-shadow: inset 0 0 0 1px #786252;
 }
+.layout-spacing-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #e6dfd6; }
+.layout-spacing-controls label { display: flex; flex-direction: column; gap: 7px; color: #71665d; font-size: 10px; }
+.layout-spacing-controls label strong { color: #39332e; font-size: 10px; font-weight: 700; }
+.layout-spacing-controls input[type="range"] { width: 100%; margin: 0; accent-color: #8d7462; cursor: pointer; }
 .layout-option.selected .layout-preview {
   outline: 2px solid #786252;
   outline-offset: 2px;
