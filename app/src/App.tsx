@@ -69,6 +69,7 @@ function App() {
   const storyCanvasRef = useRef<HTMLDivElement>(null)
   const [photos, setPhotos] = useState<PhotoItem[]>([])
   const [uploadNotice, setUploadNotice] = useState('')
+  const [failedImageIds, setFailedImageIds] = useState<number[]>([])
   const [uploadModalOpen, setUploadModalOpen] = useState(false)
   const [selectedPhotoId, setSelectedPhotoId] = useState<number | null>(null)
   const [selectedStyle, setSelectedStyle] = useState<StyleId | null>(null)
@@ -966,7 +967,8 @@ function App() {
                         aria-label={`Выбрать фото ${index + 1}: ${photo.name}. Перетаскивай, чтобы изменить кадрирование.`}
                       >
                         <div className="photo-image-viewport" onPointerDown={(event) => handleCropPointerDown(event, photo)} onPointerMove={handleCropPointerMove} onPointerUp={handleCropPointerUp} onPointerCancel={handleCropPointerUp}>
-                          <img src={photo.url} alt={photo.name} draggable={false} style={{
+                          {failedImageIds.includes(photo.id) && <span className="photo-load-error">Не удалось открыть фото. Выбери изображение ещё раз.</span>}
+                          <img src={photo.url} alt={photo.name} draggable={false} onLoad={() => setFailedImageIds((current) => current.filter((id) => id !== photo.id))} onError={() => setFailedImageIds((current) => current.includes(photo.id) ? current : [...current, photo.id])} style={{ visibility: failedImageIds.includes(photo.id) ? "hidden" : "visible",
                             filter: beforeAfter ? 'none' : [(frameMode === 'all' ? frame : photo.frameStyle) === 'polaroid' ? 'sepia(.22) contrast(1.04) saturate(.86)' : getStyleFilter(filterMode === 'all' ? selectedStyle : photo.filterStyle, filterMode === 'all' ? filterIntensity : photo.filterIntensity), `brightness(${brightness + (shadows + highlights) * .12}%)`, `blur(${blur + denoise * .012}px)`, `contrast(${contrast + sharpness * .12 + (highlights - shadows) * .1}%)`, `saturate(${saturation}%)`, `sepia(${Math.max(0, temperature) / 180})`, `hue-rotate(${(-temperature * .35) + (tint * .25) + hslHue}deg)`, `brightness(${100 + (curveMidtones * .18) + (curveHighlights + curveShadows) * .06}%)`, `contrast(${100 + (curveHighlights - curveShadows) * .18}%)`, `saturate(${Math.max(0, 1 + hslSaturation / 100)})`, `brightness(${100 + hslLightness}%)`].join(' '),
                             position: 'absolute',
                             left: `calc(50% + ${photo.cropPositions[layout].x}%)`,
