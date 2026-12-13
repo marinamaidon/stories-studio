@@ -921,6 +921,16 @@ function App() {
                 <button className={previewMode === 'canvas' ? 'tool-option active' : 'tool-option'} onClick={() => setPreviewMode('canvas')}>Холст</button>
                 <button className={previewMode === 'iphone' ? 'tool-option active' : 'tool-option'} onClick={() => setPreviewMode('iphone')}>iPhone</button>
               </div>
+              <div className="preview-stage">
+                {selectedPhoto && <aside className="photo-side-tools photo-scale-tools" aria-label="Масштаб фотографии">
+                  <span className="photo-file-label" title={selectedPhoto.name}>{selectedPhoto.name}</span>
+                  <span className="side-tool-caption">МАСШТАБ</span>
+                  <output className="side-tool-value">{Math.round(selectedPhoto.scale)}%</output>
+                  <button className="side-tool-button" onClick={() => updateSelected({ scale: Math.min(1000, selectedPhoto.scale * 1.15) })} aria-label="Увеличить масштаб">＋</button>
+                  <input className="vertical-zoom-slider" type="range" min="10" max="1000" value={selectedPhoto.scale} onChange={(event) => updateSelected({ scale: Number(event.target.value) })} aria-label="Масштаб фотографии" />
+                  <button className="side-tool-button" onClick={() => updateSelected({ scale: Math.max(10, selectedPhoto.scale / 1.15) })} aria-label="Уменьшить масштаб">−</button>
+                </aside>}
+                <div className="preview-canvas-wrap">
               <div className={previewMode === 'iphone' ? 'iphone-frame' : 'plain-preview'}>
                 {previewMode === 'iphone' && <div className="iphone-island" />}
                 <div className="iphone-screen">
@@ -948,7 +958,7 @@ function App() {
                           {!beforeAfter && (fade > 0 || vignette > 0) && <div className="photo-adjustment-overlay" style={{ backgroundImage: `linear-gradient(rgba(255,255,255,${fade / 100 * .42}), rgba(255,255,255,${fade / 100 * .42})), radial-gradient(ellipse at center, transparent ${100 - vignette * .62}%, rgba(20,15,12,${vignette / 100 * .78}) 100%)` }} />}
                           {!beforeAfter && grain > 0 && <div className="photo-grain-overlay" style={{ opacity: grain / 100 * .42 }} aria-hidden="true" />}
                         </div>
-                        {selectedPhotoId === photo.id && <><span className="photo-inline-action photo-rotate-action" role="button" aria-label="Повернуть фото" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); updateSelected({ rotation: photo.rotation - 90 }) }}>↶</span><span className="photo-inline-action photo-delete-action" role="button" aria-label="Удалить фото" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); removeSelected() }}>×</span></>}
+
                         {layout === 'free' && <><span className="photo-resize-handle resize-nw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'nw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-n" onPointerDown={(event) => handleResizePointerDown(event, photo, 'n')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-ne" onPointerDown={(event) => handleResizePointerDown(event, photo, 'ne')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-e" onPointerDown={(event) => handleResizePointerDown(event, photo, 'e')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-se" onPointerDown={(event) => handleResizePointerDown(event, photo, 'se')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-s" onPointerDown={(event) => handleResizePointerDown(event, photo, 's')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-sw" onPointerDown={(event) => handleResizePointerDown(event, photo, 'sw')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-resize-handle resize-w" onPointerDown={(event) => handleResizePointerDown(event, photo, 'w')} onPointerMove={handleResizePointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp} /><span className="photo-move-handle" role="button" aria-label="Переместить фотографию" onPointerDown={(event) => handleFreePhotoPointerDown(event, photo)} onPointerMove={handleFreePhotoPointerMove} onPointerUp={handlePhotoPointerUp} onPointerCancel={handlePhotoPointerUp}>✥</span></>}
                         <span className={`photo-selection-label ${selectedPhotoId === photo.id ? 'selected' : ''}`}>Фото {index + 1}{selectedPhotoId === photo.id ? ' · выбрано' : ''}</span>
                       </button>
@@ -961,14 +971,21 @@ function App() {
                   </div>
                 </div>
               </div>
-              <div className="editor-actions preview-actions"><button className="add-photo-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6}>＋ Добавить фото</button><button className="export-button" onClick={exportStory}>Экспорт PNG · 1080 × 1920</button></div>
-              {selectedPhoto && <p className="selected-file-name preview-selected-file">{selectedPhoto.name}</p>}
-              {selectedPhoto && <div className="tool-section">
-                <div className="photo-quick-controls">
-                  <label className="range-control"><span>Масштаб <output>{Math.round(selectedPhoto.scale)}%</output></span><input type="range" min="10" max="1000" value={selectedPhoto.scale} onChange={(event) => updateSelected({ scale: Number(event.target.value) })} /></label>
-                  <div className="tool-options zoom-controls"><button className="tool-option" onClick={() => updateSelected({ scale: Math.max(10, selectedPhoto.scale / 1.15) })} aria-label="Уменьшить масштаб">−</button><button className="tool-option" onClick={() => updateSelected({ scale: Math.min(1000, selectedPhoto.scale * 1.15) })} aria-label="Увеличить масштаб">＋</button></div>
                 </div>
-              </div>}
+                {selectedPhoto && <aside className="photo-side-tools photo-edit-tools" aria-label="Действия с фотографией">
+                  <button className="side-tool-button" onClick={() => updateSelected({ rotation: selectedPhoto.rotation - 90 })} aria-label="Повернуть фото" title="Повернуть">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M20 12a8 8 0 1 1-2.34-5.66L20 9" /></svg>
+                  </button>
+                  <button className="side-tool-button side-tool-danger" onClick={removeSelected} aria-label="Удалить фото" title="Удалить">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>
+                  </button>
+                  <span className="side-tool-divider" />
+                  <button className="side-tool-button side-tool-export" onClick={exportStory} aria-label="Экспортировать историю в PNG" title="Экспорт PNG">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4" /></svg>
+                  </button>
+                </aside>}
+              </div>
+              <div className="editor-actions preview-actions"><button className="add-photo-button" onClick={() => fileInputRef.current?.click()} disabled={photos.length >= 6}>＋ Добавить фото</button></div>
             </div>
           </div>
 
