@@ -173,15 +173,16 @@ button { -webkit-tap-highlight-color: transparent; }
 .home .welcome h1 { font-size: clamp(60px, 8vw, 94px); }
 .home .intro { font-size: 16px; }
 .home .create-button { min-height: 56px; padding: 0 30px; font-size: 15px; }
-.home .plus {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  font-size: 23px;
-  line-height: 1;
-  transform: translateY(-1px);
+.home .upload-icon {
+  display: block;
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .home .create-button { gap: 10px; }
 .home .upload-note { margin-top: 12px; line-height: 1.4; }
