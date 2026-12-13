@@ -281,10 +281,12 @@ export default function App() {
         <h1>Every moment<br /><em>has a story.</em></h1>
         <p className="intro">Создавай истории, которые хочется сохранить.</p>
         <button className="create-button" onClick={() => fileInput.current?.click()}>
-          <span className="plus" aria-hidden="true">+</span>
+          <svg className="upload-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15.5v3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-3" />
+          </svg>
           Добавить фотографии
         </button>
-        <p className="upload-note">Не более 6 фотографий</p>
+        <p className="upload-note">Не более 6*</p>
       </section>
 
       <aside className="home-moodboard" aria-label="Декоративный фотоколлаж">
