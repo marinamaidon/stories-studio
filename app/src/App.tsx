@@ -546,7 +546,6 @@ export default function App() {
         <div className="notice-backdrop">
           <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-delete-title">
             <h2 id="photo-delete-title">Удалить фотографию?</h2>
-            <p>Что сделать с пустой ячейкой?</p>
             <div className="photo-capacity-actions">
               <button className="panel-action" onClick={() => confirmPhotoDeletion(false)}>Оставить ячейку</button>
               <button className="panel-action" onClick={() => confirmPhotoDeletion(true)}>Удалить вместе с ячейкой</button>
