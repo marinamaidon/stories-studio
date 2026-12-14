@@ -2254,18 +2254,20 @@ button { -webkit-tap-highlight-color: transparent; }
 /* Clear spacing and full-width actions in the full-layout dialog */
 .photo-capacity-actions {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 .photo-capacity-actions .panel-action {
-  width: 100%;
-  min-height: 42px;
+  width: auto;
+  min-height: 34px;
   margin: 0;
-  padding: 10px 14px;
+  padding: 7px 11px;
+  font-size: 11px;
   white-space: normal;
-  line-height: 1.35;
+  line-height: 1.25;
 }
 .photo-capacity-actions .panel-action:last-child {
   background: transparent;
