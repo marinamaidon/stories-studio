@@ -671,7 +671,7 @@ export default function App() {
   }
 
   async function saveCurrentProject() {
-    const name = projectName.trim()
+    const name = projectName.trim().slice(0, 40)
     if (!name || savingProject) return
     setSavingProject(true)
     const document: StoryDocument = { ...story, name, updatedAt: new Date().toISOString() }
@@ -739,7 +739,7 @@ export default function App() {
         <div className="notice-backdrop project-save-backdrop"><section className="notice-modal project-dialog" role="dialog" aria-modal="true" aria-labelledby="save-project-title">
           <button type="button" className="photo-modal-close" aria-label="Закрыть" onClick={() => setSaveDialogOpen(false)}>×</button>
           <h2 id="save-project-title">{story.name ? 'Изменить название проекта' : 'Сохранить проект'}</h2>
-          <input className="project-name-input" value={projectName} onChange={(event) => setProjectName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void saveCurrentProject() }} placeholder="Название проекта" maxLength={80} />
+          <input className="project-name-input" value={projectName} onChange={(event) => setProjectName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void saveCurrentProject() }} placeholder="Название проекта" maxLength={40} />
           <div className="project-dialog-actions"><button type="button" className="panel-action save-project-confirm" disabled={!projectName.trim() || savingProject} onClick={() => void saveCurrentProject()}>{savingProject ? 'Сохраняем…' : 'Сохранить'}</button></div>
         </section></div>,
         document.body
