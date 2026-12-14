@@ -203,6 +203,7 @@ export default function App() {
   const [savedProjects, setSavedProjects] = useState<StoryDocument[]>([])
   const [saveDialogOpen, setSaveDialogOpen] = useState(false)
   const [projectName, setProjectName] = useState('')
+  const [savingProject, setSavingProject] = useState(false)
   const [storageReady, setStorageReady] = useState(false)
   const [storageError, setStorageError] = useState<string | null>(null)
   const [activeTool, setActiveTool] = useState('Макеты')
@@ -650,7 +651,8 @@ export default function App() {
 
   async function saveCurrentProject() {
     const name = projectName.trim()
-    if (!name) return
+    if (!name || savingProject) return
+    setSavingProject(true)
     const document: StoryDocument = { ...story, name, updatedAt: new Date().toISOString() }
     try {
       await waitForPhotoAssets()
@@ -663,7 +665,10 @@ export default function App() {
       setStorageError(null)
     } catch (error) {
       console.error('Не удалось сохранить проект:', error)
-      setStorageError('Не удалось сохранить проект. Попробуй ещё раз.')
+      const reason = error instanceof Error ? error.message : String(error)
+      setStorageError(`Не удалось сохранить проект: ${reason}`)
+    } finally {
+      setSavingProject(false)
     }
   }
 
@@ -695,8 +700,8 @@ export default function App() {
         <div className="notice-backdrop"><section className="notice-modal project-dialog" role="dialog" aria-modal="true" aria-labelledby="save-project-title">
           <button type="button" className="photo-modal-close" aria-label="Закрыть" onClick={() => setSaveDialogOpen(false)}>×</button>
           <h2 id="save-project-title">Сохранить проект</h2>
-          <input className="project-name-input" autoFocus value={projectName} onChange={(event) => setProjectName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void saveCurrentProject() }} placeholder="Название проекта" maxLength={80} />
-          <div className="project-dialog-actions"><button className="panel-action" disabled={!projectName.trim()} onClick={() => void saveCurrentProject()}>Сохранить</button></div>
+          <input className="project-name-input" value={projectName} onChange={(event) => setProjectName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void saveCurrentProject() }} placeholder="Название проекта" maxLength={80} />
+          <div className="project-dialog-actions"><button type="button" className="panel-action save-project-confirm" disabled={!projectName.trim() || savingProject} onClick={() => void saveCurrentProject()}>{savingProject ? 'Сохраняем…' : 'Сохранить'}</button></div>
         </section></div>
       )}
       {storageError && <div className="storage-error" role="status">{storageError}<button type="button" onClick={() => setStorageError(null)} aria-label="Закрыть сообщение">×</button></div>}
