@@ -2530,3 +2530,34 @@ button { -webkit-tap-highlight-color: transparent; }
     transition: none;
   }
 }
+
+
+/* Keep photo action labels on one line on tablet and desktop */
+@media (min-width: 701px) {
+  .photo-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .photo-actions > .panel-action {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 0 10px;
+    gap: 7px;
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+    font-size: 11px;
+  }
+
+  .photo-actions > .panel-action svg {
+    flex: 0 0 16px;
+  }
+}
