@@ -1564,7 +1564,7 @@ button { -webkit-tap-highlight-color: transparent; }
     min-height: 0;
     height: auto;
     margin: 0;
-    padding: 0 8px calc(62px + env(safe-area-inset-bottom));
+    padding: 4px 8px 0;
     display: flex;
     flex-direction: column;
     gap: 0;
@@ -1594,11 +1594,8 @@ button { -webkit-tap-highlight-color: transparent; }
   }
 
   .tool-dock {
-    position: fixed;
-    z-index: 100;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    position: relative;
+    z-index: 10;
     display: flex;
     flex: 0 0 auto;
     flex-direction: column-reverse;
@@ -3186,4 +3183,15 @@ button { -webkit-tap-highlight-color: transparent; }
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+
+/* Mobile editor: keep the canvas above the tool rail without overlap. */
+@media (max-width: 700px) {
+  .editor-workspace { padding-bottom: 0; }
+  .canvas-area { flex: 1 1 0; min-height: 0; overflow: hidden; }
+  .canvas-area .story-canvas { height: 100%; max-height: 100%; }
+  .tool-dock { position: relative; right: auto; bottom: auto; left: auto; width: calc(100% + 16px); margin: 0 -8px; padding-bottom: env(safe-area-inset-bottom); }
+  .canvas-area .story-canvas { background: #fff !important; }
+  .canvas-photo-frame, .canvas-photo-viewport { background-color: #fff; }
 }
