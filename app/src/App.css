@@ -1975,3 +1975,37 @@ button { -webkit-tap-highlight-color: transparent; }
     animation: none !important;
   }
 }
+
+
+/* Enforce the agreed three-column mobile controls */
+@media (max-width: 700px) {
+  .layouts-panel,
+  .photos-panel {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .layout-options {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100%;
+  }
+
+  .layout-option {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .photo-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    flex-direction: row !important;
+    width: 100%;
+  }
+
+  .photo-actions > .panel-action {
+    width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
