@@ -2164,3 +2164,19 @@ button { -webkit-tap-highlight-color: transparent; }
     animation-duration: .01ms;
   }
 }
+
+
+/* Keep the three layout presets side by side on tablet and desktop */
+@media (min-width: 701px) {
+  .layouts-panel .layout-options {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .layouts-panel .layout-option {
+    width: 100%;
+    min-width: 0;
+  }
+}
