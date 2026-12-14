@@ -1489,14 +1489,21 @@ button { -webkit-tap-highlight-color: transparent; }
 /* Centered photo actions, ready for additional editor tools */
 .photo-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
-  align-items: center;
-  gap: 10px;
+  align-items: stretch;
+  gap: 8px;
   width: 100%;
 }
 .photo-actions .panel-action {
-  min-width: 104px;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding-inline: 5px;
+  white-space: nowrap;
 }
 .photo-actions .panel-action:disabled {
   opacity: .38;
@@ -1517,9 +1524,10 @@ button { -webkit-tap-highlight-color: transparent; }
     gap: 8px;
   }
   .photo-actions .panel-action {
-    min-width: 88px;
-    min-height: 36px;
-    padding: 0 10px;
+    min-width: 0;
+    min-height: 40px;
+    padding-inline: 4px;
+    font-size: 9px;
   }
 }
 
@@ -1660,9 +1668,10 @@ button { -webkit-tap-highlight-color: transparent; }
   }
 
   .photo-actions .panel-action {
-    min-width: 88px;
-    min-height: 36px;
-    padding: 0 10px;
+    min-width: 0;
+    min-height: 40px;
+    padding-inline: 4px;
+    font-size: 9px;
   }
 
   .layer-control {
