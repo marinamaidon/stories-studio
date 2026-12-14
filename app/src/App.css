@@ -2072,3 +2072,95 @@ button { -webkit-tap-highlight-color: transparent; }
     color: #91877d;
   }
 }
+
+
+/* Approved Safari install instructions: centered, white and compact */
+@media (max-width: 700px) {
+  .install-hint-ios {
+    align-items: center;
+    justify-content: center;
+    padding: 14px 34px 14px 18px;
+    background: #fff;
+    border: 1px solid #e8e5e1;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .install-hint-ios .install-hint-copy {
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+    text-align: center;
+  }
+  .install-hint-ios .install-hint-copy > strong {
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+  }
+  .install-ios-instructions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+  }
+  .install-ios-instructions p {
+    margin: 0;
+    color: #716b65;
+    font-size: 10px;
+    line-height: 1.55;
+    text-align: center;
+  }
+  .install-ios-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 2px 2px;
+    padding: 3px 6px;
+    border: 1px solid #dedbd7;
+    border-radius: 6px;
+    background: #f8f8f7;
+    color: #39332e;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .install-ios-badge svg {
+    display: block;
+    width: 13px;
+    height: 13px;
+    flex: 0 0 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .install-hint-ios .install-hint-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+  }
+  .install-hint-ios {
+    position: relative;
+    animation: install-hint-slide-in .35s cubic-bezier(.2,.75,.25,1) both;
+  }
+  .install-hint-ios.install-hint-exiting {
+    animation: install-hint-slide-right .32s cubic-bezier(.4,0,.8,.4) both;
+    pointer-events: none;
+  }
+}
+@keyframes install-hint-slide-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes install-hint-slide-right {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(110%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .install-hint-ios,
+  .install-hint-ios.install-hint-exiting {
+    animation-duration: .01ms;
+  }
+}
