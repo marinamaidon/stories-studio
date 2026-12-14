@@ -788,7 +788,7 @@ export default function App() {
             <strong>{isSafariInstallHint ? 'Как установить Stories Studio' : 'Stories Studio всегда под рукой'}</strong>
             {isSafariInstallHint ? (
               <div className="install-ios-instructions">
-                <p>Чтобы добавить Stories Studio на главный экран:</p>
+                <p>Чтобы установить Stories Studio на главный экран iPhone:</p>
                 <p>1. Нажми кнопку <span className="install-ios-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>Поделиться</span> в нижней панели Safari.</p>
                 <p>2. В открывшемся меню выбери кнопку <span className="install-ios-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M12 8v8m-4-4h8" /></svg>Добавить на экран Домой</span>.</p>
                 <p>3. Нажми <strong>«Добавить»</strong> в правом верхнем углу.</p>
