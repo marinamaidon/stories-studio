@@ -1,7 +1,7 @@
 import type { StoryDocument } from './model'
 
 const DATABASE_NAME = 'stories-studio'
-const DATABASE_VERSION = 1
+const DATABASE_VERSION = 2
 const PROJECTS_STORE = 'projects'
 const ASSETS_STORE = 'assets'
 const DRAFT_STORE = 'draft'
