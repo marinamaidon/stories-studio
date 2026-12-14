@@ -2664,3 +2664,39 @@ button { -webkit-tap-highlight-color: transparent; }
 .storage-error button { margin-left: auto; border: 0; background: transparent; color: inherit; font-size: 19px; cursor: pointer; }
 .editor-topbar .save-button svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 520px) { .saved-projects-grid { grid-template-columns: 1fr; } .project-dialog { padding: 19px; } .project-dialog-actions { gap: 6px; } .project-dialog-actions .panel-action { padding-inline: 5px; font-size: 11px; } }
+
+
+/* Compact saved-project dropdown */
+.saved-projects-dropdown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 520px);
+  margin-top: 22px;
+}
+.saved-projects-dropdown label {
+  color: #71665d;
+  font-size: 12px;
+}
+.saved-project-select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 38px 0 13px;
+  border: 1px solid var(--studio-button-border);
+  border-radius: 7px;
+  background: #fffdfa;
+  color: var(--studio-brown);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.saved-project-select:focus-visible {
+  outline: 2px solid #9a7963;
+  outline-offset: 2px;
+}
+.saved-project-select option {
+  padding: 9px;
+  background: #fffdfa;
+  color: var(--studio-brown);
+}
