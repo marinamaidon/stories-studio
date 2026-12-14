@@ -171,8 +171,17 @@ export default function App() {
   }, [])
   useEffect(() => {
     const handlePopState = () => {
-      if (window.location.pathname.replace(/\/$/, '') === '/create') setEditorOpen(true)
-      else closeEditor()
+      if (window.location.pathname.replace(/\/$/, '') === '/create') {
+        setEditorOpen(true)
+      } else {
+        draftSessionRef.current += 1
+        void clearDraft().catch((error) => {
+          console.error('Не удалось завершить черновик:', error)
+          setStorageError('Не удалось очистить черновик при выходе из редактора.')
+        })
+        setDraftCandidate(null)
+        setEditorOpen(false)
+      }
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
