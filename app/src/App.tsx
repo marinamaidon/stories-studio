@@ -345,6 +345,10 @@ export default function App() {
       setSelectedLayoutId(layout.id)
       setSelectedLayerId(newPhotos[newPhotos.length - 1]?.id ?? null)
       setLayoutMessage('Добавлены новые ячейки. Макет обновлён для ' + photos.length + ' фотографий.')
+      setEditorOpen(true)
+      setActiveTool('Макеты')
+      if (rejected > 0) setPhotoLimitNotice({ accepted: files.length, rejected })
+  }
 
   function resolvePendingPhotoUpload(action: 'replace' | 'add-cell') {
     if (!pendingPhotoUpload) return
