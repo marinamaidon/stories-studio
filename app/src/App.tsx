@@ -788,7 +788,7 @@ export default function App() {
       setSavedProjects(await listProjects())
       setSaveDialogOpen(false)
       setProjectName('')
-      setSavedNotice(name)
+      setSavedNotice(`Проект «${name}» сохранён`)
       setStorageError(null)
     } catch (error) {
       console.error('Не удалось сохранить проект:', error)
@@ -861,7 +861,7 @@ export default function App() {
         </section></div>,
         document.body
       )}
-      {savedNotice && <div className="save-success-toast" role="status"><span className="save-success-mark">✓</span><span>Проект «{savedNotice}» сохранён</span></div>}
+      {savedNotice && <div className="save-success-toast" role="status"><span className="save-success-mark">✓</span><span>{savedNotice}</span></div>}
       {storageError && <div className="storage-error" role="status">{storageError}<button type="button" onClick={() => setStorageError(null)} aria-label="Закрыть сообщение">×</button></div>}
       {pendingPhotoUpload && (
         <div className="notice-backdrop">
@@ -908,8 +908,8 @@ export default function App() {
             <span className="editor-project-title" title={story.name || 'Новая история'}><span className="project-title-desktop">{(story.name || 'Новая история').length > 20 ? `${(story.name || 'Новая история').slice(0, 20)}…` : (story.name || 'Новая история')}</span><span className="project-title-mobile">{(story.name || 'Новая история').length > 11 ? `${(story.name || 'Новая история').slice(0, 11)}…` : (story.name || 'Новая история')}</span></span>
             <button className="project-toolbar-button" type="button" aria-label="Изменить название проекта" title="Изменить название" onClick={() => { setProjectName(story.name); setSaveDialogOpen(true) }}><span aria-hidden="true">✎</span></button>
             {story.name && <button className="project-toolbar-button project-toolbar-delete" type="button" aria-label="Удалить проект" title="Удалить проект" onClick={() => setDeleteProjectDialogOpen(true)}><EditorIcon name="trash" size={17} /></button>}
-            <button className="download-button" type="button" aria-label="Скачать композицию" title="Скачать PNG" onClick={() => void downloadStory()}><EditorIcon name="download" size={18} /><span>Скачать</span></button>
             <button className="save-button" type="button" aria-label="Сохранить" title="Сохранить" onClick={() => { setProjectName(story.name); setSaveDialogOpen(true) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8" /></svg></button>
+            <button className="download-button" type="button" aria-label="Скачать композицию" title="Скачать PNG" onClick={() => void downloadStory()}><EditorIcon name="download" size={18} /><span>Скачать</span></button>
           </div>
         </header>
 
