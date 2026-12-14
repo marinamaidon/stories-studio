@@ -560,7 +560,8 @@ export default function App() {
             <button type="button" className="photo-modal-close" aria-label="Закрыть" onClick={() => setPhotoLimitNotice(null)}>×</button>
             <h2 id="photo-limit-title">Лимит фотографий</h2>
             <p>Принято фотографий: <strong>{photoLimitNotice.accepted}</strong>.</p>
-            <p>Не загружено: <strong>{photoLimitNotice.rejected}</strong>. Максимум в проекте — 6 фотографий.</p>
+            <p>Не загружено: <strong>{photoLimitNotice.rejected}</strong>.</p>
+            <p>* Максимум в проекте — 6 фотографий.</p>
           </section>
         </div>
       )}
