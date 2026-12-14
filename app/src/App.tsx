@@ -530,8 +530,7 @@ export default function App() {
       <main className="editor">
       {pendingPhotoUpload && (
         <div className="notice-backdrop">
-          <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-capacity-title">
-            <h2 id="photo-capacity-title">Как разместить фотографию?</h2>
+          <section className="notice-modal" role="dialog" aria-modal="true" aria-label="Размещение фотографии">
             <p>Заменить выбранное фото или добавить новую ячейку?</p>
             <div className="photo-capacity-actions">
               {pendingPhotoUpload.files.length === 1 && pendingPhotoUpload.selectedLayerId && story.layers.some((layer) => layer.id === pendingPhotoUpload.selectedLayerId && layer.type === 'photo') && (
