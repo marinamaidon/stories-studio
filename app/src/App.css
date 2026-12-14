@@ -3103,3 +3103,30 @@ button { -webkit-tap-highlight-color: transparent; }
     height: 18px;
   }
 }
+
+
+/* Center the brand over the photo workspace, independently of toolbar actions. */
+.editor-topbar {
+  position: relative;
+}
+.editor-topbar > .brand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-left: 0;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.editor-topbar > .back-button,
+.editor-topbar > .editor-project-controls {
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 700px) {
+  .editor-topbar > .brand {
+    gap: 0;
+  }
+  .editor-topbar > .brand span {
+    display: none;
+  }
+}
