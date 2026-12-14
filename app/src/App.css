@@ -1522,3 +1522,51 @@ button { -webkit-tap-highlight-color: transparent; }
     padding: 0 10px;
   }
 }
+
+
+/* Keep all editor sections in one horizontal toolbar on desktop and tablet */
+@media (min-width: 701px) {
+  .tool-dock {
+    position: relative;
+    display: flex;
+    flex: 0 1 clamp(320px, 42vw, 560px);
+    flex-direction: column;
+    width: clamp(320px, 42vw, 560px);
+    align-self: stretch;
+    gap: 8px;
+  }
+
+  .tool-tabs {
+    display: flex;
+    flex: 0 0 68px;
+    flex-direction: row;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .tool-tab {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 68px;
+    border-right: 1px solid #eee8e0;
+    border-bottom: 0;
+  }
+
+  .tool-tab:last-child {
+    border-right: 0;
+  }
+
+  .tool-panel {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    max-height: 100%;
+    box-shadow: none;
+  }
+}
