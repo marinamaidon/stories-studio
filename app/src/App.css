@@ -1455,3 +1455,30 @@ button { -webkit-tap-highlight-color: transparent; }
     font-size: 10px;
   }
 }
+
+
+/* Fit all six photo thumbnails in one row on mobile */
+@media (max-width: 700px) {
+  .photo-library {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    width: 100%;
+    overflow: hidden;
+    padding: 2px 0 4px;
+  }
+
+  .photo-library-item {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    padding: 2px;
+  }
+
+  .photo-library-item img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+}
