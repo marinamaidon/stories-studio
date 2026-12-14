@@ -2275,3 +2275,41 @@ button { -webkit-tap-highlight-color: transparent; }
 .notice-modal:has(.photo-capacity-actions) h2 {
   margin-bottom: 10px;
 }
+
+
+/* Photo deletion dialog: aligned choices and a small close control */
+.photo-delete-modal {
+  position: relative;
+  padding-top: 24px;
+}
+.photo-delete-modal h2 {
+  margin: 0;
+  padding-right: 22px;
+}
+.photo-modal-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #82776e;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+.photo-delete-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  margin-top: 20px;
+}
+.photo-delete-actions .panel-action {
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 10px;
+  text-align: center;
+}
