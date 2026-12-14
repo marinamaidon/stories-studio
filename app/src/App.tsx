@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Canvas from './editor/Canvas'
 import { createEmptyStoryDocument, createId } from './editor/model'
 import { getPhotoAssetUrl, registerPhotoAsset, restorePhotoAssets, waitForPhotoAssets } from './editor/photoAssets'
@@ -696,13 +697,14 @@ export default function App() {
           <div className="project-dialog-actions"><button className="panel-action" onClick={restoreDraft}>Восстановить</button><button className="panel-action" onClick={discardDraft}>Удалить черновик</button></div>
         </section></div>
       )}
-      {saveDialogOpen && (
-        <div className="notice-backdrop"><section className="notice-modal project-dialog" role="dialog" aria-modal="true" aria-labelledby="save-project-title">
+      {saveDialogOpen && createPortal(
+        <div className="notice-backdrop project-save-backdrop"><section className="notice-modal project-dialog" role="dialog" aria-modal="true" aria-labelledby="save-project-title">
           <button type="button" className="photo-modal-close" aria-label="Закрыть" onClick={() => setSaveDialogOpen(false)}>×</button>
           <h2 id="save-project-title">Сохранить проект</h2>
           <input className="project-name-input" value={projectName} onChange={(event) => setProjectName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void saveCurrentProject() }} placeholder="Название проекта" maxLength={80} />
           <div className="project-dialog-actions"><button type="button" className="panel-action save-project-confirm" disabled={!projectName.trim() || savingProject} onClick={() => void saveCurrentProject()}>{savingProject ? 'Сохраняем…' : 'Сохранить'}</button></div>
-        </section></div>
+        </section></div>,
+        document.body
       )}
       {storageError && <div className="storage-error" role="status">{storageError}<button type="button" onClick={() => setStorageError(null)} aria-label="Закрыть сообщение">×</button></div>}
       {pendingPhotoUpload && (
@@ -776,7 +778,7 @@ export default function App() {
                   const url = getPhotoAssetUrl(layer.assetId)
                   const linkedCell = story.cells?.find((cell) => cell.id === layer.cellId)
                   const frameTransform = linkedCell
-                    ? { x: linkedCell.x * story.canvas.width, y: linkedCell.y * story.canvas.height, width: linkedCell.width * story.canvas.width, height: linkedCell.height * story.canvas.height, rotation: layer.transform.rotation, opacity: layer.transform.opacity }
+                    ? layer.frameOverride ?? { x: linkedCell.x * story.canvas.width, y: linkedCell.y * story.canvas.height, width: linkedCell.width * story.canvas.width, height: linkedCell.height * story.canvas.height, rotation: layer.transform.rotation, opacity: layer.transform.opacity }
                     : layer.transform
                   return url && layer.visible ? <div
                     key={layer.id}
@@ -865,8 +867,8 @@ export default function App() {
                                 updatedAt: new Date().toISOString(),
                                 layers: current.layers.map((item) => {
                                   if (item.type !== 'photo') return item
-                                  if (item.id === layer.id) return { ...item, cellId: targetCell.id }
-                                  if (item.id === targetLayer?.id) return { ...item, cellId: layer.cellId }
+                                  if (item.id === layer.id) return { ...item, cellId: targetCell.id, frameOverride: undefined }
+                                  if (item.id === targetLayer?.id) return { ...item, cellId: layer.cellId, frameOverride: undefined }
                                   return item
                                 }),
                               }
