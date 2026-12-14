@@ -205,7 +205,13 @@ export default function App() {
   const [saveDialogOpen, setSaveDialogOpen] = useState(false)
   const [projectName, setProjectName] = useState('')
   const [savingProject, setSavingProject] = useState(false)
+  const [savedNotice, setSavedNotice] = useState<string | null>(null)
   const [storageReady, setStorageReady] = useState(false)
+  useEffect(() => {
+    if (!savedNotice) return
+    const timeout = window.setTimeout(() => setSavedNotice(null), 2600)
+    return () => window.clearTimeout(timeout)
+  }, [savedNotice])
   const [storageError, setStorageError] = useState<string | null>(null)
   const [activeTool, setActiveTool] = useState('Макеты')
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false)
@@ -664,6 +670,7 @@ export default function App() {
       setSavedProjects(await listProjects())
       setSaveDialogOpen(false)
       setProjectName('')
+      setSavedNotice(name)
       setStorageError(null)
     } catch (error) {
       console.error('Не удалось сохранить проект:', error)
@@ -707,6 +714,7 @@ export default function App() {
         </section></div>,
         document.body
       )}
+      {savedNotice && <div className="save-success-toast" role="status"><span className="save-success-mark">✓</span><span>Проект «{savedNotice}» сохранён</span></div>}
       {storageError && <div className="storage-error" role="status">{storageError}<button type="button" onClick={() => setStorageError(null)} aria-label="Закрыть сообщение">×</button></div>}
       {pendingPhotoUpload && (
         <div className="notice-backdrop">
@@ -755,6 +763,7 @@ export default function App() {
         <div className="editor-workspace">
           <div className="canvas-area">
             <Canvas settings={story.canvas}>
+              <div className="canvas-project-name">{story.name || 'Новая история'}</div>
               {story.cells?.map((cell) => (
                 <div
                   key={cell.id}
@@ -1243,7 +1252,7 @@ export default function App() {
               const projectId = event.target.value
               if (projectId) void openSavedProject(projectId)
             }}>
-              <option value="" disabled>Выбери проект...</option>
+              <option value="" disabled hidden>Выбери проект...</option>
               {savedProjects.map((project) => (
                 <option key={project.id} value={project.id}>
                   {(project.name || 'Без названия') + ' · ' + formatProjectDate(project.updatedAt || project.createdAt)}
