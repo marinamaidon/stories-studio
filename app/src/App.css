@@ -1910,3 +1910,18 @@ button { -webkit-tap-highlight-color: transparent; }
     height: 24px;
   }
 }
+
+
+/* Place the decorative collage directly below the upload note on web */
+@media (min-width: 701px) {
+  .home-moodboard {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 238px;
+    height: 194px;
+    margin: 18px auto 26px;
+    transform: none;
+    transform-origin: center top;
+  }
+}
