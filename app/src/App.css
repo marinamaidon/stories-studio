@@ -2546,3 +2546,43 @@ button { -webkit-tap-highlight-color: transparent; }
 .panel-action {
   display: inline-flex;
 }
+
+
+/* Unified horizontal actions in add-photo and delete-photo dialogs */
+.photo-upload-modal .photo-capacity-actions,
+.photo-delete-modal .photo-delete-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 8px;
+  width: 100%;
+}
+.photo-upload-modal .photo-capacity-actions .panel-action,
+.photo-delete-modal .photo-delete-actions .panel-action {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 0;
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 8px;
+  border: 1px solid var(--studio-brown);
+  border-radius: 6px;
+  background: var(--studio-brown);
+  color: #fffdfa;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.photo-upload-modal .photo-capacity-actions .panel-action:hover:not(:disabled),
+.photo-delete-modal .photo-delete-actions .panel-action:hover:not(:disabled) {
+  border-color: var(--studio-brown-hover);
+  background: var(--studio-brown-hover);
+  color: #fffdfa;
+}
