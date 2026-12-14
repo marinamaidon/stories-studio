@@ -1,6 +1,6 @@
 export type CanvasFormat = 'story' | 'portrait' | 'square'
 
-export const FRAME_BACKGROUND = '#b9aa98'
+export const FRAME_BACKGROUND = '#ffffff'
 
 export function createId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
