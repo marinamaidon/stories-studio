@@ -181,6 +181,7 @@ export default function App() {
   const [layoutPadding, setLayoutPadding] = useState(16)
   const [layoutRadius, setLayoutRadius] = useState(0)
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
+  const [pendingPhotoUpload, setPendingPhotoUpload] = useState<{ file: File; selectedLayerId: string | null } | null>(null)
   const [photoDimensions, setPhotoDimensions] = useState<Record<string, { width: number; height: number }>>({})
   const photoUploadMode = useRef<'add' | 'replace'>('add')
   const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; maxPanX: number; maxPanY: number; frameWidth: number; frameHeight: number; hasMoved: boolean } | null>(null)
@@ -211,6 +212,12 @@ export default function App() {
     const hasExistingCells = (story.cells?.length ?? 0) > 0
     const occupiedCellIds = new Set(story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo').map((layer) => layer.cellId).filter(Boolean))
     const freeCells = (story.cells ?? []).filter((cell) => !occupiedCellIds.has(cell.id))
+    const currentPhotoCount = story.layers.filter((layer) => layer.type === 'photo').length
+    if (photoUploadMode.current === 'add' && hasExistingCells && freeCells.length === 0 && currentPhotoCount < 6 && files.length === 1) {
+      setPendingPhotoUpload({ file: files[0], selectedLayerId })
+      event.target.value = ''
+      return
+    }
     const availableSlots = hasExistingCells ? freeCells.length : Math.max(0, 6 - story.layers.filter((layer) => layer.type === 'photo').length)
     const acceptedFiles = files.slice(0, availableSlots)
     const rejectedCount = files.length - acceptedFiles.length
@@ -301,6 +308,54 @@ export default function App() {
       setActiveTool('Макеты')
     }
     event.target.value = ''
+  }
+
+  function resolvePendingPhotoUpload(action: 'replace' | 'add-cell') {
+    if (!pendingPhotoUpload) return
+    const { file, selectedLayerId: targetLayerId } = pendingPhotoUpload
+    const targetPhoto = story.layers.find((layer): layer is PhotoLayer => layer.id === targetLayerId && layer.type === 'photo')
+    if (action === 'replace' && targetPhoto) {
+      const { id: assetId } = registerPhotoAsset(file)
+      setStory((current) => ({
+        ...current,
+        updatedAt: new Date().toISOString(),
+        layers: current.layers.map((layer) => layer.id === targetPhoto.id && layer.type === 'photo'
+          ? { ...layer, name: file.name, assetId, fit: 'cover', zoom: 1, panX: 0, panY: 0, imageRotation: 0 }
+          : layer),
+      }))
+      setPhotoDimensions((current) => { const next = { ...current }; delete next[targetPhoto.id]; return next })
+      setLayoutMessage('Выбранная фотография заменена.')
+      setSelectedLayerId(targetPhoto.id)
+    } else if (action === 'add-cell') {
+      const { id: assetId } = registerPhotoAsset(file)
+      const newPhoto: PhotoLayer = {
+        id: createId(), type: 'photo', name: file.name, assetId, fit: 'cover',
+        cropX: 50, cropY: 50, visible: true, locked: false,
+        transform: { x: 0, y: 0, width: storyCanvas.width, height: storyCanvas.height, rotation: 0, opacity: 1 },
+      }
+      const photos = [...story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo'), newPhoto]
+      const layout = photoLayouts(photos.length)[0]
+      const cells = createSpacedCells(layout, story, layoutGap, layoutPadding, layoutRadius)
+      setStory((current) => ({
+        ...current,
+        updatedAt: new Date().toISOString(),
+        layoutId: layout.id,
+        cells,
+        layers: [...current.layers.filter((layer) => layer.type !== 'photo'), ...photos.map((photo, index) => {
+          const cell = cells[index]
+          return {
+            ...photo, cellId: cell.id, fit: 'cover' as const, zoom: 1, panX: 0, panY: 0, imageRotation: 0,
+            transform: { ...photo.transform, x: cell.x * current.canvas.width, y: cell.y * current.canvas.height, width: cell.width * current.canvas.width, height: cell.height * current.canvas.height },
+          }
+        })],
+      }))
+      setSelectedLayoutId(layout.id)
+      setSelectedLayerId(newPhoto.id)
+      setLayoutMessage('Добавлена новая ячейка. Макет обновлён для ' + photos.length + ' фотографий.')
+    }
+    setPendingPhotoUpload(null)
+    setEditorOpen(true)
+    setActiveTool('Макеты')
   }
 
   function createSpacedCells(layout: ReturnType<typeof photoLayouts>[number], current: StoryDocument, gap: number, padding: number, radius: number) {
@@ -416,6 +471,19 @@ export default function App() {
   if (editorOpen) {
     return (
       <main className="editor">
+      {pendingPhotoUpload && (
+        <div className="notice-backdrop">
+          <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-capacity-title">
+            <h2 id="photo-capacity-title">Все ячейки заполнены</h2>
+            <p>В проекте можно разместить до 6 фотографий. Что сделать с новым снимком?</p>
+            {pendingPhotoUpload.selectedLayerId && story.layers.some((layer) => layer.id === pendingPhotoUpload.selectedLayerId && layer.type === 'photo') && (
+              <button className="panel-action" onClick={() => resolvePendingPhotoUpload('replace')}>Заменить выделенное фото</button>
+            )}
+            <button className="panel-action" onClick={() => resolvePendingPhotoUpload('add-cell')}>Добавить ячейку</button>
+            <button className="panel-action" onClick={() => setPendingPhotoUpload(null)}>Отмена</button>
+          </section>
+        </div>
+      )}
       {photoLimitNotice && (
         <div className="notice-backdrop">
           <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-limit-title">
