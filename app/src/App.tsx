@@ -158,6 +158,26 @@ export default function App() {
     }
   }, [])
   useEffect(() => {
+    const handlePopState = () => setEditorOpen(window.location.pathname.replace(/\/$/, '') === '/create')
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  function openEditor() {
+    if (window.location.pathname.replace(/\/$/, '') !== '/create') {
+      window.history.pushState({}, '', '/create')
+    }
+    setEditorOpen(true)
+  }
+
+  function closeEditor() {
+    if (window.location.pathname.replace(/\/$/, '') === '/create') {
+      window.history.pushState({}, '', '/')
+    }
+    setEditorOpen(false)
+  }
+
+  useEffect(() => {
     if (!editorOpen) return
     const html = document.documentElement
     const body = document.body
