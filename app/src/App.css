@@ -1925,3 +1925,53 @@ button { -webkit-tap-highlight-color: transparent; }
     transform-origin: center top;
   }
 }
+
+
+/* Gentle independent motion for the mobile homepage collage */
+@keyframes mobile-collage-palette {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-7deg); }
+  50% { transform: translate3d(-2px, 2px, 0) rotate(-5.5deg); }
+}
+@keyframes mobile-collage-photo-main {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(8deg); }
+  50% { transform: translate3d(1px, -3px, 0) rotate(9.5deg); }
+}
+@keyframes mobile-collage-photo-small {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(9deg); }
+  50% { transform: translate3d(-2px, -2px, 0) rotate(7deg); }
+}
+@keyframes mobile-collage-tape-one {
+  0%, 100% { transform: rotate(-13deg); }
+  50% { transform: rotate(-10deg); }
+}
+@keyframes mobile-collage-tape-two {
+  0%, 100% { transform: rotate(24deg); }
+  50% { transform: rotate(21deg); }
+}
+@media (max-width: 700px) {
+  .home-moodboard .moodboard-palette {
+    animation: mobile-collage-palette 7s ease-in-out infinite;
+  }
+  .home-moodboard .moodboard-photo-main {
+    animation: mobile-collage-photo-main 6s ease-in-out infinite;
+  }
+  .home-moodboard .moodboard-photo-small {
+    animation: mobile-collage-photo-small 5.5s ease-in-out infinite;
+  }
+  .home-moodboard .moodboard-tape-one {
+    animation: mobile-collage-tape-one 8s ease-in-out infinite;
+  }
+  .home-moodboard .moodboard-tape-two {
+    animation: mobile-collage-tape-two 9s ease-in-out infinite;
+  }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .home-moodboard,
+  .home-moodboard .moodboard-palette,
+  .home-moodboard .moodboard-photo-main,
+  .home-moodboard .moodboard-photo-small,
+  .home-moodboard .moodboard-tape-one,
+  .home-moodboard .moodboard-tape-two {
+    animation: none !important;
+  }
+}
