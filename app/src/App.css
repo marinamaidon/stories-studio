@@ -71,6 +71,13 @@ button { -webkit-tap-highlight-color: transparent; }
   .install-hint { display: flex; align-items: flex-start; gap: 12px; margin: 14px 0 -36px; padding: 12px 13px; border: 1px solid #d9cbbd; border-radius: 3px; background: #eee7df; color: #39332e; }
   .install-hint-copy { display: flex; flex: 1; flex-direction: column; gap: 5px; }
   .install-hint-copy strong { font-size: 11px; font-weight: 800; }
+  .install-hint-ios { align-items: flex-start; border: 1px solid #e5e5e7; border-radius: 18px; background: rgba(255,255,255,.96); color: #242428; box-shadow: 0 5px 18px rgba(30,30,35,.09); }
+  .install-hint-ios .install-hint-copy strong { color: #242428; font-size: 12px; }
+  .install-ios-actions { display: flex; gap: 8px; width: 100%; margin: 4px 0; }
+  .install-ios-button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 36px; padding: 6px 8px; border: 1px solid #dedee2; border-radius: 10px; background: #f7f7f9; color: #55555d; font: inherit; font-size: 10px; font-weight: 600; }
+  .install-ios-button.active { border-color: #b7c8e8; background: #edf3ff; color: #2459a6; }
+  .install-ios-button svg { display: block; flex: 0 0 17px; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .install-hint-ios .install-hint-copy > span { color: #686870; font-size: 10px; line-height: 1.45; }
   .install-hint-copy > span { color: #71665d; font-size: 10px; line-height: 1.5; }
   .install-hint-close { flex: 0 0 24px; width: 24px; height: 24px; margin: -4px -5px 0 0; border: 0; background: transparent; color: #71665d; cursor: pointer; font-size: 20px; line-height: 1; }
   .edition { font-size: 7px; }
