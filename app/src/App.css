@@ -3130,3 +3130,14 @@ button { -webkit-tap-highlight-color: transparent; }
     display: none;
   }
 }
+
+
+/* Keep back navigation on the left; project actions stay grouped on the right. */
+.editor-topbar > .back-button {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 42px;
+}
+.editor-topbar > .editor-project-controls {
+  margin-left: auto;
+}
