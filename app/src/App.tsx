@@ -188,7 +188,7 @@ export default function App() {
   const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; maxPanX: number; maxPanY: number; frameWidth: number; frameHeight: number; hasMoved: boolean } | null>(null)
   const activePointers = useRef(new Map<number, { x: number; y: number; layerId: string }>())
   const pinchState = useRef<{ layerId: string; pointerIds: [number, number]; startDistance: number; startZoom: number } | null>(null)
-  const resizeState = useRef<{ layerId: string; corner: 'nw' | 'ne' | 'sw' | 'se'; pointerX: number; pointerY: number; start: PhotoLayer['transform']; canvasWidth: number; canvasHeight: number } | null>(null)
+  const resizeState = useRef<{ layerId: string; corner: 'nw' | 'ne' | 'sw' | 'se'; pointerX: number; pointerY: number; start: PhotoLayer['transform']; startZoom: number; canvasWidth: number; canvasHeight: number } | null>(null)
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
@@ -794,7 +794,7 @@ export default function App() {
                           event.stopPropagation()
                           const bounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
                           if (!bounds) return
-                          resizeState.current = { layerId: layer.id, corner, pointerX: event.clientX, pointerY: event.clientY, start: { ...frameTransform }, canvasWidth: bounds.width, canvasHeight: bounds.height }
+                          resizeState.current = { layerId: layer.id, corner, pointerX: event.clientX, pointerY: event.clientY, start: { ...frameTransform }, startZoom: layer.zoom ?? 1, canvasWidth: bounds.width, canvasHeight: bounds.height }
                           event.currentTarget.setPointerCapture(event.pointerId)
                         }}
                         onPointerMove={(event) => {
@@ -825,14 +825,16 @@ export default function App() {
                           setStory((current) => ({
                             ...current,
                             updatedAt: new Date().toISOString(),
-                            cells: layer.cellId
-                              ? current.cells?.map((cell) => cell.id === layer.cellId
-                                ? { ...cell, x: x / current.canvas.width, y: y / current.canvas.height, width: width / current.canvas.width, height: height / current.canvas.height }
-                                : cell)
-                              : current.cells,
-                            layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' && !item.cellId
-                              ? { ...item, transform: { ...start, x, y, width, height } }
-                              : item),
+                            // В сетке изменяем масштаб фотографии внутри ячейки, не геометрию самой ячейки.
+                            layers: current.layers.map((item) => {
+                              if (item.id !== layer.id || item.type !== 'photo') return item
+                              if (item.cellId) {
+                                const scaleX = width / Math.max(1, start.width)
+                                const scaleY = height / Math.max(1, start.height)
+                                return { ...item, zoom: Math.max(0.1, resize.startZoom * Math.max(scaleX, scaleY)) }
+                              }
+                              return { ...item, transform: { ...start, x, y, width, height } }
+                            }),
                           }))
                         }}
                         onPointerUp={(event) => {
