@@ -2814,3 +2814,67 @@ button { -webkit-tap-highlight-color: transparent; }
   width: min(100%, 360px);
   max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
 }
+
+
+/* Project title sits above the photo composition without blocking editing. */
+.canvas-project-name {
+  position: absolute;
+  z-index: 30;
+  top: 10px;
+  left: 50%;
+  max-width: calc(100% - 24px);
+  padding: 5px 11px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .48);
+  border-radius: 5px;
+  background: rgba(38, 31, 26, .58);
+  color: #fffdfa;
+  font-size: clamp(10px, 1.2vw, 14px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Brief confirmation after a project is safely stored. */
+.save-success-toast {
+  position: fixed;
+  z-index: 2200;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: max-content;
+  max-width: calc(100% - 28px);
+  box-sizing: border-box;
+  padding: 11px 16px;
+  border: 1px solid #c9b9a8;
+  border-radius: 9px;
+  background: #faf8f4;
+  color: #49372d;
+  box-shadow: 0 8px 28px rgba(49, 37, 28, .14);
+  font-size: 13px;
+  line-height: 1.35;
+  animation: save-toast-in .2s ease-out both;
+  transform: translateX(-50%);
+}
+.save-success-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 21px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #49372d;
+  color: #fffdfa;
+  font-size: 13px;
+  font-weight: 700;
+}
+@keyframes save-toast-in {
+  from { opacity: 0; translate: 0 -7px; }
+  to { opacity: 1; translate: 0 0; }
+}
