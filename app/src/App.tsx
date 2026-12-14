@@ -551,17 +551,24 @@ export default function App() {
             },
           }
         }
-        const width = Math.min(layer.transform.width, nextSize.width)
-        const height = Math.min(layer.transform.height, nextSize.height)
+        const width = layer.transform.width
+        const height = layer.transform.height
+        const scaleX = nextSize.width / current.canvas.width
+        const scaleY = nextSize.height / current.canvas.height
         return {
           ...layer,
           transform: {
             ...layer.transform,
             x: Math.max(0, Math.min(nextSize.width - width, layer.transform.x)),
             y: Math.max(0, Math.min(nextSize.height - height, layer.transform.y)),
-            width,
-            height,
           },
+          frameOverride: layer.frameOverride ? {
+            ...layer.frameOverride,
+            x: layer.frameOverride.x * scaleX,
+            y: layer.frameOverride.y * scaleY,
+            width: layer.frameOverride.width * scaleX,
+            height: layer.frameOverride.height * scaleY,
+          } : undefined,
         }
       }),
     }))
