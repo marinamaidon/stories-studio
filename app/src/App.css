@@ -2371,3 +2371,10 @@ button { -webkit-tap-highlight-color: transparent; }
   background: transparent;
   color: #39332e;
 }
+
+
+/* Keep both deletion choices visibly styled */
+.photo-delete-modal .photo-delete-actions .panel-action:last-child {
+  background: #39332e;
+  color: #fffdfa;
+}
