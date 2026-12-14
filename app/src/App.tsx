@@ -474,13 +474,15 @@ export default function App() {
       {pendingPhotoUpload && (
         <div className="notice-backdrop">
           <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-capacity-title">
-            <h2 id="photo-capacity-title">Все ячейки заполнены</h2>
-            <p>В проекте можно разместить до 6 фотографий. Что сделать с новым снимком?</p>
-            {pendingPhotoUpload.selectedLayerId && story.layers.some((layer) => layer.id === pendingPhotoUpload.selectedLayerId && layer.type === 'photo') && (
-              <button className="panel-action" onClick={() => resolvePendingPhotoUpload('replace')}>Заменить выделенное фото</button>
-            )}
-            <button className="panel-action" onClick={() => resolvePendingPhotoUpload('add-cell')}>Добавить ячейку</button>
-            <button className="panel-action" onClick={() => setPendingPhotoUpload(null)}>Отмена</button>
+            <h2 id="photo-capacity-title">Нет свободных ячеек</h2>
+            <p>Все ячейки текущего макета заняты. Выбери, как разместить новую фотографию. Максимум — 6 фото.</p>
+            <div className="photo-capacity-actions">
+              {pendingPhotoUpload.selectedLayerId && story.layers.some((layer) => layer.id === pendingPhotoUpload.selectedLayerId && layer.type === 'photo') && (
+                <button className="panel-action" onClick={() => resolvePendingPhotoUpload('replace')}>Заменить выбранное фото</button>
+              )}
+              <button className="panel-action" onClick={() => resolvePendingPhotoUpload('add-cell')}>Добавить ячейку</button>
+              <button className="panel-action" onClick={() => setPendingPhotoUpload(null)}>Отмена</button>
+            </div>
           </section>
         </div>
       )}
