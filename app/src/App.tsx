@@ -685,6 +685,7 @@ export default function App() {
   async function confirmProjectDeletion() {
     try {
       await deleteProject(story.id)
+      await clearDraft()
       setSavedProjects(await listProjects())
       setDeleteProjectDialogOpen(false)
       setStory(createEmptyStoryDocument())
