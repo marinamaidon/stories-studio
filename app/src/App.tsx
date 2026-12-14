@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Canvas from './editor/Canvas'
 import { createEmptyStoryDocument, createId } from './editor/model'
 import { getPhotoAssetUrl, registerPhotoAsset } from './editor/photoAssets'
-import type { CanvasCell, CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
+import type { CanvasCell, CanvasFormat, CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
 import './App.css'
 
 const tools = ['Макеты', 'Фото', 'Текст', 'Слои', 'Фон']
@@ -421,6 +421,37 @@ export default function App() {
         }),
       }
     })
+  }
+
+  function changeCanvasFormat(format: CanvasFormat) {
+    const dimensions: Record<CanvasFormat, { width: number; height: number }> = {
+      story: { width: 1080, height: 1920 },
+      portrait: { width: 1080, height: 1350 },
+      square: { width: 1080, height: 1080 },
+    }
+    const nextSize = dimensions[format]
+    setStory((current) => {
+      const scaleX = nextSize.width / current.canvas.width
+      const scaleY = nextSize.height / current.canvas.height
+      return {
+        ...current,
+        updatedAt: new Date().toISOString(),
+        canvas: { ...current.canvas, format, ...nextSize },
+        layers: current.layers.map((layer) => {
+          if (layer.type !== 'photo') return layer
+          const cell = current.cells?.find((item) => item.id === layer.cellId)
+          return {
+            ...layer,
+            transform: cell
+              ? { ...layer.transform, x: cell.x * nextSize.width, y: cell.y * nextSize.height, width: cell.width * nextSize.width, height: cell.height * nextSize.height }
+              : { ...layer.transform, x: layer.transform.x * scaleX, y: layer.transform.y * scaleY, width: layer.transform.width * scaleX, height: layer.transform.height * scaleY },
+            panX: (layer.panX ?? 0) * scaleX,
+            panY: (layer.panY ?? 0) * scaleY,
+          }
+        }),
+      }
+    })
+    setGridEditMode(false)
   }
 
   function applyPhotoLayout(layoutId: string) {
@@ -937,6 +968,14 @@ export default function App() {
 
                   <strong>Макеты · {story.layers.filter((layer) => layer.type === 'photo').length} / 6 фото</strong>
                   <span>{layoutMessage}</span>
+                  <div className="canvas-format-control">
+                    <label htmlFor="canvas-format">Формат холста</label>
+                    <select id="canvas-format" value={story.canvas.format} onChange={(event) => changeCanvasFormat(event.target.value as CanvasFormat)}>
+                      <option value="story">История · 9:16</option>
+                      <option value="portrait">Портрет · 4:5</option>
+                      <option value="square">Квадрат · 1:1</option>
+                    </select>
+                  </div>
                   <div className="layout-options">
                     {photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length).map((layout) => (
                       <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
