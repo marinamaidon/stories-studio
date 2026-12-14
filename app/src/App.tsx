@@ -747,10 +747,6 @@ export default function App() {
   return (
     <main className="home">
       <header className="topbar">
-        <a className="brand" href="./" aria-label="Stories Studio">
-          <img src="./favicon.svg" alt="" />
-          <span>Stories Studio</span>
-        </a>
         <span className="edition">YOUR CREATIVE SPACE</span>
       </header>
 
@@ -765,6 +761,10 @@ export default function App() {
           Добавить фотографии
         </button>
         <p className="upload-note">Не более 6*</p>
+        <a className="home-brand-under-upload" href="./" aria-label="Stories Studio">
+          <img src="./favicon.svg" alt="" />
+          <span>Stories Studio</span>
+        </a>
       </section>
 
       <aside className="home-moodboard" aria-label="Декоративный фотоколлаж">
