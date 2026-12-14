@@ -54,6 +54,8 @@ export interface PhotoLayer extends BaseLayer {
   panX?: number
   panY?: number
   imageRotation?: number
+  // Независимый размер рамки фотографии внутри сетки.
+  frameOverride?: LayerTransform
   // Не задано — фотография свободно размещена на холсте.
   cellId?: string
 }
