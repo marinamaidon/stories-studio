@@ -182,6 +182,7 @@ export default function App() {
   const [layoutRadius, setLayoutRadius] = useState(0)
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
   const [photoDimensions, setPhotoDimensions] = useState<Record<string, { width: number; height: number }>>({})
+  const photoUploadMode = useRef<'add' | 'replace'>('add')
   const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; maxPanX: number; maxPanY: number; frameWidth: number; frameHeight: number; hasMoved: boolean } | null>(null)
   const activePointers = useRef(new Map<number, { x: number; y: number; layerId: string }>())
   const pinchState = useRef<{ layerId: string; pointerIds: [number, number]; startDistance: number; startZoom: number } | null>(null)
@@ -190,7 +191,7 @@ export default function App() {
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
     const selectedPhoto = story.layers.find((layer): layer is PhotoLayer => layer.id === selectedLayerId && layer.type === 'photo')
-    if (selectedPhoto && files.length === 1) {
+    if (photoUploadMode.current === 'replace' && selectedPhoto && files.length === 1) {
       const { id: assetId } = registerPhotoAsset(files[0])
       setStory((current) => ({
         ...current,
@@ -203,8 +204,10 @@ export default function App() {
       setLayoutMessage('Фотография в выбранной ячейке заменена. Остальные ячейки не изменены.')
       setEditorOpen(true)
       event.target.value = ''
+      photoUploadMode.current = 'add'
       return
     }
+    photoUploadMode.current = 'add'
     const hasExistingCells = (story.cells?.length ?? 0) > 0
     const occupiedCellIds = new Set(story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo').map((layer) => layer.cellId).filter(Boolean))
     const freeCells = (story.cells ?? []).filter((cell) => !occupiedCellIds.has(cell.id))
@@ -782,9 +785,10 @@ export default function App() {
                 <div className="photos-panel">
                   <div className="photos-panel-heading"><div><strong>Фото · {story.layers.filter((layer) => layer.type === 'photo').length} / 6</strong><span>{selectedLayerId ? 'Выбранное фото можно повернуть или удалить.' : 'Выбери фотографию на холсте.'}</span></div></div>
                   <div className="photo-actions">
-                    <button className="panel-action" disabled={story.layers.filter((layer) => layer.type === 'photo').length >= 6 && !story.layers.some((layer) => layer.id === selectedLayerId && layer.type === 'photo')} onClick={() => fileInput.current?.click()}><EditorIcon name="plus" size={16} />{story.layers.some((layer) => layer.id === selectedLayerId && layer.type === 'photo') ? 'Заменить' : 'Добавить'}</button>
-                    <button className="panel-action" disabled={!story.layers.some((layer) => layer.id === selectedLayerId && layer.type === 'photo')} onClick={removeSelectedPhoto}><EditorIcon name="trash" size={16} />Удалить</button>
+                    <button className="panel-action" disabled={story.layers.filter((layer) => layer.type === 'photo').length >= 6} onClick={() => { photoUploadMode.current = 'add'; fileInput.current?.click() }}><EditorIcon name="plus" size={16} />Добавить</button>
+                    <button className="panel-action" disabled={!story.layers.some((layer) => layer.id === selectedLayerId && layer.type === 'photo')} onClick={() => { photoUploadMode.current = 'replace'; fileInput.current?.click() }}><EditorIcon name="image" size={16} />Заменить</button>
                     <button className="panel-action" disabled={!story.layers.some((layer) => layer.id === selectedLayerId && layer.type === 'photo')} onClick={rotateSelectedPhoto}><EditorIcon name="rotate-cw" size={16} />Повернуть</button>
+                    <button className="panel-action" disabled={!story.layers.some((layer) => layer.id === selectedLayerId && layer.type === 'photo')} onClick={removeSelectedPhoto}><EditorIcon name="trash" size={16} />Удалить</button>
                   </div>
                 </div>
               )}
