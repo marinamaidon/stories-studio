@@ -253,7 +253,7 @@ export default function App() {
   const photoUploadMode = useRef<'add' | 'replace'>('add')
   const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; maxPanX: number; maxPanY: number; frameWidth: number; frameHeight: number; hasMoved: boolean } | null>(null)
   const activePointers = useRef(new Map<number, { x: number; y: number; layerId: string }>())
-  const pinchState = useRef<{ layerId: string; pointerIds: [number, number]; startDistance: number; startZoom: number } | null>(null)
+  const pinchState = useRef<{ layerId: string; pointerIds: [number, number]; startDistance: number; startAngle: number; startZoom: number; startRotation: number } | null>(null)
   const resizeState = useRef<{ layerId: string; corner: 'nw' | 'ne' | 'sw' | 'se'; pointerX: number; pointerY: number; start: PhotoLayer['transform']; startZoom: number; canvasWidth: number; canvasHeight: number } | null>(null)
 
   useEffect(() => {
@@ -986,7 +986,7 @@ export default function App() {
                       const entries = Array.from(activePointers.current.entries()).filter(([, pointer]) => pointer.layerId === layer.id).slice(-2)
                       if (entries.length >= 2) {
                         const [first, second] = entries.map((entry) => entry[1])
-                        pinchState.current = { layerId: layer.id, pointerIds: [entries[0][0], entries[1][0]], startDistance: Math.hypot(second.x - first.x, second.y - first.y), startZoom: layer.zoom ?? 1 }
+                        pinchState.current = { layerId: layer.id, pointerIds: [entries[0][0], entries[1][0]], startDistance: Math.hypot(second.x - first.x, second.y - first.y), startAngle: Math.atan2(second.y - first.y, second.x - first.x), startZoom: layer.zoom ?? 1, startRotation: layer.imageRotation ?? 0 }
                         dragState.current = null
                       } else {
                         const image = event.currentTarget.querySelector('img')
@@ -1020,7 +1020,12 @@ export default function App() {
                         const distance = Math.hypot(second.x - first.x, second.y - first.y)
                         const distanceRatio = distance / Math.max(1, pinch.startDistance)
                         const zoom = pinch.startZoom * Math.pow(distanceRatio, 0.72)
-                        setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom } : item) }))
+                        const angle = Math.atan2(second.y - first.y, second.x - first.x)
+                        let angleDelta = angle - pinch.startAngle
+                        if (angleDelta > Math.PI) angleDelta -= Math.PI * 2
+                        if (angleDelta < -Math.PI) angleDelta += Math.PI * 2
+                        const imageRotation = pinch.startRotation + angleDelta * 180 / Math.PI
+                        setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, imageRotation } : item) }))
                         return
                       }
                       const drag = dragState.current
