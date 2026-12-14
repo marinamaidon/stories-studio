@@ -928,7 +928,7 @@ export default function App() {
 
         <header className="editor-topbar">
           <button className="back-button" onClick={closeEditor} aria-label="Вернуться на главную"><span aria-hidden="true">←</span></button>
-          <a className="brand" href="./" aria-label="Stories Studio"><img src="./favicon.svg" alt="" /><span>Stories Studio</span></a>
+          <button className="brand editor-home-brand" type="button" onClick={closeEditor} aria-label="Вернуться на главную"><img src="./favicon.svg" alt="" /><span>Stories Studio</span></button>
           <div className="editor-project-controls">
             <span className="editor-project-title" title={story.name || 'Новая история'}><span className="project-title-desktop">{(story.name || 'Новая история').length > 20 ? `${(story.name || 'Новая история').slice(0, 20)}…` : (story.name || 'Новая история')}</span><span className="project-title-mobile">{(story.name || 'Новая история').length > 11 ? `${(story.name || 'Новая история').slice(0, 11)}…` : (story.name || 'Новая история')}</span></span>
             <button className="project-toolbar-button" type="button" aria-label="Изменить название проекта" title="Изменить название" onClick={() => { setProjectName(story.name); setSaveDialogOpen(true) }}><span aria-hidden="true">✎</span></button>
