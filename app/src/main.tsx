@@ -1,11 +1,11 @@
+/// <reference types="vite-plugin-pwa/client" />
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import App from './App.tsx'
 
-// Check the deployed version whenever the installed app starts or returns to foreground.
-// The PWA plugin activates a new worker and reloads the app when an update is found.
+// Check for a new deployed version when the installed app opens or returns to foreground.
 registerSW({
   immediate: true,
   onRegisteredSW(_swUrl, registration) {
