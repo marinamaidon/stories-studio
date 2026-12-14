@@ -144,6 +144,7 @@ const storyCanvas: CanvasSettings = {
 
 export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
+  const draftSessionRef = useRef(0)
   const [editorOpen, setEditorOpen] = useState(() => window.location.pathname === '/create' || window.location.pathname === '/create/')
   const [installHint, setInstallHint] = useState<string | null>(null)
   const [isSafariInstallHint, setIsSafariInstallHint] = useState(false)
@@ -169,12 +170,16 @@ export default function App() {
     }
   }, [])
   useEffect(() => {
-    const handlePopState = () => setEditorOpen(window.location.pathname.replace(/\/$/, '') === '/create')
+    const handlePopState = () => {
+      if (window.location.pathname.replace(/\/$/, '') === '/create') setEditorOpen(true)
+      else closeEditor()
+    }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
   function openEditor() {
+    draftSessionRef.current += 1
     if (window.location.pathname.replace(/\/$/, '') !== '/create') {
       window.history.pushState({}, '', '/create')
     }
@@ -182,6 +187,7 @@ export default function App() {
   }
 
   function closeEditor() {
+    draftSessionRef.current += 1
     if (window.location.pathname.replace(/\/$/, '') === '/create') {
       window.history.pushState({}, '', '/')
     }
@@ -263,9 +269,11 @@ export default function App() {
 
   useEffect(() => {
     if (!storageReady || draftCandidate || !editorOpen) return
+    const session = draftSessionRef.current
     const timeout = window.setTimeout(async () => {
       try {
         await waitForPhotoAssets()
+        if (!editorOpen || session !== draftSessionRef.current) return
         await saveDraft(story)
       } catch (error) {
         console.error('Не удалось сохранить черновик:', error)
