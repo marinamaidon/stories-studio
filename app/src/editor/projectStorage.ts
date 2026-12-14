@@ -17,27 +17,42 @@ let databasePromise: Promise<IDBDatabase> | null = null
 function openDatabase(): Promise<IDBDatabase> {
   if (databasePromise) return databasePromise
 
-  databasePromise = new Promise((resolve, reject) => {
-    const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION)
+  const attempt = new Promise<IDBDatabase>((resolve, reject) => {
+    try {
+      if (typeof indexedDB === 'undefined') {
+        reject(new Error('Браузер не поддерживает локальное хранилище'))
+        return
+      }
 
-    request.onupgradeneeded = () => {
-      const database = request.result
-      if (!database.objectStoreNames.contains(PROJECTS_STORE)) {
-        database.createObjectStore(PROJECTS_STORE, { keyPath: 'id' })
-      }
-      if (!database.objectStoreNames.contains(ASSETS_STORE)) {
-        database.createObjectStore(ASSETS_STORE, { keyPath: 'id' })
-      }
-      if (!database.objectStoreNames.contains(DRAFT_STORE)) {
-        database.createObjectStore(DRAFT_STORE, { keyPath: 'key' })
-      }
-    }
+      const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION)
 
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => {
-      databasePromise = null
-      reject(request.error ?? new Error('Не удалось открыть хранилище проектов'))
+      request.onupgradeneeded = () => {
+        const database = request.result
+        if (!database.objectStoreNames.contains(PROJECTS_STORE)) {
+          database.createObjectStore(PROJECTS_STORE, { keyPath: 'id' })
+        }
+        if (!database.objectStoreNames.contains(ASSETS_STORE)) {
+          database.createObjectStore(ASSETS_STORE, { keyPath: 'id' })
+        }
+        if (!database.objectStoreNames.contains(DRAFT_STORE)) {
+          database.createObjectStore(DRAFT_STORE, { keyPath: 'key' })
+        }
+      }
+
+      request.onsuccess = () => {
+        const database = request.result
+        database.onversionchange = () => database.close()
+        resolve(database)
+      }
+      request.onerror = () => reject(request.error ?? new Error('Не удалось открыть хранилище проектов'))
+    } catch (error) {
+      reject(error)
     }
+  })
+
+  databasePromise = attempt.catch((error: unknown) => {
+    databasePromise = null
+    throw error
   })
 
   return databasePromise
