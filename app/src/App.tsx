@@ -9,7 +9,7 @@ import './App.css'
 
 const tools = ['Макеты', 'Фото', 'Текст', 'Слои', 'Фон']
 
-type EditorIconName = 'layout' | 'image' | 'type' | 'layers' | 'palette' | 'plus' | 'eye' | 'eye-off' | 'chevron-up' | 'chevron-down' | 'lock' | 'unlock' | 'trash' | 'rotate-cw'
+type EditorIconName = 'layout' | 'image' | 'type' | 'layers' | 'palette' | 'plus' | 'eye' | 'eye-off' | 'chevron-up' | 'chevron-down' | 'lock' | 'unlock' | 'trash' | 'rotate-cw' | 'download'
 
 function EditorIcon({ name, size = 20 }: { name: EditorIconName; size?: number }) {
   const paths: Record<EditorIconName, React.ReactNode> = {
@@ -27,6 +27,7 @@ function EditorIcon({ name, size = 20 }: { name: EditorIconName; size?: number }
     unlock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 7.5-2" /></>,
     trash: <><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6" /><path d="M10 11v5m4-5v5" /></>,
     'rotate-cw': <><path d="M20 7v5h-5" /><path d="M20 12a8 8 0 1 1-2.34-5.66L20 9" /></>,
+    download: <><path d="M12 3v12m0 0 5-5m-5 5-5-5" /><path d="M5 17v4h14v-4" /></>,
   }
   return <svg className="editor-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
@@ -184,6 +185,11 @@ export default function App() {
     if (window.location.pathname.replace(/\/$/, '') === '/create') {
       window.history.pushState({}, '', '/')
     }
+    void clearDraft().catch((error) => {
+      console.error('Не удалось завершить черновик:', error)
+      setStorageError('Не удалось очистить черновик при выходе из редактора.')
+    })
+    setDraftCandidate(null)
     setEditorOpen(false)
   }
 
@@ -646,6 +652,105 @@ export default function App() {
     })
   }
 
+  async function downloadStory() {
+    try {
+      await waitForPhotoAssets()
+      const output = document.createElement('canvas')
+      output.width = story.canvas.width
+      output.height = story.canvas.height
+      const context = output.getContext('2d')
+      if (!context) throw new Error('Не удалось создать изображение')
+      context.fillStyle = story.canvas.background || '#ffffff'
+      context.fillRect(0, 0, output.width, output.height)
+
+      for (const cell of story.cells ?? []) {
+        const x = cell.x * output.width
+        const y = cell.y * output.height
+        const width = cell.width * output.width
+        const height = cell.height * output.height
+        context.save()
+        context.beginPath()
+        if (cell.shape === 'ellipse') {
+          context.ellipse(x + width / 2, y + height / 2, width / 2, height / 2, 0, 0, Math.PI * 2)
+        } else {
+          const radius = Math.max(0, Math.min(cell.cornerRadius, width / 2, height / 2))
+          context.roundRect(x, y, width, height, radius)
+        }
+        context.fillStyle = cell.background || '#b9aa98'
+        context.fill()
+        context.restore()
+      }
+
+      for (const layer of story.layers) {
+        if (layer.type !== 'photo' || !layer.visible) continue
+        const url = getPhotoAssetUrl(layer.assetId)
+        if (!url) continue
+        const image = new Image()
+        image.src = url
+        await new Promise<void>((resolve, reject) => {
+          image.onload = () => resolve()
+          image.onerror = () => reject(new Error('Не удалось загрузить одну из фотографий'))
+        })
+        const linkedCell = story.cells?.find((cell) => cell.id === layer.cellId)
+        const frame = linkedCell
+          ? layer.frameOverride ?? {
+              x: linkedCell.x * output.width,
+              y: linkedCell.y * output.height,
+              width: linkedCell.width * output.width,
+              height: linkedCell.height * output.height,
+              rotation: layer.transform.rotation,
+              opacity: layer.transform.opacity,
+            }
+          : layer.transform
+        const x = frame.x
+        const y = frame.y
+        const width = frame.width
+        const height = frame.height
+        const fitScale = layer.fit === 'contain'
+          ? Math.min(width / image.naturalWidth, height / image.naturalHeight)
+          : Math.max(width / image.naturalWidth, height / image.naturalHeight)
+        const imageWidth = image.naturalWidth * fitScale * (layer.zoom ?? 1)
+        const imageHeight = image.naturalHeight * fitScale * (layer.zoom ?? 1)
+        const centerX = x + width / 2
+        const centerY = y + height / 2
+        context.save()
+        context.globalAlpha = frame.opacity
+        context.translate(centerX, centerY)
+        context.rotate((frame.rotation * Math.PI) / 180)
+        context.beginPath()
+        if (linkedCell?.shape === 'ellipse') {
+          context.ellipse(0, 0, width / 2, height / 2, 0, 0, Math.PI * 2)
+        } else {
+          const radius = linkedCell ? Math.max(0, Math.min(linkedCell.cornerRadius, width / 2, height / 2)) : 0
+          context.roundRect(-width / 2, -height / 2, width, height, radius)
+        }
+        context.clip()
+        context.translate((layer.panX ?? 0), (layer.panY ?? 0))
+        context.rotate(((layer.imageRotation ?? 0) * Math.PI) / 180)
+        context.drawImage(image, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight)
+        context.restore()
+      }
+
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        output.toBlob((result) => result ? resolve(result) : reject(new Error('Не удалось подготовить файл для скачивания')), 'image/png')
+      })
+      const fileUrl = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      const safeName = (story.name || 'stories-studio').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 40) || 'stories-studio'
+      link.href = fileUrl
+      link.download = safeName + '.png'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1500)
+      setStorageError(null)
+      setSavedNotice('Изображение скачано')
+    } catch (error) {
+      console.error('Не удалось скачать композицию:', error)
+      setStorageError(error instanceof Error ? error.message : 'Не удалось скачать композицию.')
+    }
+  }
+
   async function restoreDraft() {
     if (!draftCandidate) return
     try {
@@ -803,6 +908,7 @@ export default function App() {
             <span className="editor-project-title" title={story.name || 'Новая история'}><span className="project-title-desktop">{(story.name || 'Новая история').length > 20 ? `${(story.name || 'Новая история').slice(0, 20)}…` : (story.name || 'Новая история')}</span><span className="project-title-mobile">{(story.name || 'Новая история').length > 11 ? `${(story.name || 'Новая история').slice(0, 11)}…` : (story.name || 'Новая история')}</span></span>
             <button className="project-toolbar-button" type="button" aria-label="Изменить название проекта" title="Изменить название" onClick={() => { setProjectName(story.name); setSaveDialogOpen(true) }}><span aria-hidden="true">✎</span></button>
             {story.name && <button className="project-toolbar-button project-toolbar-delete" type="button" aria-label="Удалить проект" title="Удалить проект" onClick={() => setDeleteProjectDialogOpen(true)}><EditorIcon name="trash" size={17} /></button>}
+            <button className="download-button" type="button" aria-label="Скачать композицию" title="Скачать PNG" onClick={() => void downloadStory()}><EditorIcon name="download" size={18} /><span>Скачать</span></button>
             <button className="save-button" type="button" aria-label="Сохранить" title="Сохранить" onClick={() => { setProjectName(story.name); setSaveDialogOpen(true) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8" /></svg></button>
           </div>
         </header>
