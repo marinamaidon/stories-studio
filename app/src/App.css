@@ -2215,3 +2215,37 @@ button { -webkit-tap-highlight-color: transparent; }
   background: #c62828;
   box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(229, 57, 53, .75);
 }
+
+
+/* Four photo actions stay in one horizontal row on every screen */
+.photo-actions {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  flex-direction: row !important;
+  width: 100%;
+  gap: 6px;
+}
+.photo-actions > .panel-action {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 3px;
+  gap: 3px;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .photo-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px;
+  }
+  .photo-actions > .panel-action {
+    min-height: 40px;
+    padding-inline: 2px;
+    gap: 2px;
+    font-size: 8px;
+  }
+  .photo-actions > .panel-action svg {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+  }
+}
