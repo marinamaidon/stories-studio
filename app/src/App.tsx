@@ -527,6 +527,33 @@ export default function App() {
                     onPointerUp={(event) => {
                       activePointers.current.delete(event.pointerId)
                       if (pinchState.current?.pointerIds.includes(event.pointerId)) pinchState.current = null
+                      const drag = dragState.current
+                      if (drag?.layerId === layer.id && drag.hasMoved && layer.cellId && !pinchState.current) {
+                        const canvasBounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
+                        if (canvasBounds && canvasBounds.width > 0 && canvasBounds.height > 0) {
+                          const x = (event.clientX - canvasBounds.left) / canvasBounds.width
+                          const y = (event.clientY - canvasBounds.top) / canvasBounds.height
+                          const targetCell = (story.cells ?? []).find((cell) =>
+                            x >= cell.x && x <= cell.x + cell.width && y >= cell.y && y <= cell.y + cell.height
+                          )
+                          if (targetCell && targetCell.id !== layer.cellId) {
+                            setStory((current) => {
+                              const targetLayer = current.layers.find((item): item is PhotoLayer => item.type === 'photo' && item.cellId === targetCell.id)
+                              if (targetLayer?.locked) return current
+                              return {
+                                ...current,
+                                updatedAt: new Date().toISOString(),
+                                layers: current.layers.map((item) => {
+                                  if (item.type !== 'photo') return item
+                                  if (item.id === layer.id) return { ...item, cellId: targetCell.id }
+                                  if (item.id === targetLayer?.id) return { ...item, cellId: layer.cellId }
+                                  return item
+                                }),
+                              }
+                            })
+                          }
+                        }
+                      }
                       dragState.current = null
                     }}
                     onPointerCancel={(event) => {
