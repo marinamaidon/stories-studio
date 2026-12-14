@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { CanvasSettings } from './model'
+import { FRAME_BACKGROUND, type CanvasSettings } from './model'
 import './Canvas.css'
 
 interface CanvasProps {
@@ -14,7 +14,7 @@ export default function Canvas({ settings, children }: CanvasProps) {
       aria-label="Холст истории"
       style={{
         aspectRatio: `${settings.width} / ${settings.height}`,
-        backgroundColor: settings.background,
+        backgroundColor: FRAME_BACKGROUND,
       }}
     >
       {children}
