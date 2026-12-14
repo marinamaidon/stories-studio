@@ -3177,3 +3177,13 @@ button { -webkit-tap-highlight-color: transparent; }
     flex: 0 1 auto;
   }
 }
+
+
+.editor-topbar > .editor-home-brand {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
