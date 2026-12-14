@@ -2180,3 +2180,38 @@ button { -webkit-tap-highlight-color: transparent; }
     min-width: 0;
   }
 }
+
+
+/* Keep layout presets in a row whenever the panel has enough room */
+@media (min-width: 701px) {
+  .layouts-panel .layout-options {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)) !important;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .layouts-panel .layout-option {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Make grid resize handles clearly visible while editing */
+.grid-boundary-handle::after {
+  background: #e53935;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .95), 0 0 5px rgba(229, 57, 53, .55);
+}
+.grid-boundary-handle.vertical::after {
+  left: 8px;
+  width: 4px;
+}
+.grid-boundary-handle.horizontal::after {
+  top: 8px;
+  height: 4px;
+}
+.grid-boundary-handle:hover::after,
+.grid-boundary-handle:active::after {
+  background: #c62828;
+  box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(229, 57, 53, .75);
+}
