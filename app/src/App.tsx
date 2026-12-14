@@ -175,6 +175,7 @@ export default function App() {
   const [gridEditMode, setGridEditMode] = useState(false)
   const gridDragState = useRef<{ boundary: GridBoundary; firstIds: string[]; secondIds: string[]; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
+  const userSelectedPhotoId = useRef<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
   const [layoutGap, setLayoutGap] = useState(8)
@@ -191,7 +192,9 @@ export default function App() {
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
-    const selectedPhoto = story.layers.find((layer): layer is PhotoLayer => layer.id === selectedLayerId && layer.type === 'photo')
+    const selectedPhoto = userSelectedPhotoId.current === selectedLayerId
+      ? story.layers.find((layer): layer is PhotoLayer => layer.id === selectedLayerId && layer.type === 'photo')
+      : undefined
     if (photoUploadMode.current === 'replace' && selectedPhoto && files.length === 1) {
       const { id: assetId } = registerPhotoAsset(files[0])
       setStory((current) => ({
@@ -585,6 +588,7 @@ export default function App() {
                         }
                       }
                       setSelectedLayerId(layer.id)
+                      userSelectedPhotoId.current = layer.type === 'photo' ? layer.id : null
                     }}
                     onPointerMove={(event) => {
                       if (activePointers.current.has(event.pointerId)) activePointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY, layerId: layer.id })
@@ -919,7 +923,7 @@ export default function App() {
                     ? <span>Пока нет объектов на холсте.</span>
                     : story.layers.map((layer, index) => (
                       <div key={layer.id} className={selectedLayerId === layer.id ? 'layer-row selected' : 'layer-row'}>
-                        <button className="layer-name" onClick={() => setSelectedLayerId(layer.id)} type="button">
+                        <button className="layer-name" onClick={() => { setSelectedLayerId(layer.id); userSelectedPhotoId.current = layer.type === 'photo' ? layer.id : null }} type="button">
                           {layer.name}{layer.locked ? ' · 🔒' : ''}
                         </button>
                         <button className="layer-control" type="button" aria-label={layer.visible ? 'Скрыть слой' : 'Показать слой'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, visible: !item.visible } : item) }))}>{<EditorIcon name={layer.visible ? 'eye' : 'eye-off'} size={16} />}</button>
