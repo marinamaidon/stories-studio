@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Canvas from './editor/Canvas'
 import { createEmptyStoryDocument, createId } from './editor/model'
 import { getPhotoAssetUrl, registerPhotoAsset, restorePhotoAssets, waitForPhotoAssets } from './editor/photoAssets'
-import { clearDraft, listProjects, loadDraft, loadProject, saveDraft, saveProject as persistProject } from './editor/projectStorage'
+import { clearDraft, clearLegacyProjectsOnce, listProjects, loadDraft, loadProject, saveDraft, saveProject as persistProject } from './editor/projectStorage'
 import type { CanvasCell, CanvasFormat, CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
 import './App.css'
 
@@ -125,6 +125,14 @@ function getGridBoundaries(cells: CanvasCell[]): GridBoundary[] {
   return mergedBoundaries
 }
 
+function formatProjectDate(value?: string) {
+  if (!value) return 'Дата не указана'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? 'Дата не указана' : date.toLocaleString('ru-RU', {
+    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  })
+}
+
 const storyCanvas: CanvasSettings = {
   format: 'story',
   width: 1080,
@@ -219,7 +227,10 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([loadDraft(), listProjects()]).then(([draft, projects]) => {
+    Promise.resolve().then(async () => {
+      await clearLegacyProjectsOnce()
+      return Promise.all([loadDraft(), listProjects()])
+    }).then(([draft, projects]) => {
       if (cancelled) return
       setDraftCandidate(draft)
       setSavedProjects(projects)
@@ -1218,11 +1229,20 @@ export default function App() {
         {savedProjects.length === 0 ? (
           <div className="empty-projects"><span className="empty-mark">✳</span><p>Здесь появятся твои истории</p><span>Создай первую композицию, чтобы начать.</span></div>
         ) : (
-          <div className="saved-projects-grid">{savedProjects.map((project) => (
-            <button type="button" className="saved-project-card" key={project.id} onClick={() => void openSavedProject(project.id)}>
-              <strong>{project.name || 'Без названия'}</strong><span>Изменён: {new Date(project.updatedAt).toLocaleDateString('ru-RU')}</span><span className="saved-project-open">Открыть проект →</span>
-            </button>
-          ))}</div>
+          <div className="saved-projects-dropdown">
+            <label htmlFor="saved-project-select">Открыть сохранённый проект</label>
+            <select id="saved-project-select" className="saved-project-select" value="" onChange={(event) => {
+              const projectId = event.target.value
+              if (projectId) void openSavedProject(projectId)
+            }}>
+              <option value="" disabled>Выбери проект...</option>
+              {savedProjects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {(project.name || 'Без названия') + ' · ' + formatProjectDate(project.updatedAt || project.createdAt)}
+                </option>
+              ))}
+            </select>
+          </div>
         )}
       </section>
 
