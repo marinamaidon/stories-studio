@@ -2378,3 +2378,155 @@ button { -webkit-tap-highlight-color: transparent; }
   background: #39332e;
   color: #fffdfa;
 }
+
+
+/* Stories Studio unified button palette */
+:root {
+  --studio-brown: #49372d;
+  --studio-brown-hover: #5b4639;
+  --studio-brown-pressed: #382a23;
+  --studio-button-light: #f2ece5;
+  --studio-button-light-hover: #e8ded3;
+  --studio-button-border: #cdbdaf;
+  --studio-button-text: #49372d;
+}
+
+.create-button,
+.save-button,
+.panel-action {
+  border: 1px solid var(--studio-brown);
+  border-radius: 6px;
+  background: var(--studio-brown);
+  color: #fffdfa;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+
+.create-button:hover,
+.save-button:not(:disabled):hover,
+.panel-action:hover:not(:disabled) {
+  border-color: var(--studio-brown-hover);
+  background: var(--studio-brown-hover);
+  color: #fffdfa;
+}
+
+.create-button:active,
+.save-button:not(:disabled):active,
+.panel-action:active:not(:disabled) {
+  border-color: var(--studio-brown-pressed);
+  background: var(--studio-brown-pressed);
+}
+
+.create-button:focus-visible,
+.save-button:focus-visible,
+.panel-action:focus-visible,
+.back-button:focus-visible,
+.photo-modal-close:focus-visible,
+.tool-tab:focus-visible,
+.layout-option:focus-visible,
+.layer-control:focus-visible,
+.layer-name:focus-visible {
+  outline: 2px solid #9a7963;
+  outline-offset: 2px;
+}
+
+.panel-action:disabled,
+.save-button:disabled {
+  border-color: #d8cec4;
+  background: #e9e3dc;
+  color: #9a9087;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.back-button,
+.photo-modal-close {
+  border-color: var(--studio-button-border);
+  background: var(--studio-button-light);
+  color: var(--studio-button-text);
+}
+
+.back-button:hover,
+.photo-modal-close:hover {
+  border-color: #b9a493;
+  background: var(--studio-button-light-hover);
+  color: var(--studio-brown);
+}
+
+.tool-tab {
+  color: #82766c;
+}
+
+.tool-tab:hover {
+  background: #f4efe9;
+  color: var(--studio-brown);
+}
+
+.tool-tab.active {
+  background: #e9dfd5;
+  color: var(--studio-brown);
+}
+
+.panel-action.active {
+  border-color: var(--studio-button-border);
+  background: var(--studio-button-light);
+  color: var(--studio-button-text);
+}
+
+.panel-action.active:hover:not(:disabled) {
+  border-color: #b9a493;
+  background: var(--studio-button-light-hover);
+  color: var(--studio-brown);
+}
+
+.layout-option {
+  border-color: #ded3c8;
+  border-radius: 6px;
+  background: #fffdfa;
+  color: var(--studio-button-text);
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+
+.layout-option:hover {
+  border-color: #b9a493;
+  background: var(--studio-button-light);
+}
+
+.layout-option.selected {
+  border-color: var(--studio-brown);
+  background: #e9dfd5;
+  color: var(--studio-brown);
+  box-shadow: inset 0 0 0 1px var(--studio-brown);
+}
+
+.photo-upload-modal .photo-capacity-actions .panel-action:last-child,
+.photo-delete-modal .photo-delete-actions .panel-action:last-child {
+  border-color: var(--studio-button-border);
+  background: var(--studio-button-light);
+  color: var(--studio-button-text);
+}
+
+.photo-upload-modal .photo-capacity-actions .panel-action:last-child:hover,
+.photo-delete-modal .photo-delete-actions .panel-action:last-child:hover {
+  border-color: #b9a493;
+  background: var(--studio-button-light-hover);
+  color: var(--studio-brown);
+}
+
+.layer-control:hover:not(:disabled) {
+  background: var(--studio-button-light-hover);
+  color: var(--studio-brown);
+}
+
+.layer-control.delete {
+  color: #98665c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .create-button,
+  .save-button,
+  .panel-action,
+  .tool-tab,
+  .layout-option {
+    transition: none;
+  }
+}
