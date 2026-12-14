@@ -458,7 +458,6 @@ export default function App() {
                     }}
                     onWheel={(event) => {
                       if (layer.locked) return
-                      event.preventDefault()
                       const currentZoom = layer.zoom ?? 1
                       const zoom = currentZoom * Math.exp(-event.deltaY * 0.00065)
                       const bounds = event.currentTarget.getBoundingClientRect()
