@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Canvas from './editor/Canvas'
-import { createEmptyStoryDocument, createId } from './editor/model'
+import { createEmptyStoryDocument, createId, FRAME_BACKGROUND } from './editor/model'
 import { getPhotoAssetUrl, registerPhotoAsset, restorePhotoAssets, waitForPhotoAssets } from './editor/photoAssets'
 import { clearDraft, clearLegacyProjectsOnce, deleteProject, listProjects, loadDraft, loadProject, saveDraft, saveProject as persistProject } from './editor/projectStorage'
 import type { CanvasCell, CanvasFormat, CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
@@ -139,7 +139,7 @@ const storyCanvas: CanvasSettings = {
   format: 'story',
   width: 1080,
   height: 1920,
-  background: '#e7e1d9',
+  background: FRAME_BACKGROUND,
 }
 
 export default function App() {
@@ -498,7 +498,7 @@ export default function App() {
       height: Math.max(0.02, cell.height * (1 - 2 * padY) - gapY),
       shape: 'rectangle' as const,
       cornerRadius: radius,
-      background: '#b9aa98',
+      background: FRAME_BACKGROUND,
     }))
   }
 
@@ -685,7 +685,7 @@ export default function App() {
       output.height = story.canvas.height
       const context = output.getContext('2d')
       if (!context) throw new Error('Не удалось создать изображение')
-      context.fillStyle = story.canvas.background || '#ffffff'
+      context.fillStyle = FRAME_BACKGROUND
       context.fillRect(0, 0, output.width, output.height)
 
       for (const cell of story.cells ?? []) {
@@ -701,7 +701,7 @@ export default function App() {
           const radius = Math.max(0, Math.min(cell.cornerRadius, width / 2, height / 2))
           context.roundRect(x, y, width, height, radius)
         }
-        context.fillStyle = cell.background || '#b9aa98'
+        context.fillStyle = FRAME_BACKGROUND
         context.fill()
         context.restore()
       }
@@ -1085,7 +1085,7 @@ export default function App() {
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX, panY } : item) }))
                     }}
                   >
-                    <div className="canvas-photo-viewport" style={{ background: '#b9aa98', ...(linkedCell ? { borderRadius: linkedCell.shape === 'ellipse' ? '50%' : `${linkedCell.cornerRadius}px` } : {}) }}>
+                    <div className="canvas-photo-viewport" style={{ background: FRAME_BACKGROUND, ...(linkedCell ? { borderRadius: linkedCell.shape === 'ellipse' ? '50%' : `${linkedCell.cornerRadius}px` } : {}) }}>
                     <img
                       className="canvas-photo"
                       src={url}
