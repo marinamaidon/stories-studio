@@ -1330,3 +1330,128 @@ button { -webkit-tap-highlight-color: transparent; }
   .photo-library-item > span:last-child { display: none; }
   .photo-library-empty { font-size: 9px; }
 }
+
+
+/* Approved editorial-minimal interface system */
+.editor,
+.editor button,
+.editor input {
+  font-family: 'Manrope', sans-serif;
+}
+
+.editor-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+
+.tool-tab {
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  transition: color .16s ease, background-color .16s ease;
+}
+
+.tool-symbol {
+  display: grid;
+  place-items: center;
+  font-size: 0;
+  line-height: 1;
+}
+
+.tool-tab.active {
+  background: #eee8e0;
+  color: #39332e;
+}
+
+.tool-tab.active .editor-icon {
+  stroke-width: 2;
+}
+
+.panel-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+
+.layer-row {
+  gap: 5px;
+  padding: 5px;
+  border-radius: 6px;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+.layer-row.selected {
+  border-color: #b6a393;
+  background: #eee8e0;
+}
+
+.layer-name {
+  font-family: 'Manrope', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.layer-control {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px;
+  border-radius: 6px;
+  color: #71665d;
+  transition: background-color .16s ease, color .16s ease;
+}
+
+.layer-control:hover:not(:disabled) {
+  background: #e8e0d7;
+  color: #39332e;
+}
+
+.layer-control.delete {
+  color: #9a655d;
+}
+
+.photos-panel-heading > div > strong,
+.tool-panel strong {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 600;
+}
+
+.photos-panel-heading > div > span,
+.tool-panel span {
+  font-family: 'Manrope', sans-serif;
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  .tool-tab {
+    flex-basis: 68px;
+    min-width: 68px;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .tool-symbol .editor-icon {
+    width: 21px;
+    height: 21px;
+  }
+
+  .layer-control {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+
+  .photos-panel-heading > div > span {
+    font-size: 10px;
+  }
+}
