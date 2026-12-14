@@ -63,6 +63,11 @@ function openDatabase(): Promise<IDBDatabase> {
   return databasePromise
 }
 
+function putRecord(store: IDBObjectStore, value: unknown, key: IDBValidKey): IDBRequest<IDBValidKey> {
+  // Поддерживаем обе схемы IndexedDB: с ключом внутри записи и с отдельным ключом.
+  return store.keyPath === null ? store.put(value, key) : store.put(value)
+}
+
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result)
@@ -78,7 +83,7 @@ export async function clearLegacyProjectsOnce(): Promise<void> {
   marker.onsuccess = () => {
     if (marker.result) return
     transaction.objectStore(PROJECTS_STORE).clear()
-    settings.put({ key: LEGACY_PROJECTS_CLEARED_KEY, value: true })
+    putRecord(settings, { key: LEGACY_PROJECTS_CLEARED_KEY, value: true }, LEGACY_PROJECTS_CLEARED_KEY)
   }
   await transactionDone(transaction)
 }
@@ -86,11 +91,11 @@ export async function clearLegacyProjectsOnce(): Promise<void> {
 export async function saveDraft(document: StoryDocument): Promise<void> {
   const database = await openDatabase()
   const transaction = database.transaction(DRAFT_STORE, 'readwrite')
-  transaction.objectStore(DRAFT_STORE).put({
+  putRecord(transaction.objectStore(DRAFT_STORE), {
     key: 'current',
     document,
     savedAt: new Date().toISOString(),
-  } satisfies DraftRecord)
+  } satisfies DraftRecord, 'current')
   await transactionDone(transaction)
 }
 
@@ -112,7 +117,7 @@ export async function clearDraft(): Promise<void> {
 export async function saveProject(document: StoryDocument): Promise<void> {
   const database = await openDatabase()
   const transaction = database.transaction(PROJECTS_STORE, 'readwrite')
-  transaction.objectStore(PROJECTS_STORE).put(document)
+  putRecord(transaction.objectStore(PROJECTS_STORE), document, document.id)
   await transactionDone(transaction)
 }
 
@@ -142,7 +147,7 @@ export async function deleteProject(id: string): Promise<void> {
 export async function savePhotoAsset(id: string, file: Blob): Promise<void> {
   const database = await openDatabase()
   const transaction = database.transaction(ASSETS_STORE, 'readwrite')
-  transaction.objectStore(ASSETS_STORE).put({ id, file })
+  putRecord(transaction.objectStore(ASSETS_STORE), { id, file }, id)
   await transactionDone(transaction)
 }
 
