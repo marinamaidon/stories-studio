@@ -798,9 +798,9 @@ export default function App() {
 
         <header className="editor-topbar">
           <button className="back-button" onClick={closeEditor} aria-label="Вернуться на главную"><span aria-hidden="true">←</span></button>
-          <a className="brand" href="./"><img src="./favicon.svg" alt="" /><span>Stories Studio</span></a>
+          <a className="brand" href="./" aria-label="Stories Studio"><img src="./favicon.svg" alt="" /></a>
           <div className="editor-project-controls">
-            <span className="editor-project-title" title={story.name || 'Новая история'}>{story.name || 'Новая история'}</span>
+            <span className="editor-project-title" title={story.name || 'Новая история'}><span className="project-title-desktop">{(story.name || 'Новая история').length > 20 ? `${(story.name || 'Новая история').slice(0, 20)}…` : (story.name || 'Новая история')}</span><span className="project-title-mobile">{(story.name || 'Новая история').length > 11 ? `${(story.name || 'Новая история').slice(0, 11)}…` : (story.name || 'Новая история')}</span></span>
             <button className="project-toolbar-button" type="button" aria-label="Изменить название проекта" title="Изменить название" onClick={() => { setProjectName(story.name); setSaveDialogOpen(true) }}><span aria-hidden="true">✎</span></button>
             {story.name && <button className="project-toolbar-button project-toolbar-delete" type="button" aria-label="Удалить проект" title="Удалить проект" onClick={() => setDeleteProjectDialogOpen(true)}><EditorIcon name="trash" size={17} /></button>}
             <button className="save-button" type="button" aria-label="Сохранить" title="Сохранить" onClick={() => { setProjectName(story.name); setSaveDialogOpen(true) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8" /></svg></button>
