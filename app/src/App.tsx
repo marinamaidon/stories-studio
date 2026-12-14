@@ -183,6 +183,7 @@ export default function App() {
   const [layoutRadius, setLayoutRadius] = useState(0)
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
   const [pendingPhotoUpload, setPendingPhotoUpload] = useState<{ files: File[]; selectedLayerId: string | null; rejected: number } | null>(null)
+  const [pendingPhotoDeleteId, setPendingPhotoDeleteId] = useState<string | null>(null)
   const [photoDimensions, setPhotoDimensions] = useState<Record<string, { width: number; height: number }>>({})
   const photoUploadMode = useRef<'add' | 'replace'>('add')
   const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; maxPanX: number; maxPanY: number; frameWidth: number; frameHeight: number; hasMoved: boolean } | null>(null)
@@ -192,9 +193,7 @@ export default function App() {
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
-    const selectedPhoto = userSelectedPhotoId.current === selectedLayerId
-      ? story.layers.find((layer): layer is PhotoLayer => layer.id === selectedLayerId && layer.type === 'photo')
-      : undefined
+    const selectedPhoto = story.layers.find((layer): layer is PhotoLayer => layer.id === selectedLayerId && layer.type === 'photo')
     if (photoUploadMode.current === 'replace' && selectedPhoto && files.length === 1) {
       const { id: assetId } = registerPhotoAsset(files[0])
       setStory((current) => ({
@@ -466,8 +465,41 @@ export default function App() {
     if (!selectedLayerId) return
     const selected = story.layers.find((layer) => layer.id === selectedLayerId)
     if (!selected || selected.type !== 'photo') return
-    setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((layer) => layer.id !== selectedLayerId) }))
+    setPendingPhotoDeleteId(selected.id)
+  }
+
+  function confirmPhotoDeletion(removeCell: boolean) {
+    if (!pendingPhotoDeleteId) return
+    const photoId = pendingPhotoDeleteId
+    const remainingPhotos = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo' && layer.id !== photoId)
+    const layout = removeCell && remainingPhotos.length > 0 ? photoLayouts(remainingPhotos.length)[0] : null
+    const cells = removeCell && layout ? createSpacedCells(layout, story, layoutGap, layoutPadding, layoutRadius) : null
+
+    setStory((current) => ({
+      ...current,
+      updatedAt: new Date().toISOString(),
+      ...(removeCell ? {
+        layoutId: layout?.id ?? current.layoutId,
+        cells: cells ?? [],
+        layers: current.layers.filter((layer) => layer.id !== photoId).map((layer) => {
+          if (!removeCell || layer.type !== 'photo' || !cells) return layer
+          const index = remainingPhotos.findIndex((photo) => photo.id === layer.id)
+          const cell = cells[index]
+          if (!cell) return layer
+          return {
+            ...layer,
+            cellId: cell.id,
+            transform: { ...layer.transform, x: cell.x * current.canvas.width, y: cell.y * current.canvas.height, width: cell.width * current.canvas.width, height: cell.height * current.canvas.height },
+          }
+        }),
+      } : {
+        layers: current.layers.filter((layer) => layer.id !== photoId),
+      }),
+    }))
+    if (removeCell && layout) setSelectedLayoutId(layout.id)
     setSelectedLayerId(null)
+    userSelectedPhotoId.current = null
+    setPendingPhotoDeleteId(null)
   }
 
   function rotateSelectedPhoto() {
@@ -499,14 +531,27 @@ export default function App() {
       {pendingPhotoUpload && (
         <div className="notice-backdrop">
           <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-capacity-title">
-            <h2 id="photo-capacity-title">Нет свободных ячеек</h2>
-            <p>Все ячейки текущего макета заняты. Выбери, как разместить новую фотографию. Выбрано фотографий: {pendingPhotoUpload.files.length}. Максимум в проекте — 6 фото.</p>
+            <h2 id="photo-capacity-title">Как разместить фотографию?</h2>
+            <p>Заменить выбранное фото или добавить новую ячейку?</p>
             <div className="photo-capacity-actions">
               {pendingPhotoUpload.files.length === 1 && pendingPhotoUpload.selectedLayerId && story.layers.some((layer) => layer.id === pendingPhotoUpload.selectedLayerId && layer.type === 'photo') && (
-                <button className="panel-action" onClick={() => resolvePendingPhotoUpload('replace')}>Заменить выбранное фото</button>
+                <button className="panel-action" onClick={() => resolvePendingPhotoUpload('replace')}>Заменить фото</button>
               )}
               <button className="panel-action" onClick={() => resolvePendingPhotoUpload('add-cell')}>Добавить ячейку</button>
               <button className="panel-action" onClick={() => setPendingPhotoUpload(null)}>Отмена</button>
+            </div>
+          </section>
+        </div>
+      )}
+      {pendingPhotoDeleteId && (
+        <div className="notice-backdrop">
+          <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-delete-title">
+            <h2 id="photo-delete-title">Удалить фотографию?</h2>
+            <p>Что сделать с пустой ячейкой?</p>
+            <div className="photo-capacity-actions">
+              <button className="panel-action" onClick={() => confirmPhotoDeletion(false)}>Оставить ячейку</button>
+              <button className="panel-action" onClick={() => confirmPhotoDeletion(true)}>Удалить вместе с ячейкой</button>
+              <button className="panel-action" onClick={() => setPendingPhotoDeleteId(null)}>Отмена</button>
             </div>
           </section>
         </div>
@@ -935,7 +980,7 @@ export default function App() {
                         <button className="layer-control" type="button" aria-label="Переместить слой выше" title="Выше" disabled={index === story.layers.length - 1} onClick={() => moveLayer(layer.id, 'up')}><EditorIcon name="chevron-up" size={16} /></button>
                         <button className="layer-control" type="button" aria-label="Переместить слой ниже" title="Ниже" disabled={index === 0} onClick={() => moveLayer(layer.id, 'down')}><EditorIcon name="chevron-down" size={16} /></button>
                         <button className="layer-control" type="button" aria-label={layer.locked ? 'Разблокировать слой' : 'Заблокировать слой'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, locked: !item.locked } : item) }))}>{<EditorIcon name={layer.locked ? 'lock' : 'unlock'} size={16} />}</button>
-                        <button className="layer-control delete" type="button" aria-label="Удалить слой" onClick={() => { setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((item) => item.id !== layer.id) })); if (selectedLayerId === layer.id) setSelectedLayerId(null) }}><EditorIcon name="trash" size={16} /></button>
+                        <button className="layer-control delete" type="button" aria-label="Удалить слой" onClick={() => { if (layer.type === 'photo') setPendingPhotoDeleteId(layer.id); else { setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((item) => item.id !== layer.id) })); if (selectedLayerId === layer.id) setSelectedLayerId(null) } }}><EditorIcon name="trash" size={16} /></button>
                       </div>
                     ))}
                 </div>
