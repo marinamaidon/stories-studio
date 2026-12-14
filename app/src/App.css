@@ -2605,3 +2605,13 @@ button { -webkit-tap-highlight-color: transparent; }
   background: var(--studio-brown-hover) !important;
   color: #fffdfa !important;
 }
+
+
+/* Keep editor descriptions flowing as normal sentences, not narrow word columns. */
+.photos-panel-heading > div > span,
+.layouts-panel > span,
+.grid-edit-controls > span {
+  max-width: none;
+  word-break: normal;
+  overflow-wrap: normal;
+}
