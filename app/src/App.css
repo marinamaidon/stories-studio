@@ -1292,3 +1292,41 @@ button { -webkit-tap-highlight-color: transparent; }
     max-height: min(28dvh, 220px);
   }
 }
+
+
+/* Compact photo picker: small horizontal thumbnails on mobile */
+@media (max-width: 700px) {
+  .photos-panel { gap: 7px; }
+  .photos-panel-heading { gap: 8px; }
+  .photos-panel-heading > div { gap: 3px; }
+  .photos-panel-heading > div > span { font-size: 9px; }
+  .photo-library {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 1px 5px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .photo-library-item {
+    flex: 0 0 46px;
+    width: 46px;
+    min-width: 46px;
+    padding: 2px;
+    gap: 0;
+    border-radius: 3px;
+  }
+  .photo-library-item img {
+    display: block;
+    width: 40px;
+    height: 40px;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+  .photo-library-item > span:last-child { display: none; }
+  .photo-library-empty { font-size: 9px; }
+}
