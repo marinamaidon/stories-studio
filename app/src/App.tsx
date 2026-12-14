@@ -783,6 +783,7 @@ export default function App() {
       await restorePhotoAssets(draftCandidate)
       setStory(draftCandidate)
       lastSavedStoryUpdatedAtRef.current = draftCandidate.updatedAt
+      await clearDraft()
       setSelectedLayerId(null)
       setDraftCandidate(null)
       openEditor()
