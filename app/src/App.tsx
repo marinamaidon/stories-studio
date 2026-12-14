@@ -248,11 +248,12 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false
+    const session = draftSessionRef.current
     Promise.resolve().then(async () => {
       await clearLegacyProjectsOnce()
       return Promise.all([loadDraft(), listProjects()])
     }).then(([draft, projects]) => {
-      if (cancelled) return
+      if (cancelled || session !== draftSessionRef.current) return
       setDraftCandidate(draft)
       setSavedProjects(projects)
       setStorageReady(true)
