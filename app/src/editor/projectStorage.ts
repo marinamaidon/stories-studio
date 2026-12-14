@@ -1,10 +1,12 @@
 import type { StoryDocument } from './model'
 
 const DATABASE_NAME = 'stories-studio'
-const DATABASE_VERSION = 2
+const DATABASE_VERSION = 3
 const PROJECTS_STORE = 'projects'
 const ASSETS_STORE = 'assets'
 const DRAFT_STORE = 'draft'
+const SETTINGS_STORE = 'settings'
+const LEGACY_PROJECTS_CLEARED_KEY = 'legacy-projects-cleared-v1'
 
 interface DraftRecord {
   key: 'current'
@@ -37,6 +39,9 @@ function openDatabase(): Promise<IDBDatabase> {
         if (!database.objectStoreNames.contains(DRAFT_STORE)) {
           database.createObjectStore(DRAFT_STORE, { keyPath: 'key' })
         }
+        if (!database.objectStoreNames.contains(SETTINGS_STORE)) {
+          database.createObjectStore(SETTINGS_STORE, { keyPath: 'key' })
+        }
       }
 
       request.onsuccess = () => {
@@ -63,6 +68,19 @@ function requestResult<T>(request: IDBRequest<T>): Promise<T> {
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error ?? new Error('Ошибка хранилища'))
   })
+}
+
+export async function clearLegacyProjectsOnce(): Promise<void> {
+  const database = await openDatabase()
+  const transaction = database.transaction([PROJECTS_STORE, SETTINGS_STORE], 'readwrite')
+  const settings = transaction.objectStore(SETTINGS_STORE)
+  const marker = settings.get(LEGACY_PROJECTS_CLEARED_KEY)
+  marker.onsuccess = () => {
+    if (marker.result) return
+    transaction.objectStore(PROJECTS_STORE).clear()
+    settings.put({ key: LEGACY_PROJECTS_CLEARED_KEY, value: true })
+  }
+  await transactionDone(transaction)
 }
 
 export async function saveDraft(document: StoryDocument): Promise<void> {
