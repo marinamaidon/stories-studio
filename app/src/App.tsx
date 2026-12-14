@@ -189,10 +189,14 @@ export default function App() {
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
-    const currentCount = story.layers.filter((layer) => layer.type === 'photo').length
-    const acceptedFiles = files.slice(0, Math.max(0, 6 - currentCount))
+    const hasExistingCells = (story.cells?.length ?? 0) > 0
+    const occupiedCellIds = new Set(story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo').map((layer) => layer.cellId).filter(Boolean))
+    const freeCells = (story.cells ?? []).filter((cell) => !occupiedCellIds.has(cell.id))
+    const availableSlots = hasExistingCells ? freeCells.length : Math.max(0, 6 - story.layers.filter((layer) => layer.type === 'photo').length)
+    const acceptedFiles = files.slice(0, availableSlots)
     const rejectedCount = files.length - acceptedFiles.length
     if (rejectedCount > 0) setPhotoLimitNotice({ accepted: acceptedFiles.length, rejected: rejectedCount })
+
     if (acceptedFiles.length > 0) {
       const newLayers: PhotoLayer[] = acceptedFiles.map((file) => {
         const { id: assetId } = registerPhotoAsset(file)
@@ -218,6 +222,38 @@ export default function App() {
       })
 
       setStory((current) => {
+        const currentPhotos = current.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
+        const currentFreeCells = (current.cells ?? []).filter((cell) => !currentPhotos.some((photo) => photo.cellId === cell.id))
+
+        // Если макет уже существует, заполняем его пустые ячейки, не меняя их геометрию и оформление.
+        if (current.cells?.length) {
+          const assignedLayers = newLayers.slice(0, currentFreeCells.length).map((layer, index) => {
+            const cell = currentFreeCells[index]
+            return {
+              ...layer,
+              cellId: cell.id,
+              fit: 'cover' as const,
+              zoom: 1,
+              panX: 0,
+              panY: 0,
+              imageRotation: 0,
+              transform: {
+                ...layer.transform,
+                x: cell.x * current.canvas.width,
+                y: cell.y * current.canvas.height,
+                width: cell.width * current.canvas.width,
+                height: cell.height * current.canvas.height,
+              },
+            }
+          })
+          return {
+            ...current,
+            updatedAt: new Date().toISOString(),
+            layers: [...current.layers, ...assignedLayers],
+          }
+        }
+
+        // Для первой загрузки создаём стартовый макет.
         const layers = [...current.layers, ...newLayers]
         const photos = layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
         const layout = photoLayouts(photos.length)[0]
@@ -235,15 +271,18 @@ export default function App() {
           }),
         }
       })
-      setSelectedLayoutId(photoLayouts(currentCount + acceptedFiles.length)[0].id)
-      setLayoutMessage('Автоматически применён подходящий макет для ' + (currentCount + acceptedFiles.length) + ' фото.')
+      if (!hasExistingCells) {
+        setSelectedLayoutId(photoLayouts(acceptedFiles.length)[0].id)
+        setLayoutMessage('Автоматически применён подходящий макет для ' + acceptedFiles.length + ' фото.')
+      } else {
+        setLayoutMessage('Фотографии добавлены в свободные ячейки. Геометрия макета сохранена.')
+      }
       setSelectedLayerId(newLayers[newLayers.length - 1].id)
       setEditorOpen(true)
       setActiveTool('Макеты')
     }
     event.target.value = ''
   }
-
 
   function createSpacedCells(layout: ReturnType<typeof photoLayouts>[number], current: StoryDocument, gap: number, padding: number, radius: number) {
     const padX = padding / current.canvas.width
