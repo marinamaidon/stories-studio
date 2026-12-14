@@ -173,6 +173,7 @@ export default function App() {
   const [activeTool, setActiveTool] = useState('Макеты')
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false)
   const [gridEditMode, setGridEditMode] = useState(false)
+  const [canvasFormatOpen, setCanvasFormatOpen] = useState(false)
   const gridDragState = useRef<{ boundary: GridBoundary; firstIds: string[]; secondIds: string[]; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const userSelectedPhotoId = useRef<string | null>(null)
@@ -968,14 +969,6 @@ export default function App() {
 
                   <strong>Макеты · {story.layers.filter((layer) => layer.type === 'photo').length} / 6 фото</strong>
                   <span>{layoutMessage}</span>
-                  <div className="canvas-format-control">
-                    <label htmlFor="canvas-format">Формат холста</label>
-                    <select id="canvas-format" value={story.canvas.format} onChange={(event) => changeCanvasFormat(event.target.value as CanvasFormat)}>
-                      <option value="story">История · 9:16</option>
-                      <option value="portrait">Портрет · 4:5</option>
-                      <option value="square">Квадрат · 1:1</option>
-                    </select>
-                  </div>
                   <div className="layout-options">
                     {photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length).map((layout) => (
                       <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
@@ -986,19 +979,30 @@ export default function App() {
                       </button>
                     ))}
                   </div>
+                  <div className="layout-editor-actions">
+                    <button type="button" className={canvasFormatOpen ? 'panel-action active' : 'panel-action'} aria-expanded={canvasFormatOpen} onClick={() => setCanvasFormatOpen((open) => !open)}>Формат холста</button>
+                    {story.cells && story.cells.length > 1 && (
+                      <button type="button" className={gridEditMode ? 'panel-action active' : 'panel-action'} aria-pressed={gridEditMode} onClick={() => setGridEditMode((current) => !current)}>
+                        {gridEditMode ? 'Завершить настройку' : 'Настроить сетку'}
+                      </button>
+                    )}
+                  </div>
+                  {canvasFormatOpen && (
+                    <div className="canvas-format-control">
+                      <label htmlFor="canvas-format">Формат холста</label>
+                      <select id="canvas-format" value={story.canvas.format} onChange={(event) => changeCanvasFormat(event.target.value as CanvasFormat)}>
+                        <option value="story">История · 9:16</option>
+                        <option value="portrait">Портрет · 4:5</option>
+                        <option value="square">Квадрат · 1:1</option>
+                      </select>
+                    </div>
+                  )}
+                  {gridEditMode && <div className="grid-edit-controls"><span>Перетаскивай разделители, чтобы изменить пропорции ячеек.</span></div>}
                   {story.layers.some((layer) => layer.type === 'photo') && (
                     <div className="layout-spacing-controls">
                       <label>Расстояние <strong>{layoutGap} px</strong><input type="range" min="0" max="48" step="2" value={layoutGap} onChange={(event) => updateLayoutSpacing(Number(event.target.value), layoutPadding, layoutRadius)} /></label>
                       <label>Внешние отступы <strong>{layoutPadding} px</strong><input type="range" min="0" max="80" step="4" value={layoutPadding} onChange={(event) => updateLayoutSpacing(layoutGap, Number(event.target.value), layoutRadius)} /></label>
                       <label>Скругление углов <strong>{layoutRadius} px</strong><input type="range" min="0" max="120" step="4" value={layoutRadius} onChange={(event) => updateLayoutSpacing(layoutGap, layoutPadding, Number(event.target.value))} /></label>
-                    </div>
-                  )}
-                  {story.cells && story.cells.length > 1 && (
-                    <div className="grid-edit-controls">
-                      <button type="button" className={gridEditMode ? 'panel-action active' : 'panel-action'} aria-pressed={gridEditMode} onClick={() => setGridEditMode((current) => !current)}>
-                        {gridEditMode ? 'Завершить настройку' : 'Настроить сетку'}
-                      </button>
-                      {gridEditMode && <span>Перетаскивай разделители, чтобы изменить пропорции ячеек.</span>}
                     </div>
                   )}
                 </div>
