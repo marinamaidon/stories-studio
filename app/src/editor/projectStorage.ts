@@ -111,7 +111,7 @@ export async function listProjects(): Promise<StoryDocument[]> {
   const documents = await requestResult<StoryDocument[]>(
     database.transaction(PROJECTS_STORE, 'readonly').objectStore(PROJECTS_STORE).getAll(),
   )
-  return documents.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  return documents.sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')))
 }
 
 export async function deleteProject(id: string): Promise<void> {
