@@ -542,6 +542,7 @@ export default function App() {
           return {
             ...layer,
             cellId: cell.id,
+            frameOverride: undefined,
             fit: 'cover',
             zoom: 1,
             panX: 0,
