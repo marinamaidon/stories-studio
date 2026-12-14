@@ -2586,3 +2586,22 @@ button { -webkit-tap-highlight-color: transparent; }
   background: var(--studio-brown-hover);
   color: #fffdfa;
 }
+
+
+/* Force both photo-dialog actions to use the same brown button style */
+.photo-upload-modal .photo-capacity-actions .panel-action,
+.photo-upload-modal .photo-capacity-actions .panel-action:last-child,
+.photo-delete-modal .photo-delete-actions .panel-action,
+.photo-delete-modal .photo-delete-actions .panel-action:last-child {
+  border-color: var(--studio-brown) !important;
+  background: var(--studio-brown) !important;
+  color: #fffdfa !important;
+}
+.photo-upload-modal .photo-capacity-actions .panel-action:hover:not(:disabled),
+.photo-upload-modal .photo-capacity-actions .panel-action:last-child:hover:not(:disabled),
+.photo-delete-modal .photo-delete-actions .panel-action:hover:not(:disabled),
+.photo-delete-modal .photo-delete-actions .panel-action:last-child:hover:not(:disabled) {
+  border-color: var(--studio-brown-hover) !important;
+  background: var(--studio-brown-hover) !important;
+  color: #fffdfa !important;
+}
