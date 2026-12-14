@@ -923,7 +923,7 @@ export default function App() {
             <div className={mobilePanelOpen ? "tool-panel mobile-panel-open" : "tool-panel"}>
               {activeTool === 'Фото' && (
                 <div className="photos-panel">
-                  <div className="photos-panel-heading"><div><strong>Фото · {story.layers.filter((layer) => layer.type === 'photo').length} / 6</strong><span>{selectedLayerId ? 'Выбранное фото можно повернуть или удалить.' : 'Выбери фотографию на холсте.'}</span></div></div>
+                  <div className="photos-panel-heading"><div><strong>Фото · {story.layers.filter((layer) => layer.type === 'photo').length} / 6</strong><span>{selectedLayerId ? 'Добавляй, заменяй, поворачивай и удаляй фотографии.' : 'Выбери фотографию на холсте.'}</span></div></div>
                   <div className="photo-actions">
                     <button className="panel-action" disabled={story.layers.filter((layer) => layer.type === 'photo').length >= 6} onClick={() => { photoUploadMode.current = 'add'; fileInput.current?.click() }}><EditorIcon name="plus" size={16} />Добавить</button>
                     <button className="panel-action" disabled={!story.layers.some((layer) => layer.id === selectedLayerId && layer.type === 'photo')} onClick={() => { photoUploadMode.current = 'replace'; fileInput.current?.click() }}><EditorIcon name="image" size={16} />Заменить</button>
@@ -942,7 +942,7 @@ export default function App() {
                       <button type="button" className={gridEditMode ? 'panel-action active' : 'panel-action'} aria-pressed={gridEditMode} onClick={() => setGridEditMode((current) => !current)}>
                         {gridEditMode ? 'Завершить настройку' : 'Настроить сетку'}
                       </button>
-                      <span>{gridEditMode ? 'Перетаскивай разделители между ячейками.' : 'Можно менять пропорции ячеек прямо на холсте.'}</span>
+                      <span>{gridEditMode ? 'Перетаскивай разделители между ячейками.' : 'Выбирай макет, настраивай сетку, интервалы и скругление ячеек.'}</span>
                     </div>
                   )}
                   <div className="layout-options">
