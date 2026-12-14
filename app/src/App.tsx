@@ -220,7 +220,7 @@ export default function App() {
     const acceptedProjectFiles = files.slice(0, remainingProjectSlots)
     const rejectedProjectFiles = files.length - acceptedProjectFiles.length
     if (photoUploadMode.current === 'add' && hasExistingCells && acceptedProjectFiles.length > freeCells.length && acceptedProjectFiles.length > 0) {
-      if (selectedPhoto) {
+      if (selectedPhoto && acceptedProjectFiles.length === 1) {
         setPendingPhotoUpload({ files: acceptedProjectFiles, selectedLayerId, rejected: rejectedProjectFiles })
       } else {
         addPhotosToNewCells(acceptedProjectFiles, rejectedProjectFiles)
