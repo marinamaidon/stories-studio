@@ -11,6 +11,7 @@ export function registerPhotoAsset(file: File): { id: string; url: string } {
   photoAssets.set(id, url)
   const write = savePhotoAsset(id, file).finally(() => pendingWrites.delete(id))
   pendingWrites.set(id, write)
+  void write.catch(() => undefined)
   return { id, url }
 }
 
