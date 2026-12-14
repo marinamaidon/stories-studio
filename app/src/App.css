@@ -3195,3 +3195,55 @@ button { -webkit-tap-highlight-color: transparent; }
   .canvas-area .story-canvas { background: #fff !important; }
   .canvas-photo-frame, .canvas-photo-viewport { background-color: #fff; }
 }
+
+
+/* Mobile editor: anchor the tool rail to the visible screen edge. */
+@media (max-width: 700px) {
+  .editor {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .editor-workspace {
+    min-height: 0;
+    padding-bottom: calc(58px + env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+
+  .canvas-area {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .tool-dock {
+    position: fixed;
+    z-index: 100;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column-reverse;
+    flex: 0 0 auto;
+    width: 100%;
+    max-height: calc(100dvh - 44px - env(safe-area-inset-top));
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    border: 0;
+    border-top: 1px solid #ded7ce;
+    background: #faf8f4;
+    box-shadow: 0 -4px 16px #44382a12;
+  }
+
+  .tool-tabs {
+    flex: 0 0 58px;
+    min-height: 58px;
+  }
+
+  .tool-panel.mobile-panel-open {
+    max-height: min(28dvh, 190px);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
