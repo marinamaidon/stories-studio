@@ -538,7 +538,6 @@ export default function App() {
                 <button className="panel-action" onClick={() => resolvePendingPhotoUpload('replace')}>Заменить выбранную</button>
               )}
               <button className="panel-action" onClick={() => resolvePendingPhotoUpload('add-cell')}>Добавить в новую ячейку</button>
-              <button className="panel-action" onClick={() => setPendingPhotoUpload(null)}>Отмена</button>
             </div>
           </section>
         </div>
