@@ -219,6 +219,11 @@ export default function App() {
     const remainingProjectSlots = Math.max(0, 6 - currentPhotoCount)
     const acceptedProjectFiles = files.slice(0, remainingProjectSlots)
     const rejectedProjectFiles = files.length - acceptedProjectFiles.length
+    if (photoUploadMode.current === 'add' && selectedPhoto && acceptedProjectFiles.length === 1 && currentPhotoCount > 0) {
+      setPendingPhotoUpload({ files: acceptedProjectFiles, selectedLayerId, rejected: rejectedProjectFiles })
+      event.target.value = ''
+      return
+    }
     if (photoUploadMode.current === 'add' && hasExistingCells && acceptedProjectFiles.length > freeCells.length && acceptedProjectFiles.length > 0) {
       if (selectedPhoto && acceptedProjectFiles.length === 1) {
         setPendingPhotoUpload({ files: acceptedProjectFiles, selectedLayerId, rejected: rejectedProjectFiles })
