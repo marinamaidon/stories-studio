@@ -217,7 +217,11 @@ export default function App() {
     const acceptedProjectFiles = files.slice(0, remainingProjectSlots)
     const rejectedProjectFiles = files.length - acceptedProjectFiles.length
     if (photoUploadMode.current === 'add' && hasExistingCells && acceptedProjectFiles.length > freeCells.length && acceptedProjectFiles.length > 0) {
-      setPendingPhotoUpload({ files: acceptedProjectFiles, selectedLayerId, rejected: rejectedProjectFiles })
+      if (selectedPhoto) {
+        setPendingPhotoUpload({ files: acceptedProjectFiles, selectedLayerId, rejected: rejectedProjectFiles })
+      } else {
+        addPhotosToNewCells(acceptedProjectFiles, rejectedProjectFiles)
+      }
       event.target.value = ''
       return
     }
@@ -313,23 +317,7 @@ export default function App() {
     event.target.value = ''
   }
 
-  function resolvePendingPhotoUpload(action: 'replace' | 'add-cell') {
-    if (!pendingPhotoUpload) return
-    const { files, selectedLayerId: targetLayerId, rejected } = pendingPhotoUpload
-    const targetPhoto = story.layers.find((layer): layer is PhotoLayer => layer.id === targetLayerId && layer.type === 'photo')
-    if (action === 'replace' && targetPhoto && files.length === 1) {
-      const { id: assetId } = registerPhotoAsset(files[0])
-      setStory((current) => ({
-        ...current,
-        updatedAt: new Date().toISOString(),
-        layers: current.layers.map((layer) => layer.id === targetPhoto.id && layer.type === 'photo'
-          ? { ...layer, name: files[0].name, assetId, fit: 'cover', zoom: 1, panX: 0, panY: 0, imageRotation: 0 }
-          : layer),
-      }))
-      setPhotoDimensions((current) => { const next = { ...current }; delete next[targetPhoto.id]; return next })
-      setLayoutMessage('Выбранная фотография заменена.')
-      setSelectedLayerId(targetPhoto.id)
-    } else if (action === 'add-cell') {
+  else function addPhotosToNewCells(files: File[], rejected = 0) {
       const newPhotos: PhotoLayer[] = files.map((file) => {
         const { id: assetId } = registerPhotoAsset(file)
         return {
@@ -357,6 +345,25 @@ export default function App() {
       setSelectedLayoutId(layout.id)
       setSelectedLayerId(newPhotos[newPhotos.length - 1]?.id ?? null)
       setLayoutMessage('Добавлены новые ячейки. Макет обновлён для ' + photos.length + ' фотографий.')
+
+  function resolvePendingPhotoUpload(action: 'replace' | 'add-cell') {
+    if (!pendingPhotoUpload) return
+    const { files, selectedLayerId: targetLayerId, rejected } = pendingPhotoUpload
+    const targetPhoto = story.layers.find((layer): layer is PhotoLayer => layer.id === targetLayerId && layer.type === 'photo')
+    if (action === 'replace' && targetPhoto && files.length === 1) {
+      const { id: assetId } = registerPhotoAsset(files[0])
+      setStory((current) => ({
+        ...current,
+        updatedAt: new Date().toISOString(),
+        layers: current.layers.map((layer) => layer.id === targetPhoto.id && layer.type === 'photo'
+          ? { ...layer, name: files[0].name, assetId, fit: 'cover', zoom: 1, panX: 0, panY: 0, imageRotation: 0 }
+          : layer),
+      }))
+      setPhotoDimensions((current) => { const next = { ...current }; delete next[targetPhoto.id]; return next })
+      setLayoutMessage('Выбранная фотография заменена.')
+      setSelectedLayerId(targetPhoto.id)
+    } else if (action === 'add-cell') {
+      addPhotosToNewCells(files, rejected)
     }
     setPendingPhotoUpload(null)
     if (rejected > 0) setPhotoLimitNotice({ accepted: files.length, rejected })
