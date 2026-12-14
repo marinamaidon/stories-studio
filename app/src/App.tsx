@@ -337,7 +337,7 @@ export default function App() {
         setLayoutMessage('Фотографии добавлены в свободные ячейки. Геометрия макета сохранена.')
       }
       setSelectedLayerId(newLayers[newLayers.length - 1].id)
-      setEditorOpen(true)
+      openEditor()
       setActiveTool('Макеты')
     }
     event.target.value = ''
@@ -397,7 +397,7 @@ export default function App() {
     }
     setPendingPhotoUpload(null)
     if (rejected > 0) setPhotoLimitNotice({ accepted: files.length, rejected })
-    setEditorOpen(true)
+    openEditor()
     setActiveTool('Макеты')
   }
 
