@@ -556,11 +556,11 @@ export default function App() {
       )}
       {photoLimitNotice && (
         <div className="notice-backdrop">
-          <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-limit-title">
+          <section className="notice-modal photo-delete-modal photo-limit-modal" role="dialog" aria-modal="true" aria-labelledby="photo-limit-title">
+            <button type="button" className="photo-modal-close" aria-label="Закрыть" onClick={() => setPhotoLimitNotice(null)}>×</button>
             <h2 id="photo-limit-title">Лимит фотографий</h2>
             <p>Принято фотографий: <strong>{photoLimitNotice.accepted}</strong>.</p>
             <p>Не загружено: <strong>{photoLimitNotice.rejected}</strong>. Максимум в проекте — 6 фотографий.</p>
-            <button className="panel-action" onClick={() => setPhotoLimitNotice(null)}>Понятно</button>
           </section>
         </div>
       )}
