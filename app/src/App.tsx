@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import Canvas from './editor/Canvas'
 import { createEmptyStoryDocument, createId } from './editor/model'
 import { getPhotoAssetUrl, registerPhotoAsset, restorePhotoAssets, waitForPhotoAssets } from './editor/photoAssets'
-import { clearDraft, clearLegacyProjectsOnce, listProjects, loadDraft, loadProject, saveDraft, saveProject as persistProject } from './editor/projectStorage'
+import { clearDraft, clearLegacyProjectsOnce, deleteProject, listProjects, loadDraft, loadProject, saveDraft, saveProject as persistProject } from './editor/projectStorage'
 import type { CanvasCell, CanvasFormat, CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
 import './App.css'
 
@@ -203,6 +203,7 @@ export default function App() {
   const [draftCandidate, setDraftCandidate] = useState<StoryDocument | null>(null)
   const [savedProjects, setSavedProjects] = useState<StoryDocument[]>([])
   const [saveDialogOpen, setSaveDialogOpen] = useState(false)
+  const [deleteProjectDialogOpen, setDeleteProjectDialogOpen] = useState(false)
   const [projectName, setProjectName] = useState('')
   const [savingProject, setSavingProject] = useState(false)
   const [savedNotice, setSavedNotice] = useState<string | null>(null)
@@ -681,6 +682,22 @@ export default function App() {
     }
   }
 
+  async function confirmProjectDeletion() {
+    try {
+      await deleteProject(story.id)
+      setSavedProjects(await listProjects())
+      setDeleteProjectDialogOpen(false)
+      setStory(createEmptyStoryDocument())
+      setSelectedLayerId(null)
+      setStorageError(null)
+      setSavedNotice(null)
+      closeEditor()
+    } catch (error) {
+      console.error('Не удалось удалить проект:', error)
+      const reason = error instanceof Error ? error.message : String(error)
+      setStorageError(`Не удалось удалить проект: ${reason}`)
+    }
+  }
   async function openSavedProject(id: string) {
     try {
       const document = await loadProject(id)
@@ -708,9 +725,21 @@ export default function App() {
       {saveDialogOpen && createPortal(
         <div className="notice-backdrop project-save-backdrop"><section className="notice-modal project-dialog" role="dialog" aria-modal="true" aria-labelledby="save-project-title">
           <button type="button" className="photo-modal-close" aria-label="Закрыть" onClick={() => setSaveDialogOpen(false)}>×</button>
-          <h2 id="save-project-title">Сохранить проект</h2>
+          <h2 id="save-project-title">{story.name ? 'Изменить название проекта' : 'Сохранить проект'}</h2>
           <input className="project-name-input" value={projectName} onChange={(event) => setProjectName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void saveCurrentProject() }} placeholder="Название проекта" maxLength={80} />
           <div className="project-dialog-actions"><button type="button" className="panel-action save-project-confirm" disabled={!projectName.trim() || savingProject} onClick={() => void saveCurrentProject()}>{savingProject ? 'Сохраняем…' : 'Сохранить'}</button></div>
+        </section></div>,
+        document.body
+      )}
+      {deleteProjectDialogOpen && createPortal(
+        <div className="notice-backdrop project-save-backdrop"><section className="notice-modal project-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-project-title">
+          <button type="button" className="photo-modal-close" aria-label="Закрыть" onClick={() => setDeleteProjectDialogOpen(false)}>×</button>
+          <h2 id="delete-project-title">Удалить проект?</h2>
+          <p>Проект «{story.name || 'Новая история'}» будет удалён из списка сохранённых проектов. Это действие нельзя отменить.</p>
+          <div className="project-dialog-actions">
+            <button type="button" className="panel-action" onClick={() => setDeleteProjectDialogOpen(false)}>Отмена</button>
+            <button type="button" className="panel-action project-delete-confirm" onClick={() => void confirmProjectDeletion()}>Удалить</button>
+          </div>
         </section></div>,
         document.body
       )}
@@ -757,13 +786,17 @@ export default function App() {
         <header className="editor-topbar">
           <button className="back-button" onClick={closeEditor} aria-label="Вернуться на главную"><span aria-hidden="true">←</span></button>
           <a className="brand" href="./"><img src="./favicon.svg" alt="" /><span>Stories Studio</span></a>
-          <button className="save-button" type="button" aria-label="Сохранить" title="Сохранить" onClick={() => { setProjectName(story.name); setSaveDialogOpen(true) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8" /></svg></button>
+          <div className="editor-project-controls">
+            <span className="editor-project-title" title={story.name || 'Новая история'}>{story.name || 'Новая история'}</span>
+            <button className="project-toolbar-button" type="button" aria-label="Изменить название проекта" title="Изменить название" onClick={() => { setProjectName(story.name); setSaveDialogOpen(true) }}><span aria-hidden="true">✎</span></button>
+            {story.name && <button className="project-toolbar-button project-toolbar-delete" type="button" aria-label="Удалить проект" title="Удалить проект" onClick={() => setDeleteProjectDialogOpen(true)}><EditorIcon name="trash" size={17} /></button>}
+            <button className="save-button" type="button" aria-label="Сохранить" title="Сохранить" onClick={() => { setProjectName(story.name); setSaveDialogOpen(true) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8" /></svg></button>
+          </div>
         </header>
 
         <div className="editor-workspace">
           <div className="canvas-area">
             <Canvas settings={story.canvas}>
-              <div className="canvas-project-name">{story.name || 'Новая история'}</div>
               {story.cells?.map((cell) => (
                 <div
                   key={cell.id}
