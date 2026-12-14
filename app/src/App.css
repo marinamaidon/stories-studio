@@ -2758,3 +2758,35 @@ button { -webkit-tap-highlight-color: transparent; }
     font-size: 14px;
   }
 }
+
+
+/* Make the desktop save control and its icon explicitly visible. */
+.editor-topbar .save-button {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 1px solid #d8cec3;
+  border-radius: 14px;
+  background: #f3eee8;
+  color: #51463d;
+}
+.editor-topbar .save-button svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.editor-topbar .save-button:hover {
+  border-color: #b9a493;
+  background: #e9e0d6;
+}
