@@ -2249,3 +2249,27 @@ button { -webkit-tap-highlight-color: transparent; }
     flex: 0 0 14px;
   }
 }
+
+
+/* Clear spacing and full-width actions in the full-layout dialog */
+.photo-capacity-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 20px;
+}
+.photo-capacity-actions .panel-action {
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 10px 14px;
+  white-space: normal;
+  line-height: 1.35;
+}
+.photo-capacity-actions .panel-action:last-child {
+  background: transparent;
+}
+.notice-modal:has(.photo-capacity-actions) h2 {
+  margin-bottom: 10px;
+}
