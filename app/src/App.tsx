@@ -530,13 +530,13 @@ export default function App() {
       <main className="editor">
       {pendingPhotoUpload && (
         <div className="notice-backdrop">
-          <section className="notice-modal" role="dialog" aria-modal="true" aria-label="Размещение фотографии">
-            <p>Заменить выбранное фото или добавить новую ячейку?</p>
+          <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-upload-title">
+            <h2 id="photo-upload-title">Добавить фотографию</h2>
             <div className="photo-capacity-actions">
               {pendingPhotoUpload.files.length === 1 && pendingPhotoUpload.selectedLayerId && story.layers.some((layer) => layer.id === pendingPhotoUpload.selectedLayerId && layer.type === 'photo') && (
-                <button className="panel-action" onClick={() => resolvePendingPhotoUpload('replace')}>Заменить фото</button>
+                <button className="panel-action" onClick={() => resolvePendingPhotoUpload('replace')}>Заменить выбранную</button>
               )}
-              <button className="panel-action" onClick={() => resolvePendingPhotoUpload('add-cell')}>Добавить ячейку</button>
+              <button className="panel-action" onClick={() => resolvePendingPhotoUpload('add-cell')}>Добавить в новую ячейку</button>
               <button className="panel-action" onClick={() => setPendingPhotoUpload(null)}>Отмена</button>
             </div>
           </section>
@@ -547,7 +547,7 @@ export default function App() {
           <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-delete-title">
             <h2 id="photo-delete-title">Удалить фотографию?</h2>
             <div className="photo-capacity-actions">
-              <button className="panel-action" onClick={() => confirmPhotoDeletion(false)}>Оставить ячейку</button>
+              <button className="panel-action" onClick={() => confirmPhotoDeletion(false)}>Оставить пустую ячейку</button>
               <button className="panel-action" onClick={() => confirmPhotoDeletion(true)}>Удалить вместе с ячейкой</button>
               <button className="panel-action" onClick={() => setPendingPhotoDeleteId(null)}>Отмена</button>
             </div>
