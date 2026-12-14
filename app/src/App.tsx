@@ -7,6 +7,27 @@ import './App.css'
 
 const tools = ['Макеты', 'Фото', 'Текст', 'Слои', 'Фон']
 
+type EditorIconName = 'layout' | 'image' | 'type' | 'layers' | 'palette' | 'plus' | 'eye' | 'eye-off' | 'chevron-up' | 'chevron-down' | 'lock' | 'unlock' | 'trash'
+
+function EditorIcon({ name, size = 20 }: { name: EditorIconName; size?: number }) {
+  const paths: Record<EditorIconName, React.ReactNode> = {
+    layout: <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 21V9" /></>,
+    image: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></>,
+    type: <><path d="M4 7V4h16v3M12 4v16M8 20h8" /></>,
+    layers: <><path d="m12 2 9 5-9 5-9-5 9-5Z" /><path d="m3 12 9 5 9-5M3 17l9 5 9-5" /></>,
+    palette: <><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h1.4A3.5 3.5 0 0 0 21 11.2C21 6.7 17 3 12 3Z" /><path d="M7.5 10h.01M10 6.8h.01M15 7.5h.01M17.5 10.5h.01" /></>,
+    plus: <><path d="M12 5v14M5 12h14" /></>,
+    eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
+    'eye-off': <><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.2 0 2.3-.2 3.3-.6" /></>,
+    'chevron-up': <path d="m6 14 6-6 6 6" />,
+    'chevron-down': <path d="m6 10 6 6 6-6" />,
+    lock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
+    unlock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 7.5-2" /></>,
+    trash: <><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6" /><path d="M10 11v5m4-5v5" /></>,
+  }
+  return <svg className="editor-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
+}
+
 const makeGrid = (count: number, columns: number) => Array.from({ length: count }, (_, i) => ({
   x: (i % columns) / columns,
   y: Math.floor(i / columns) / Math.ceil(count / columns),
@@ -627,7 +648,7 @@ export default function App() {
             <nav className="tool-tabs" aria-label="Инструменты редактора">
               {tools.map((tool, index) => (
                 <button key={tool} className={activeTool === tool ? 'tool-tab active' : 'tool-tab'} onClick={() => { if (window.matchMedia('(max-width: 700px)').matches) setMobilePanelOpen((open) => activeTool === tool ? !open : true); setActiveTool(tool); if (tool !== 'Макеты') setGridEditMode(false) }}>
-                  <span className="tool-symbol">{['▦', '▧', 'T', '▤', '◐'][index]}</span>
+                  <span className="tool-symbol"><EditorIcon name={(['layout', 'image', 'type', 'layers', 'palette'] as const)[index]} size={21} /></span>
                   {tool}
                 </button>
               ))}
@@ -635,7 +656,7 @@ export default function App() {
             <div className={mobilePanelOpen ? "tool-panel mobile-panel-open" : "tool-panel"}>
               {activeTool === 'Фото' && (
                 <div className="photos-panel">
-                  <div className="photos-panel-heading"><div><strong>Фотографии · {story.layers.filter((layer) => layer.type === 'photo').length} / 6</strong><span>Выбери снимок, чтобы выделить его на холсте.</span></div><button className="panel-action" disabled={story.layers.filter((layer) => layer.type === 'photo').length >= 6} onClick={() => fileInput.current?.click()}>Добавить фото</button></div>
+                  <div className="photos-panel-heading"><div><strong>Фотографии · {story.layers.filter((layer) => layer.type === 'photo').length} / 6</strong><span>Выбери снимок, чтобы выделить его на холсте.</span></div><button className="panel-action" disabled={story.layers.filter((layer) => layer.type === 'photo').length >= 6} onClick={() => fileInput.current?.click()}><EditorIcon name="plus" size={16} />Добавить фото</button></div>
                   <div className="photo-library">
                     {story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo').map((photo) => {
                       const url = getPhotoAssetUrl(photo.assetId)
@@ -688,11 +709,11 @@ export default function App() {
                         <button className="layer-name" onClick={() => setSelectedLayerId(layer.id)} type="button">
                           {layer.name}{layer.locked ? ' · 🔒' : ''}
                         </button>
-                        <button className="layer-control" type="button" aria-label={layer.visible ? 'Скрыть слой' : 'Показать слой'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, visible: !item.visible } : item) }))}>{layer.visible ? '◉' : '○'}</button>
-                        <button className="layer-control" type="button" aria-label="Переместить слой выше" title="Выше" disabled={index === story.layers.length - 1} onClick={() => moveLayer(layer.id, 'up')}>↑</button>
-                        <button className="layer-control" type="button" aria-label="Переместить слой ниже" title="Ниже" disabled={index === 0} onClick={() => moveLayer(layer.id, 'down')}>↓</button>
-                        <button className="layer-control" type="button" aria-label={layer.locked ? 'Разблокировать слой' : 'Заблокировать слой'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, locked: !item.locked } : item) }))}>{layer.locked ? '🔒' : '⌑'}</button>
-                        <button className="layer-control delete" type="button" aria-label="Удалить слой" onClick={() => { setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((item) => item.id !== layer.id) })); if (selectedLayerId === layer.id) setSelectedLayerId(null) }}>×</button>
+                        <button className="layer-control" type="button" aria-label={layer.visible ? 'Скрыть слой' : 'Показать слой'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, visible: !item.visible } : item) }))}>{<EditorIcon name={layer.visible ? 'eye' : 'eye-off'} size={16} />}</button>
+                        <button className="layer-control" type="button" aria-label="Переместить слой выше" title="Выше" disabled={index === story.layers.length - 1} onClick={() => moveLayer(layer.id, 'up')}><EditorIcon name="chevron-up" size={16} /></button>
+                        <button className="layer-control" type="button" aria-label="Переместить слой ниже" title="Ниже" disabled={index === 0} onClick={() => moveLayer(layer.id, 'down')}><EditorIcon name="chevron-down" size={16} /></button>
+                        <button className="layer-control" type="button" aria-label={layer.locked ? 'Разблокировать слой' : 'Заблокировать слой'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, locked: !item.locked } : item) }))}>{<EditorIcon name={layer.locked ? 'lock' : 'unlock'} size={16} />}</button>
+                        <button className="layer-control delete" type="button" aria-label="Удалить слой" onClick={() => { setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((item) => item.id !== layer.id) })); if (selectedLayerId === layer.id) setSelectedLayerId(null) }}><EditorIcon name="trash" size={16} /></button>
                       </div>
                     ))}
                 </div>
