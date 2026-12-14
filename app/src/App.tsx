@@ -540,6 +540,8 @@ export default function App() {
       layers: current.layers.map((layer) => {
         if (layer.type !== 'photo') return layer
         const cell = current.cells?.find((item) => item.id === layer.cellId)
+        const scaleX = nextSize.width / current.canvas.width
+        const scaleY = nextSize.height / current.canvas.height
         if (cell) {
           return {
             ...layer,
@@ -550,12 +552,17 @@ export default function App() {
               width: cell.width * nextSize.width,
               height: cell.height * nextSize.height,
             },
+            frameOverride: layer.frameOverride ? {
+              ...layer.frameOverride,
+              x: layer.frameOverride.x * scaleX,
+              y: layer.frameOverride.y * scaleY,
+              width: layer.frameOverride.width * scaleX,
+              height: layer.frameOverride.height * scaleY,
+            } : undefined,
           }
         }
         const width = layer.transform.width
         const height = layer.transform.height
-        const scaleX = nextSize.width / current.canvas.width
-        const scaleY = nextSize.height / current.canvas.height
         return {
           ...layer,
           transform: {
