@@ -3247,3 +3247,40 @@ button { -webkit-tap-highlight-color: transparent; }
     overflow-y: auto;
   }
 }
+
+
+/* Mobile scroll cue for expanded tool panels. */
+@media (max-width: 700px) {
+  .tool-panel.mobile-panel-open {
+    position: relative;
+    padding-bottom: 30px;
+    scrollbar-width: thin;
+    scrollbar-color: #b9aa98 transparent;
+  }
+
+  .tool-panel.mobile-panel-open::after {
+    content: "↓ Прокрутите, чтобы увидеть остальное";
+    position: sticky;
+    bottom: -30px;
+    display: block;
+    flex: 0 0 auto;
+    width: calc(100% + 24px);
+    margin: 0 -12px -30px;
+    padding: 9px 8px calc(7px + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, #faf8f400 0%, #faf8f4 35%);
+    color: #81776e;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+
+  .tool-panel.mobile-panel-open::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .tool-panel.mobile-panel-open::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background: #b9aa98;
+  }
+}
