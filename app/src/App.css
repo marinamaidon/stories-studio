@@ -1457,28 +1457,30 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 
-/* Fit all six photo thumbnails in one row on mobile */
+/* Fit all six photo thumbnails in one visible row on mobile */
 @media (max-width: 700px) {
   .photo-library {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
     width: 100%;
-    overflow: hidden;
+    overflow: visible;
     padding: 2px 0 4px;
   }
 
   .photo-library-item {
-    flex: 1 1 0;
-    width: 0;
+    display: block;
+    width: 100%;
     min-width: 0;
     padding: 2px;
+    overflow: hidden;
   }
 
   .photo-library-item img {
+    display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 1;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
   }
 }
