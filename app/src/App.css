@@ -68,6 +68,11 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 700px) {
   .home { min-height: 100svh; padding: 18px 20px 16px; }
   .topbar { padding-bottom: 16px; }
+  .install-hint { display: flex; align-items: flex-start; gap: 12px; margin: 14px 0 -36px; padding: 12px 13px; border: 1px solid #d9cbbd; border-radius: 3px; background: #eee7df; color: #39332e; }
+  .install-hint-copy { display: flex; flex: 1; flex-direction: column; gap: 5px; }
+  .install-hint-copy strong { font-size: 11px; font-weight: 800; }
+  .install-hint-copy > span { color: #71665d; font-size: 10px; line-height: 1.5; }
+  .install-hint-close { flex: 0 0 24px; width: 24px; height: 24px; margin: -4px -5px 0 0; border: 0; background: transparent; color: #71665d; cursor: pointer; font-size: 20px; line-height: 1; }
   .edition { font-size: 7px; }
   .welcome { padding: 66px 0 58px; }
   .welcome h1 { font-size: clamp(48px, 13vw, 68px); }
