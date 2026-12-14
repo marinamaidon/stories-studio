@@ -134,6 +134,15 @@ const storyCanvas: CanvasSettings = {
 export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
   const [editorOpen, setEditorOpen] = useState(false)
+  const [showInstallHint, setShowInstallHint] = useState(false)
+  const [installHintDismissed, setInstallHintDismissed] = useState(false)
+  useEffect(() => {
+    const userAgent = navigator.userAgent
+    const isIOS = /iPhone|iPad|iPod/.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    const isSafari = /Safari/.test(userAgent) && !/(CriOS|FxiOS|EdgiOS|OPiOS)/.test(userAgent)
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
+    setShowInstallHint(isIOS && isSafari && !isStandalone)
+  }, [])
   useEffect(() => {
     if (!editorOpen) return
     const html = document.documentElement
@@ -752,6 +761,16 @@ export default function App() {
         </a>
         <span className="edition">YOUR CREATIVE SPACE</span>
       </header>
+
+      {showInstallHint && !installHintDismissed && (
+        <aside className="install-hint" aria-label="Как добавить Stories Studio на главный экран">
+          <div className="install-hint-copy">
+            <strong>Stories Studio всегда под рукой</strong>
+            <span>В Safari нажми «Поделиться» <span aria-hidden="true">□↑</span>, затем «На экран Домой» и «Добавить».</span>
+          </div>
+          <button type="button" className="install-hint-close" aria-label="Закрыть подсказку" onClick={() => setInstallHintDismissed(true)}>×</button>
+        </aside>
+      )}
 
       <section className="welcome">
         <p className="eyebrow">A LITTLE SPACE FOR YOUR STORIES</p>
