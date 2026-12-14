@@ -7,7 +7,7 @@ import './App.css'
 
 const tools = ['Макеты', 'Фото', 'Текст', 'Слои', 'Фон']
 
-type EditorIconName = 'layout' | 'image' | 'type' | 'layers' | 'palette' | 'plus' | 'eye' | 'eye-off' | 'chevron-up' | 'chevron-down' | 'lock' | 'unlock' | 'trash'
+type EditorIconName = 'layout' | 'image' | 'type' | 'layers' | 'palette' | 'plus' | 'eye' | 'eye-off' | 'chevron-up' | 'chevron-down' | 'lock' | 'unlock' | 'trash' | 'rotate-cw'
 
 function EditorIcon({ name, size = 20 }: { name: EditorIconName; size?: number }) {
   const paths: Record<EditorIconName, React.ReactNode> = {
@@ -24,6 +24,7 @@ function EditorIcon({ name, size = 20 }: { name: EditorIconName; size?: number }
     lock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
     unlock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 7.5-2" /></>,
     trash: <><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6" /><path d="M10 11v5m4-5v5" /></>,
+    'rotate-cw': <><path d="M20 7v5h-5" /><path d="M20 12a8 8 0 1 1-2.34-5.66L20 9" /></>,
   }
   return <svg className="editor-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
@@ -298,6 +299,25 @@ export default function App() {
     })
     setSelectedLayoutId(layout.id)
     setLayoutMessage('Применён макет «' + layout.name + '». Фотографии остаются отдельными слоями.')
+  }
+
+  function removeSelectedPhoto() {
+    if (!selectedLayerId) return
+    const selected = story.layers.find((layer) => layer.id === selectedLayerId)
+    if (!selected || selected.type !== 'photo') return
+    setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((layer) => layer.id !== selectedLayerId) }))
+    setSelectedLayerId(null)
+  }
+
+  function rotateSelectedPhoto() {
+    if (!selectedLayerId) return
+    setStory((current) => ({
+      ...current,
+      updatedAt: new Date().toISOString(),
+      layers: current.layers.map((layer) => layer.id === selectedLayerId && layer.type === 'photo'
+        ? { ...layer, imageRotation: ((layer.imageRotation ?? 0) + 90) % 360 }
+        : layer),
+    }))
   }
 
   function moveLayer(layerId: string, direction: 'up' | 'down') {
@@ -656,13 +676,11 @@ export default function App() {
             <div className={mobilePanelOpen ? "tool-panel mobile-panel-open" : "tool-panel"}>
               {activeTool === 'Фото' && (
                 <div className="photos-panel">
-                  <div className="photos-panel-heading"><div><strong>Фотографии · {story.layers.filter((layer) => layer.type === 'photo').length} / 6</strong><span>Выбери снимок, чтобы выделить его на холсте.</span></div><button className="panel-action" disabled={story.layers.filter((layer) => layer.type === 'photo').length >= 6} onClick={() => fileInput.current?.click()}><EditorIcon name="plus" size={16} />Добавить фото</button></div>
-                  <div className="photo-library">
-                    {story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo').map((photo) => {
-                      const url = getPhotoAssetUrl(photo.assetId)
-                      return <button key={photo.id} type="button" className={selectedLayerId === photo.id ? 'photo-library-item selected' : 'photo-library-item'} onClick={() => setSelectedLayerId(photo.id)} title={photo.name}>{url ? <img src={url} alt="" /> : <span>Фото</span>}<span>{photo.name}</span></button>
-                    })}
-                    {story.layers.filter((layer) => layer.type === 'photo').length === 0 && <span className="photo-library-empty">Здесь будут фотографии проекта.</span>}
+                  <div className="photos-panel-heading"><div><strong>Фото · {story.layers.filter((layer) => layer.type === 'photo').length} / 6</strong><span>{selectedLayerId ? 'Выбранное фото можно повернуть или удалить.' : 'Выбери фотографию на холсте.'}</span></div></div>
+                  <div className="photo-actions">
+                    <button className="panel-action" disabled={story.layers.filter((layer) => layer.type === 'photo').length >= 6} onClick={() => fileInput.current?.click()}><EditorIcon name="plus" size={16} />Добавить</button>
+                    <button className="panel-action" disabled={!story.layers.some((layer) => layer.id === selectedLayerId && layer.type === 'photo')} onClick={removeSelectedPhoto}><EditorIcon name="trash" size={16} />Удалить</button>
+                    <button className="panel-action" disabled={!story.layers.some((layer) => layer.id === selectedLayerId && layer.type === 'photo')} onClick={rotateSelectedPhoto}><EditorIcon name="rotate-cw" size={16} />Повернуть</button>
                   </div>
                 </div>
               )}
