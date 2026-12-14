@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Canvas from './editor/Canvas'
 import { createEmptyStoryDocument, createId } from './editor/model'
-import { getPhotoAssetUrl, registerPhotoAsset } from './editor/photoAssets'
+import { getPhotoAssetUrl, registerPhotoAsset, restorePhotoAssets, waitForPhotoAssets } from './editor/photoAssets'
+import { clearDraft, listProjects, loadDraft, loadProject, saveDraft, saveProject as persistProject } from './editor/projectStorage'
 import type { CanvasCell, CanvasFormat, CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
 import './App.css'
 
@@ -190,6 +191,12 @@ export default function App() {
     }
   }, [editorOpen])
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
+  const [draftCandidate, setDraftCandidate] = useState<StoryDocument | null>(null)
+  const [savedProjects, setSavedProjects] = useState<StoryDocument[]>([])
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false)
+  const [projectName, setProjectName] = useState('')
+  const [storageReady, setStorageReady] = useState(false)
+  const [storageError, setStorageError] = useState<string | null>(null)
   const [activeTool, setActiveTool] = useState('Макеты')
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false)
   const gridDragState = useRef<{ boundary: GridBoundary; firstIds: string[]; secondIds: string[]; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
@@ -209,6 +216,37 @@ export default function App() {
   const activePointers = useRef(new Map<number, { x: number; y: number; layerId: string }>())
   const pinchState = useRef<{ layerId: string; pointerIds: [number, number]; startDistance: number; startZoom: number } | null>(null)
   const resizeState = useRef<{ layerId: string; corner: 'nw' | 'ne' | 'sw' | 'se'; pointerX: number; pointerY: number; start: PhotoLayer['transform']; startZoom: number; canvasWidth: number; canvasHeight: number } | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([loadDraft(), listProjects()]).then(([draft, projects]) => {
+      if (cancelled) return
+      setDraftCandidate(draft)
+      setSavedProjects(projects)
+      setStorageReady(true)
+    }).catch((error: unknown) => {
+      console.error('Не удалось загрузить проекты:', error)
+      if (!cancelled) {
+        setStorageError('Не удалось открыть локальное хранилище. Проверь настройки браузера.')
+        setStorageReady(true)
+      }
+    })
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => {
+    if (!storageReady || draftCandidate || !editorOpen) return
+    const timeout = window.setTimeout(async () => {
+      try {
+        await waitForPhotoAssets()
+        await saveDraft(story)
+      } catch (error) {
+        console.error('Не удалось сохранить черновик:', error)
+        setStorageError('Не удалось автоматически сохранить изменения.')
+      }
+    }, 500)
+    return () => window.clearTimeout(timeout)
+  }, [story, editorOpen, storageReady, draftCandidate])
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
@@ -574,9 +612,82 @@ export default function App() {
     })
   }
 
+  async function restoreDraft() {
+    if (!draftCandidate) return
+    try {
+      await restorePhotoAssets(draftCandidate)
+      setStory(draftCandidate)
+      setSelectedLayerId(null)
+      setDraftCandidate(null)
+      openEditor()
+    } catch (error) {
+      console.error('Не удалось восстановить черновик:', error)
+      setStorageError('Не удалось восстановить фотографии из черновика.')
+    }
+  }
+
+  async function discardDraft() {
+    try {
+      await clearDraft()
+      setDraftCandidate(null)
+    } catch (error) {
+      console.error('Не удалось удалить черновик:', error)
+      setStorageError('Не удалось удалить черновик.')
+    }
+  }
+
+  async function saveCurrentProject() {
+    const name = projectName.trim()
+    if (!name) return
+    const document: StoryDocument = { ...story, name, updatedAt: new Date().toISOString() }
+    try {
+      await waitForPhotoAssets()
+      await persistProject(document)
+      await saveDraft(document)
+      setStory(document)
+      setSavedProjects(await listProjects())
+      setSaveDialogOpen(false)
+      setProjectName('')
+      setStorageError(null)
+    } catch (error) {
+      console.error('Не удалось сохранить проект:', error)
+      setStorageError('Не удалось сохранить проект. Попробуй ещё раз.')
+    }
+  }
+
+  async function openSavedProject(id: string) {
+    try {
+      const document = await loadProject(id)
+      if (!document) return
+      await restorePhotoAssets(document)
+      setStory(document)
+      setSelectedLayerId(null)
+      setStorageError(null)
+      openEditor()
+    } catch (error) {
+      console.error('Не удалось открыть проект:', error)
+      setStorageError('Не удалось открыть проект и его фотографии.')
+    }
+  }
+
   if (editorOpen) {
     return (
       <main className="editor">
+      {draftCandidate && (
+        <div className="notice-backdrop"><section className="notice-modal project-dialog" role="dialog" aria-modal="true" aria-labelledby="draft-recovery-title">
+          <h2 id="draft-recovery-title">Восстановить черновик?</h2><p>Найдены изменения, сохранённые перед закрытием страницы.</p>
+          <div className="project-dialog-actions"><button className="panel-action" onClick={restoreDraft}>Восстановить</button><button className="panel-action" onClick={discardDraft}>Удалить черновик</button></div>
+        </section></div>
+      )}
+      {saveDialogOpen && (
+        <div className="notice-backdrop"><section className="notice-modal project-dialog" role="dialog" aria-modal="true" aria-labelledby="save-project-title">
+          <button type="button" className="photo-modal-close" aria-label="Закрыть" onClick={() => setSaveDialogOpen(false)}>×</button>
+          <h2 id="save-project-title">Сохранить проект</h2>
+          <input className="project-name-input" autoFocus value={projectName} onChange={(event) => setProjectName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void saveCurrentProject() }} placeholder="Название проекта" maxLength={80} />
+          <div className="project-dialog-actions"><button className="panel-action" disabled={!projectName.trim()} onClick={() => void saveCurrentProject()}>Сохранить</button></div>
+        </section></div>
+      )}
+      {storageError && <div className="storage-error" role="status">{storageError}<button type="button" onClick={() => setStorageError(null)} aria-label="Закрыть сообщение">×</button></div>}
       {pendingPhotoUpload && (
         <div className="notice-backdrop">
           <section className="notice-modal photo-upload-modal" role="dialog" aria-modal="true" aria-labelledby="photo-upload-title">
@@ -618,7 +729,7 @@ export default function App() {
         <header className="editor-topbar">
           <button className="back-button" onClick={closeEditor} aria-label="Вернуться на главную"><span aria-hidden="true">←</span></button>
           <a className="brand" href="./"><img src="./favicon.svg" alt="" /><span>Stories Studio</span></a>
-          <button className="save-button" disabled aria-label="Сохранить" title="Сохранить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8" /></svg></button>
+          <button className="save-button" type="button" aria-label="Сохранить" title="Сохранить" onClick={() => { setProjectName(story.name); setSaveDialogOpen(true) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8" /></svg></button>
         </header>
 
         <div className="editor-workspace">
@@ -1046,6 +1157,8 @@ export default function App() {
 
   return (
     <main className="home">
+      {draftCandidate && <div className="notice-backdrop"><section className="notice-modal project-dialog" role="dialog" aria-modal="true" aria-labelledby="draft-recovery-home-title"><h2 id="draft-recovery-home-title">Восстановить черновик?</h2><p>Найдены изменения, сохранённые перед закрытием страницы.</p><div className="project-dialog-actions"><button className="panel-action" onClick={restoreDraft}>Восстановить</button><button className="panel-action" onClick={discardDraft}>Удалить черновик</button></div></section></div>)}
+      {storageError && <div className="storage-error" role="status">{storageError}<button type="button" onClick={() => setStorageError(null)} aria-label="Закрыть сообщение">×</button></div>}
       <header className="topbar">
         <a className="brand" href="./" aria-label="Stories Studio">
           <img src="./favicon.svg" alt="" />
@@ -1101,9 +1214,15 @@ export default function App() {
         <div className="section-heading">
           <div><p className="eyebrow">YOUR WORKSPACE</p><h2>Мои проекты</h2></div>
         </div>
-        <div className="empty-projects">
-          <span className="empty-mark">✳</span><p>Здесь появятся твои истории</p><span>Создай первую композицию, чтобы начать.</span>
-        </div>
+        {savedProjects.length === 0 ? (
+          <div className="empty-projects"><span className="empty-mark">✳</span><p>Здесь появятся твои истории</p><span>Создай первую композицию, чтобы начать.</span></div>
+        ) : (
+          <div className="saved-projects-grid">{savedProjects.map((project) => (
+            <button type="button" className="saved-project-card" key={project.id} onClick={() => void openSavedProject(project.id)}>
+              <strong>{project.name || 'Без названия'}</strong><span>Изменён: {new Date(project.updatedAt).toLocaleDateString('ru-RU')}</span><span className="saved-project-open">Открыть проект →</span>
+            </button>
+          ))}</div>
+        )}
       </section>
 
       <input ref={fileInput} className="visually-hidden" type="file" accept="image/*" multiple onChange={handlePhotoChange} />
