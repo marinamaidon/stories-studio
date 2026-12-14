@@ -172,8 +172,6 @@ export default function App() {
   const [story, setStory] = useState<StoryDocument>(() => createEmptyStoryDocument())
   const [activeTool, setActiveTool] = useState('Макеты')
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false)
-  const [gridEditMode, setGridEditMode] = useState(false)
-  const [canvasFormatOpen, setCanvasFormatOpen] = useState(false)
   const gridDragState = useRef<{ boundary: GridBoundary; firstIds: string[]; secondIds: string[]; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const userSelectedPhotoId = useRef<string | null>(null)
@@ -452,7 +450,6 @@ export default function App() {
         }),
       }
     })
-    setGridEditMode(false)
   }
 
   function applyPhotoLayout(layoutId: string) {
@@ -858,7 +855,7 @@ export default function App() {
                 </button>
               )}
 
-              {gridEditMode && story.cells && getGridBoundaries(story.cells).map((boundary) => (
+              {story.cells && story.cells.length > 1 && getGridBoundaries(story.cells).map((boundary) => (
                 <button
                   key={boundary.id}
                   type="button"
@@ -946,7 +943,7 @@ export default function App() {
           <section className="tool-dock">
             <nav className="tool-tabs" aria-label="Инструменты редактора">
               {tools.map((tool, index) => (
-                <button key={tool} className={activeTool === tool ? 'tool-tab active' : 'tool-tab'} onClick={() => { if (window.matchMedia('(max-width: 700px)').matches) setMobilePanelOpen((open) => activeTool === tool ? !open : true); setActiveTool(tool); if (tool !== 'Макеты') setGridEditMode(false) }}>
+                <button key={tool} className={activeTool === tool ? 'tool-tab active' : 'tool-tab'} onClick={() => { if (window.matchMedia('(max-width: 700px)').matches) setMobilePanelOpen((open) => activeTool === tool ? !open : true); setActiveTool(tool) }}>
                   <span className="tool-symbol"><EditorIcon name={(['layout', 'image', 'type', 'layers', 'palette'] as const)[index]} size={21} /></span>
                   {tool}
                 </button>
@@ -979,25 +976,15 @@ export default function App() {
                       </button>
                     ))}
                   </div>
-                  <div className="layout-editor-actions">
-                    <button type="button" className={canvasFormatOpen ? 'panel-action active' : 'panel-action'} aria-expanded={canvasFormatOpen} onClick={() => setCanvasFormatOpen((open) => !open)}>Формат холста</button>
-                    {story.cells && story.cells.length > 1 && (
-                      <button type="button" className={gridEditMode ? 'panel-action active' : 'panel-action'} aria-pressed={gridEditMode} onClick={() => setGridEditMode((current) => !current)}>
-                        {gridEditMode ? 'Завершить настройку' : 'Настроить сетку'}
-                      </button>
-                    )}
+                  <div className="canvas-format-control">
+                    <label htmlFor="canvas-format">Формат холста</label>
+                    <select id="canvas-format" value={story.canvas.format} onChange={(event) => changeCanvasFormat(event.target.value as CanvasFormat)}>
+                      <option value="story">История · 9:16</option>
+                      <option value="portrait">Портрет · 4:5</option>
+                      <option value="square">Квадрат · 1:1</option>
+                    </select>
                   </div>
-                  {canvasFormatOpen && (
-                    <div className="canvas-format-control">
-                      <label htmlFor="canvas-format">Формат холста</label>
-                      <select id="canvas-format" value={story.canvas.format} onChange={(event) => changeCanvasFormat(event.target.value as CanvasFormat)}>
-                        <option value="story">История · 9:16</option>
-                        <option value="portrait">Портрет · 4:5</option>
-                        <option value="square">Квадрат · 1:1</option>
-                      </select>
-                    </div>
-                  )}
-                  {gridEditMode && <div className="grid-edit-controls"><span>Перетаскивай разделители, чтобы изменить пропорции ячеек.</span></div>}
+                  {story.cells && story.cells.length > 1 && <div className="grid-edit-controls"><span>Перетаскивай разделители, чтобы изменить пропорции ячеек.</span></div>}
                   {story.layers.some((layer) => layer.type === 'photo') && (
                     <div className="layout-spacing-controls">
                       <label>Расстояние <strong>{layoutGap} px</strong><input type="range" min="0" max="48" step="2" value={layoutGap} onChange={(event) => updateLayoutSpacing(Number(event.target.value), layoutPadding, layoutRadius)} /></label>
