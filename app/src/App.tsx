@@ -226,8 +226,9 @@ export default function App() {
       setStorageReady(true)
     }).catch((error: unknown) => {
       console.error('Не удалось загрузить проекты:', error)
+      const reason = error instanceof Error ? error.message : String(error)
       if (!cancelled) {
-        setStorageError('Не удалось открыть локальное хранилище. Проверь настройки браузера.')
+        setStorageError(`Не удалось открыть локальное хранилище: ${reason}`)
         setStorageReady(true)
       }
     })
