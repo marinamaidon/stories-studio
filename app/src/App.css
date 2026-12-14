@@ -2790,3 +2790,27 @@ button { -webkit-tap-highlight-color: transparent; }
   border-color: #b9a493;
   background: #e9e0d6;
 }
+
+
+/* Save dialog is rendered outside the editor so it cannot affect canvas layout. */
+.project-save-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100dvh;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.project-save-backdrop .project-dialog {
+  flex: 0 0 auto;
+  width: min(100%, 360px);
+  max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+}
