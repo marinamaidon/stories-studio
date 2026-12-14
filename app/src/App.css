@@ -2022,3 +2022,53 @@ button { -webkit-tap-highlight-color: transparent; }
     white-space: nowrap;
   }
 }
+
+
+/* Quiet editorial styling for the iPhone Safari install hint */
+@media (max-width: 700px) {
+  .install-hint-ios {
+    gap: 10px;
+    padding: 13px 14px;
+    border: 1px solid #e5ddd3;
+    border-radius: 12px;
+    background: #f8f5f0;
+    color: #39332e;
+    box-shadow: 0 3px 12px rgba(68, 56, 42, .045);
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .install-hint-ios .install-hint-copy strong {
+    color: #39332e;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+
+  .install-hint-ios .install-hint-copy > span {
+    color: #827a72;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .install-ios-button,
+  .install-ios-button.active {
+    border: 1px solid #dcd2c7;
+    border-radius: 6px;
+    background: transparent;
+    color: #62564d;
+    font-family: 'Manrope', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .install-ios-button.active {
+    border-color: #b9a493;
+    background: #eee7df;
+    color: #39332e;
+  }
+
+  .install-hint-ios .install-hint-close {
+    color: #91877d;
+  }
+}
