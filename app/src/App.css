@@ -2642,24 +2642,6 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 
-/* Compact controls directly below layout templates. */
-.layout-editor-actions {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-  margin-top: 12px;
-}
-.layout-editor-actions .panel-action {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 36px;
-  justify-content: center;
-  padding: 7px 10px;
-  font-size: 11px;
-}
-.canvas-format-control {
-  margin-top: 10px;
-}
 .grid-edit-controls {
   margin-top: 8px;
 }
