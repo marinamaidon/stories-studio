@@ -145,6 +145,7 @@ const storyCanvas: CanvasSettings = {
 export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
   const draftSessionRef = useRef(0)
+  const lastSavedStoryUpdatedAtRef = useRef<string | null>(null)
   const [editorOpen, setEditorOpen] = useState(() => window.location.pathname === '/create' || window.location.pathname === '/create/')
   const [installHint, setInstallHint] = useState<string | null>(null)
   const [isSafariInstallHint, setIsSafariInstallHint] = useState(false)
@@ -278,7 +279,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!storageReady || draftCandidate || !editorOpen) return
+    if (!storageReady || draftCandidate || !editorOpen || story.updatedAt === lastSavedStoryUpdatedAtRef.current) return
     const session = draftSessionRef.current
     const timeout = window.setTimeout(async () => {
       try {
@@ -781,6 +782,7 @@ export default function App() {
     try {
       await restorePhotoAssets(draftCandidate)
       setStory(draftCandidate)
+      lastSavedStoryUpdatedAtRef.current = draftCandidate.updatedAt
       setSelectedLayerId(null)
       setDraftCandidate(null)
       openEditor()
@@ -808,7 +810,9 @@ export default function App() {
     try {
       await waitForPhotoAssets()
       await persistProject(document)
-      await saveDraft(document)
+      draftSessionRef.current += 1
+      lastSavedStoryUpdatedAtRef.current = document.updatedAt
+      await clearDraft()
       setStory(document)
       setSavedProjects(await listProjects())
       setSaveDialogOpen(false)
@@ -846,6 +850,7 @@ export default function App() {
       const document = await loadProject(id)
       if (!document) return
       await restorePhotoAssets(document)
+      lastSavedStoryUpdatedAtRef.current = document.updatedAt
       setStory(document)
       setSelectedLayerId(null)
       setStorageError(null)
