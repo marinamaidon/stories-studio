@@ -533,53 +533,57 @@ export default function App() {
       square: { width: 1080, height: 1080 },
     }
     const nextSize = dimensions[format]
-    setStory((current) => ({
-      ...current,
-      updatedAt: new Date().toISOString(),
-      canvas: { ...current.canvas, format, ...nextSize },
-      layers: current.layers.map((layer) => {
-        if (layer.type !== 'photo') return layer
-        const cell = current.cells?.find((item) => item.id === layer.cellId)
-        const scaleX = nextSize.width / current.canvas.width
-        const scaleY = nextSize.height / current.canvas.height
-        if (cell) {
+    setStory((current) => {
+      const scaleX = nextSize.width / current.canvas.width
+      const scaleY = nextSize.height / current.canvas.height
+      // Scale photo frames uniformly so changing the canvas ratio never
+      // stretches the frame (and therefore never distorts its photo).
+      const frameScale = Math.min(scaleX, scaleY)
+      return {
+        ...current,
+        updatedAt: new Date().toISOString(),
+        canvas: { ...current.canvas, format, ...nextSize },
+        layers: current.layers.map((layer) => {
+          if (layer.type !== 'photo') return layer
+          const cell = current.cells?.find((item) => item.id === layer.cellId)
+          const scaleFrame = (frame: PhotoLayer['frameOverride']) => frame ? {
+            ...frame,
+            x: frame.x * scaleX,
+            y: frame.y * scaleY,
+            width: frame.width * frameScale,
+            height: frame.height * frameScale,
+          } : undefined
+
+          if (cell) {
+            return {
+              ...layer,
+              transform: {
+                ...layer.transform,
+                x: cell.x * nextSize.width,
+                y: cell.y * nextSize.height,
+                width: cell.width * nextSize.width,
+                height: cell.height * nextSize.height,
+              },
+              frameOverride: scaleFrame(layer.frameOverride),
+            }
+          }
+
+          const width = layer.transform.width * frameScale
+          const height = layer.transform.height * frameScale
           return {
             ...layer,
             transform: {
               ...layer.transform,
-              x: cell.x * nextSize.width,
-              y: cell.y * nextSize.height,
-              width: cell.width * nextSize.width,
-              height: cell.height * nextSize.height,
+              x: Math.max(0, Math.min(nextSize.width - width, layer.transform.x * scaleX)),
+              y: Math.max(0, Math.min(nextSize.height - height, layer.transform.y * scaleY)),
+              width,
+              height,
             },
-            frameOverride: layer.frameOverride ? {
-              ...layer.frameOverride,
-              x: layer.frameOverride.x * scaleX,
-              y: layer.frameOverride.y * scaleY,
-              width: layer.frameOverride.width * scaleX,
-              height: layer.frameOverride.height * scaleY,
-            } : undefined,
+            frameOverride: scaleFrame(layer.frameOverride),
           }
-        }
-        const width = layer.transform.width
-        const height = layer.transform.height
-        return {
-          ...layer,
-          transform: {
-            ...layer.transform,
-            x: Math.max(0, Math.min(nextSize.width - width, layer.transform.x)),
-            y: Math.max(0, Math.min(nextSize.height - height, layer.transform.y)),
-          },
-          frameOverride: layer.frameOverride ? {
-            ...layer.frameOverride,
-            x: layer.frameOverride.x * scaleX,
-            y: layer.frameOverride.y * scaleY,
-            width: layer.frameOverride.width * scaleX,
-            height: layer.frameOverride.height * scaleY,
-          } : undefined,
-        }
-      }),
-    }))
+        }),
+      }
+    })
   }
 
   function applyPhotoLayout(layoutId: string) {
