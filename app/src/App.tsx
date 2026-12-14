@@ -134,14 +134,25 @@ const storyCanvas: CanvasSettings = {
 export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
   const [editorOpen, setEditorOpen] = useState(false)
-  const [showInstallHint, setShowInstallHint] = useState(false)
+  const [installHint, setInstallHint] = useState<string | null>(null)
   const [installHintDismissed, setInstallHintDismissed] = useState(false)
   useEffect(() => {
     const userAgent = navigator.userAgent
+    const isMobile = window.matchMedia('(max-width: 700px)').matches
     const isIOS = /iPhone|iPad|iPod/.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    const isSafari = /Safari/.test(userAgent) && !/(CriOS|FxiOS|EdgiOS|OPiOS)/.test(userAgent)
+    const isAndroid = /Android/.test(userAgent)
+    const isChromeAndroid = isAndroid && /Chrome\//.test(userAgent) && !/(EdgA|OPR|SamsungBrowser|Firefox)/.test(userAgent)
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
-    setShowInstallHint(isIOS && isSafari && !isStandalone)
+    if (!isMobile || isStandalone) return
+    if (isIOS) {
+      setInstallHint('Открой меню «Поделиться» и выбери «На экран Домой», затем нажми «Добавить».')
+    } else if (isChromeAndroid) {
+      setInstallHint('Открой меню браузера ⋮ и выбери «Установить приложение» или «Добавить на главный экран».')
+    } else if (isAndroid) {
+      setInstallHint('Открой меню браузера и найди пункт «Установить приложение» или «Добавить на главный экран».')
+    } else {
+      setInstallHint('Открой меню браузера и выбери пункт «Добавить на главный экран» или «Установить приложение», если он доступен.')
+    }
   }, [])
   useEffect(() => {
     if (!editorOpen) return
@@ -762,11 +773,11 @@ export default function App() {
         <span className="edition">YOUR CREATIVE SPACE</span>
       </header>
 
-      {showInstallHint && !installHintDismissed && (
+      {installHint && !installHintDismissed && (
         <aside className="install-hint" aria-label="Как добавить Stories Studio на главный экран">
           <div className="install-hint-copy">
             <strong>Stories Studio всегда под рукой</strong>
-            <span>В Safari нажми «Поделиться» <span aria-hidden="true">□↑</span>, затем «На экран Домой» и «Добавить».</span>
+            <span>{installHint}</span>
           </div>
           <button type="button" className="install-hint-close" aria-label="Закрыть подсказку" onClick={() => setInstallHintDismissed(true)}>×</button>
         </aside>
