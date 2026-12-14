@@ -1,5 +1,7 @@
 export type CanvasFormat = 'story' | 'portrait' | 'square'
 
+export const FRAME_BACKGROUND = '#b9aa98'
+
 export function createId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID()
@@ -113,7 +115,7 @@ export function createEmptyStoryDocument(name = ''): StoryDocument {
       format: 'story',
       width: 1080,
       height: 1920,
-      background: '#ffffff',
+      background: FRAME_BACKGROUND,
     },
     cells: [],
     layers: [],
