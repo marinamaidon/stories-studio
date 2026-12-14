@@ -135,6 +135,8 @@ export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
   const [editorOpen, setEditorOpen] = useState(false)
   const [installHint, setInstallHint] = useState<string | null>(null)
+  const [isSafariInstallHint, setIsSafariInstallHint] = useState(false)
+  const [installHintStep, setInstallHintStep] = useState<'share' | 'home'>('share')
   const [installHintDismissed, setInstallHintDismissed] = useState(false)
   useEffect(() => {
     const userAgent = navigator.userAgent
@@ -145,6 +147,7 @@ export default function App() {
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
     if (!isMobile || isStandalone) return
     if (isIOS) {
+      setIsSafariInstallHint(/Safari/.test(userAgent) && !/(CriOS|FxiOS|EdgiOS|OPiOS)/.test(userAgent))
       setInstallHint('Открой меню «Поделиться» и выбери «На экран Домой», затем нажми «Добавить».')
     } else if (isChromeAndroid) {
       setInstallHint('Открой меню браузера ⋮ и выбери «Установить приложение» или «Добавить на главный экран».')
@@ -774,10 +777,24 @@ export default function App() {
       </header>
 
       {installHint && !installHintDismissed && (
-        <aside className="install-hint" aria-label="Как добавить Stories Studio на главный экран">
+        <aside className={isSafariInstallHint ? "install-hint install-hint-ios" : "install-hint"} aria-label="Как добавить Stories Studio на главный экран">
           <div className="install-hint-copy">
             <strong>Stories Studio всегда под рукой</strong>
-            <span>{installHint}</span>
+            {isSafariInstallHint ? (
+              <>
+                <div className="install-ios-actions">
+                  <button type="button" className={installHintStep === 'share' ? 'install-ios-button active' : 'install-ios-button'} aria-pressed={installHintStep === 'share'} onClick={() => setInstallHintStep('share')}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+                    Поделиться
+                  </button>
+                  <button type="button" className={installHintStep === 'home' ? 'install-ios-button active' : 'install-ios-button'} aria-pressed={installHintStep === 'home'} onClick={() => setInstallHintStep('home')}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8v8m-4-4h8" /></svg>
+                    На экран Домой
+                  </button>
+                </div>
+                <span>{installHintStep === 'share' ? 'Нажми значок «Поделиться» в нижней панели Safari.' : 'В меню выбери «На экран Домой», затем нажми «Добавить».'}</span>
+              </>
+            ) : <span>{installHint}</span>}
           </div>
           <button type="button" className="install-hint-close" aria-label="Закрыть подсказку" onClick={() => setInstallHintDismissed(true)}>×</button>
         </aside>
