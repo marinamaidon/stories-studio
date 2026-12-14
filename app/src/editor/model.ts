@@ -98,7 +98,7 @@ export interface StoryDocument {
   layers: EditorLayer[]
 }
 
-export function createEmptyStoryDocument(name = 'Новая история'): StoryDocument {
+export function createEmptyStoryDocument(name = ''): StoryDocument {
   const now = new Date().toISOString()
 
   return {
