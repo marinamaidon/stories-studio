@@ -3017,11 +3017,22 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .editor-topbar > .brand {
   display: flex;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  gap: 9px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.editor-topbar > .brand img {
   flex: 0 0 36px;
   width: 36px;
-  min-width: 36px;
-  margin-left: auto;
+  height: 36px;
 }
+.editor-topbar > .brand span {
+  display: inline;
+}
+
 .editor-project-controls {
   margin-left: var(--editor-brand-controls-gap, clamp(12px, 3vw, 36px));
 }
@@ -3034,8 +3045,17 @@ button { -webkit-tap-highlight-color: transparent; }
   }
   .editor-topbar > .brand {
     display: flex;
-    flex-basis: 30px;
+    flex: 0 0 30px;
     width: 30px;
     min-width: 30px;
+    gap: 0;
+  }
+  .editor-topbar > .brand img {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+  .editor-topbar > .brand span {
+    display: none;
   }
 }
