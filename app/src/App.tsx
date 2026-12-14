@@ -133,7 +133,7 @@ const storyCanvas: CanvasSettings = {
 
 export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
-  const [editorOpen, setEditorOpen] = useState(() => window.location.pathname.replace(/\\/$/, '').endsWith('/create'))
+  const [editorOpen, setEditorOpen] = useState(() => window.location.pathname === '/create' || window.location.pathname === '/create/')
   const [installHint, setInstallHint] = useState<string | null>(null)
   const [isSafariInstallHint, setIsSafariInstallHint] = useState(false)
   const [installHintDismissed, setInstallHintDismissed] = useState(false)
