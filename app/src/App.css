@@ -1855,3 +1855,58 @@ button { -webkit-tap-highlight-color: transparent; }
     box-shadow: none;
   }
 }
+
+
+/* Unified homepage hero alignment and brand placement */
+.home .welcome {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding: 82px 0 42px;
+  text-align: center;
+}
+.home .intro {
+  margin-left: auto;
+  margin-right: auto;
+}
+.home .home-brand-under-upload {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 18px auto 0;
+  color: #62564d;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+.home .home-brand-under-upload img {
+  display: block;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+@media (max-width: 900px) and (min-width: 701px) {
+  .home .welcome {
+    width: min(100%, 760px);
+    padding-left: 0;
+    padding-right: 0;
+    text-align: center;
+  }
+}
+@media (max-width: 700px) {
+  .home .welcome {
+    width: 100%;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .home .home-brand-under-upload {
+    margin-top: 12px;
+    font-size: 12px;
+  }
+  .home .home-brand-under-upload img {
+    width: 24px;
+    height: 24px;
+  }
+}
