@@ -2324,3 +2324,50 @@ button { -webkit-tap-highlight-color: transparent; }
   padding: 8px 10px;
   text-align: center;
 }
+
+
+/* Shared visual style for photo dialogs */
+.photo-upload-modal,
+.photo-delete-modal {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 340px);
+  padding: 20px 22px 16px;
+  border: 1px solid #ded5cb;
+  background: #faf8f4;
+}
+.photo-upload-modal h2,
+.photo-delete-modal h2 {
+  margin: 0;
+  padding: 0 28px 0 0;
+  color: #39332e;
+  font-family: 'Playfair Display', serif;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.photo-upload-modal .photo-capacity-actions,
+.photo-delete-modal .photo-delete-actions {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  margin-top: 17px;
+}
+.photo-upload-modal .photo-capacity-actions .panel-action,
+.photo-delete-modal .photo-delete-actions .panel-action {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 34px;
+  margin: 0;
+  padding: 8px 10px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.photo-upload-modal .photo-capacity-actions .panel-action:last-child {
+  background: transparent;
+  color: #39332e;
+}
