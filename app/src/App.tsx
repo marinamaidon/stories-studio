@@ -133,7 +133,7 @@ const storyCanvas: CanvasSettings = {
 
 export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
-  const [editorOpen, setEditorOpen] = useState(false)
+  const [editorOpen, setEditorOpen] = useState(() => window.location.pathname.replace(/\\/$/, '').endsWith('/create'))
   const [installHint, setInstallHint] = useState<string | null>(null)
   const [isSafariInstallHint, setIsSafariInstallHint] = useState(false)
   const [installHintDismissed, setInstallHintDismissed] = useState(false)
@@ -204,7 +204,7 @@ export default function App() {
       }))
       setPhotoDimensions((current) => { const next = { ...current }; delete next[selectedPhoto.id]; return next })
       setLayoutMessage('Фотография в выбранной ячейке заменена. Остальные ячейки не изменены.')
-      setEditorOpen(true)
+      openEditor()
       event.target.value = ''
       photoUploadMode.current = 'add'
       return
@@ -596,7 +596,7 @@ export default function App() {
       )}
 
         <header className="editor-topbar">
-          <button className="back-button" onClick={() => setEditorOpen(false)} aria-label="Вернуться на главную"><span aria-hidden="true">←</span></button>
+          <button className="back-button" onClick={closeEditor} aria-label="Вернуться на главную"><span aria-hidden="true">←</span></button>
           <a className="brand" href="./"><img src="./favicon.svg" alt="" /><span>Stories Studio</span></a>
           <button className="save-button" disabled aria-label="Сохранить" title="Сохранить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8" /></svg></button>
         </header>
@@ -850,7 +850,7 @@ export default function App() {
                   </div> : null
                 })
               ) : (
-                <button className="canvas-empty" onClick={() => fileInput.current?.click()}>
+                <button className="canvas-empty" onClick={() => { window.history.pushState({}, '', '/create'); fileInput.current?.click() }}>
                   <span className="canvas-plus">+</span>
                   <strong>Добавить фотографию</strong>
                   <span>Выбери изображение для своей истории</span>
