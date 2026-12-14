@@ -2615,3 +2615,28 @@ button { -webkit-tap-highlight-color: transparent; }
   word-break: normal;
   overflow-wrap: normal;
 }
+
+
+.canvas-format-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.canvas-format-control label {
+  color: #71665d;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.canvas-format-control select {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--studio-button-border);
+  border-radius: 4px;
+  background: #fffdfa;
+  color: var(--studio-button-text);
+  font: inherit;
+  font-size: 11px;
+}
