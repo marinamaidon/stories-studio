@@ -317,7 +317,7 @@ export default function App() {
     event.target.value = ''
   }
 
-  else function addPhotosToNewCells(files: File[], rejected = 0) {
+  function addPhotosToNewCells(files: File[], rejected = 0) {
       const newPhotos: PhotoLayer[] = files.map((file) => {
         const { id: assetId } = registerPhotoAsset(file)
         return {
