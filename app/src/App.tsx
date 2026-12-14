@@ -544,12 +544,12 @@ export default function App() {
       )}
       {pendingPhotoDeleteId && (
         <div className="notice-backdrop">
-          <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="photo-delete-title">
-            <h2 id="photo-delete-title">Удалить фотографию?</h2>
-            <div className="photo-capacity-actions">
+          <section className="notice-modal photo-delete-modal" role="dialog" aria-modal="true" aria-labelledby="photo-delete-title">
+            <button type="button" className="photo-modal-close" aria-label="Закрыть" onClick={() => setPendingPhotoDeleteId(null)}>×</button>
+            <h2 id="photo-delete-title">Удалить фотографию</h2>
+            <div className="photo-capacity-actions photo-delete-actions">
               <button className="panel-action" onClick={() => confirmPhotoDeletion(false)}>Оставить пустую ячейку</button>
               <button className="panel-action" onClick={() => confirmPhotoDeletion(true)}>Удалить вместе с ячейкой</button>
-              <button className="panel-action" onClick={() => setPendingPhotoDeleteId(null)}>Отмена</button>
             </div>
           </section>
         </div>
