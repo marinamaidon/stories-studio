@@ -2897,3 +2897,85 @@ button { -webkit-tap-highlight-color: transparent; }
 .home .projects-section .section-heading h2 {
   text-align: center;
 }
+
+
+/* Project name and actions live in the editor toolbar, never on the canvas. */
+.editor-project-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  min-width: 0;
+  margin-left: auto;
+}
+.editor-project-title {
+  max-width: clamp(90px, 22vw, 260px);
+  overflow: hidden;
+  color: #49372d;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-toolbar-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--studio-button-border);
+  border-radius: 9px;
+  background: var(--studio-button-light);
+  color: var(--studio-button-text);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+.project-toolbar-button:hover {
+  border-color: #b9a493;
+  background: var(--studio-button-light-hover);
+}
+.project-toolbar-delete {
+  color: #98665c;
+}
+.project-delete-confirm {
+  border-color: #98665c !important;
+  background: #98665c !important;
+  color: #fffdfa !important;
+}
+.project-delete-confirm:hover {
+  border-color: #815349 !important;
+  background: #815349 !important;
+}
+@media (max-width: 700px) {
+  .editor-project-controls {
+    gap: 4px;
+  }
+  .editor-project-title {
+    max-width: clamp(64px, 24vw, 150px);
+    font-size: 11px;
+  }
+  .project-toolbar-button {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .editor-project-controls .save-button {
+    flex-basis: 36px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    border-radius: 9px;
+  }
+}
+@media (max-width: 390px) {
+  .editor-topbar .brand span {
+    display: none;
+  }
+  .editor-project-title {
+    max-width: 78px;
+  }
+}
