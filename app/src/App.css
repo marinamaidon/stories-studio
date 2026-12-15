@@ -3946,3 +3946,68 @@ button { -webkit-tap-highlight-color: transparent; }
   background: linear-gradient(90deg, rgba(255, 224, 169, .10), transparent 24%, transparent 76%, rgba(35, 18, 8, .10));
   mix-blend-mode: soft-light;
 }
+
+
+/* Dedicated single-photo instant-print layouts */
+.canvas-photo-frame.layout-polaroid-vintage {
+  border-color: #f3eddf;
+  border-width: 9px;
+  border-bottom-width: 30px;
+  background: #f3eddf;
+  box-shadow: 0 4px 14px rgba(35, 27, 20, .18);
+}
+.canvas-photo-frame.layout-polaroid-vintage .canvas-photo {
+  filter: sepia(.12) saturate(.88) contrast(.98) brightness(1.02);
+}
+.canvas-photo-frame.layout-polaroid-clean {
+  border: 5px solid #fff;
+  border-bottom-width: 16px;
+  background: #fff;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, .13);
+}
+.canvas-photo-frame.layout-polaroid-clean .canvas-photo {
+  filter: none;
+}
+.canvas-photo-frame.layout-polaroid-tilt {
+  box-shadow: 0 7px 16px rgba(35, 27, 20, .24);
+}
+.canvas-photo-frame.layout-film-frame,
+.canvas-photo-frame.layout-film-negative {
+  background: #171717;
+  border: 12px solid #171717;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .24);
+}
+.canvas-photo-frame.layout-film-frame::before,
+.canvas-photo-frame.layout-film-frame::after,
+.canvas-photo-frame.layout-film-negative::before,
+.canvas-photo-frame.layout-film-negative::after {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: auto;
+  width: 9px;
+  height: auto;
+  background: repeating-linear-gradient(to bottom, #f3ead4 0 7px, transparent 7px 15px);
+}
+.canvas-photo-frame.layout-film-frame::after,
+.canvas-photo-frame.layout-film-negative::after {
+  left: auto;
+  right: 0;
+}
+.canvas-photo-frame.layout-film-frame .canvas-photo {
+  filter: saturate(.94) contrast(1.04);
+}
+.canvas-photo-frame.layout-film-negative .canvas-photo {
+  filter: grayscale(.22) contrast(1.12) saturate(.72);
+}
+.canvas-photo-frame.layout-film-negative .canvas-photo-viewport::after {
+  content: "FRAME 01";
+  position: absolute;
+  z-index: 6;
+  left: 12px;
+  bottom: 3px;
+  color: #f3ead4;
+  font: 8px/1 monospace;
+  letter-spacing: 1.5px;
+  pointer-events: none;
+}
