@@ -649,10 +649,7 @@ export default function App() {
       height: isGeometry ? 1 : Math.max(0.02, cell.height * (1 - 2 * padY) - gapY),
       shape: ('shape' in cell ? cell.shape : 'rectangle') as CanvasCell['shape'],
       cornerRadius: isGeometry ? 0 : radius,
-      background: FRAME_BACKGROUND,
-      borderColor: 'borderColor' in cell ? cell.borderColor : undefined,
-      borderWidth: 'borderWidth' in cell ? cell.borderWidth : undefined,
-      ...(gridFrameEnabled && !isGeometry ? { borderColor: gridFrameColor, borderWidth: 14 } : {}),
+      background: gridFrameEnabled && !isGeometry && !isOverlapLayout(layout.id) ? gridFrameColor : FRAME_BACKGROUND,
     }))
   }
 
@@ -880,7 +877,7 @@ export default function App() {
         context.save()
         context.translate(x, y)
         traceCellShape(context, cell.shape, width, height)
-        context.fillStyle = FRAME_BACKGROUND
+        context.fillStyle = cell.background || FRAME_BACKGROUND
         context.fill()
         context.restore()
       }
@@ -935,18 +932,6 @@ export default function App() {
         context.rotate(((layer.imageRotation ?? 0) * Math.PI) / 180)
         context.drawImage(image, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight)
         context.restore()
-        if (linkedCell?.borderColor && linkedCell.borderWidth) {
-          context.save()
-          context.translate(centerX, centerY)
-          context.rotate((frame.rotation * Math.PI) / 180)
-          const inset = linkedCell.borderWidth / 2
-          context.translate(-width / 2 + inset, -height / 2 + inset)
-          traceCellShape(context, linkedCell.shape, width - linkedCell.borderWidth, height - linkedCell.borderWidth)
-          context.lineWidth = linkedCell.borderWidth
-          context.strokeStyle = linkedCell.borderColor
-          context.stroke()
-          context.restore()
-        }
       }
 
       const blob = await new Promise<Blob>((resolve, reject) => {
@@ -1305,7 +1290,7 @@ export default function App() {
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX, panY } : item) }))
                     }}
                   >
-                    <div className="canvas-photo-viewport" style={{ background: isOverlapLayout(story.layoutId) ? 'transparent' : FRAME_BACKGROUND, ...(linkedCell ? { borderRadius: `${linkedCell.cornerRadius}px`, clipPath: geometryClipPath(linkedCell.shape), boxShadow: linkedCell.borderColor && linkedCell.borderWidth ? `inset 0 0 0 ${linkedCell.borderWidth * frameTransform.width / story.canvas.width}px ${linkedCell.borderColor}` : undefined } : {}) }}>
+                    <div className="canvas-photo-viewport" style={{ background: isOverlapLayout(story.layoutId) ? 'transparent' : linkedCell?.background || FRAME_BACKGROUND, ...(linkedCell ? { borderRadius: `${linkedCell.cornerRadius}px`, clipPath: geometryClipPath(linkedCell.shape) } : {}) }}>
                     <img
                       className="canvas-photo"
                       src={url}
@@ -1601,7 +1586,7 @@ export default function App() {
                         <input type="checkbox" checked={gridFrameEnabled} onChange={(event) => {
                           const enabled = event.target.checked
                           setGridFrameEnabled(enabled)
-                          setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, borderColor: enabled ? gridFrameColor : undefined, borderWidth: enabled ? 14 : undefined })) }))
+                          setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, background: enabled ? gridFrameColor : FRAME_BACKGROUND })) }))
                         }} />
                         <span>Цветная рамка вокруг фото</span>
                       </label>
@@ -1611,13 +1596,13 @@ export default function App() {
                           {['#ffffff', '#292725', '#d8c6ad', '#b8755d', '#8b9880', '#9a8170', '#77616f', '#d6a8a8'].map((color) => (
                             <button key={color} type="button" aria-label={`Цвет рамки ${color}`} aria-pressed={gridFrameColor === color} className={gridFrameColor === color ? 'grid-frame-swatch selected' : 'grid-frame-swatch'} style={{ backgroundColor: color }} onClick={() => {
                               setGridFrameColor(color)
-                              setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, borderColor: color, borderWidth: 14 })) }))
+                              setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })) }))
                             }} />
                           ))}
                           <label className="grid-frame-custom">Свой цвет <input type="color" value={gridFrameColor} onChange={(event) => {
                             const color = event.target.value
                             setGridFrameColor(color)
-                            setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, borderColor: color, borderWidth: 14 })) }))
+                            setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })) }))
                           }} /></label>
                         </div>
                       )}
