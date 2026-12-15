@@ -272,7 +272,7 @@ export default function App() {
       mutationObserver.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [mobilePanelOpen, activeTool, story.layers.length, story.cells?.length, layoutGap, layoutPadding, layoutRadius])
+  }, [mobilePanelOpen, activeTool, story.layers.length, story.cells?.length])
   const gridDragState = useRef<{ boundary: GridBoundary; firstIds: string[]; secondIds: string[]; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const userSelectedPhotoId = useRef<string | null>(null)
