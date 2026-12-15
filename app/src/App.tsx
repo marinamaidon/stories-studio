@@ -50,7 +50,7 @@ function geometryClipPath(shape?: string) {
     flower: 'polygon(50% 0%, 61% 16%, 76% 7%, 80% 25%, 98% 31%, 84% 47%, 100% 60%, 81% 69%, 87% 90%, 65% 83%, 50% 100%, 39% 82%, 17% 92%, 20% 70%, 0% 59%, 16% 43%, 4% 25%, 27% 20%, 34% 3%)',
   }
   if (shape === 'ellipse') return 'ellipse(50% 50% at 50% 50%)'
-  if (shape === 'circle') return 'circle(50% at 50% 50%)'
+  if (shape === 'circle') return 'ellipse(50% 50%)'
   return paths[shape ?? ''] ?? 'none'
 }
 
@@ -673,9 +673,9 @@ export default function App() {
       id: createId(),
       name: `Ячейка ${index + 1}`,
       x: isGeometry ? 0 : padX + cell.x * (1 - 2 * padX) + gapX / 2,
-      y: isGeometry ? 0 : padY + cell.y * (1 - 2 * padY) + gapY / 2,
+      y: isGeometry ? (cell.shape === 'circle' ? (1 - current.canvas.width / current.canvas.height) / 2 : 0) : padY + cell.y * (1 - 2 * padY) + gapY / 2,
       width: isGeometry ? 1 : Math.max(0.02, cell.width * (1 - 2 * padX) - gapX),
-      height: isGeometry ? 1 : Math.max(0.02, cell.height * (1 - 2 * padY) - gapY),
+      height: isGeometry ? (cell.shape === 'circle' ? current.canvas.width / current.canvas.height : 1) : Math.max(0.02, cell.height * (1 - 2 * padY) - gapY),
       shape: ('shape' in cell ? cell.shape : 'rectangle') as CanvasCell['shape'],
       cornerRadius: isGeometry ? 0 : radius,
       background: (gridFrameEnabled || (current.cells ?? []).some((existingCell) => existingCell.background !== FRAME_BACKGROUND)) && !isOverlapLayout(layout.id) ? gridFrameColor : FRAME_BACKGROUND,
@@ -1610,7 +1610,7 @@ export default function App() {
                     {categoryLayouts.map((layout) => (
                       <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
                         <span className="layout-preview layout-dynamic">
-                          {layout.cells.map((cell, index) => <i key={index} style={{ width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined), boxShadow: undefined }} />)}
+                          {layout.cells.map((cell, index) => <i key={index} style={cell.shape === 'circle' ? { width: (cell.width * 100) + '%', height: 'auto', aspectRatio: '1 / 1', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', clipPath: geometryClipPath(cell.shape) } : { width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined), boxShadow: undefined }} />)}
                         </span>
                         <span>{layout.name}</span>
                       </button>
