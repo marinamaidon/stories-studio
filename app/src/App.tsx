@@ -176,21 +176,24 @@ function photoLayouts(count: number): PhotoLayoutOption[] {
 
 
 function filmLayoutOptions(count: number): PhotoLayoutOption[] {
+  const classic = Array.from({ length: count }, (_, index) => ({
+    x: 0.12, y: 0.025 + index * (0.95 / count), width: 0.76, height: 0.9 / count,
+  }))
+  const stack = Array.from({ length: count }, (_, index) => ({
+    x: 0.13 + index * 0.035, y: 0.20 + index * 0.045,
+    width: 0.70, height: 0.48,
+  }))
   const horizontal = Array.from({ length: count }, (_, index) => ({
-    x: index / count, y: 0.14, width: 1 / count, height: 0.72,
+    x: 0.04 + index * (0.92 / count), y: 0.39,
+    width: 0.92 / count, height: 0.22,
   }))
   const vertical = Array.from({ length: count }, (_, index) => ({
-    x: 0.12, y: index / count, width: 0.76, height: 1 / count,
+    x: 0.16, y: 0.06 + index * (0.88 / count),
+    width: 0.68, height: 0.82 / count,
   }))
-  const polaroid = count === 1
-    ? [{ x: 0.16, y: 0.12, width: 0.68, height: 0.68 }]
-    : makeGrid(count, count <= 2 ? 2 : count <= 4 ? 2 : 3).map((cell) => ({
-        x: cell.x + 0.025, y: cell.y + 0.025,
-        width: cell.width - 0.05, height: cell.height - 0.05,
-      }))
   return [
-    { id: 'polaroid-classic', name: 'Полароид классический', cells: polaroid },
-    ...(count > 1 ? [{ id: 'polaroid-grid', name: 'Стопка полароидов', cells: makeGrid(count, count <= 2 ? 2 : 2).map((cell) => ({ ...cell, x: cell.x + 0.025, y: cell.y + 0.025, width: cell.width - 0.05, height: cell.height - 0.05 })) }] : []),
+    { id: 'polaroid-classic', name: 'Полароид классический', cells: classic },
+    ...(count > 1 ? [{ id: 'polaroid-grid', name: 'Стопка полароидов', cells: stack }] : []),
     { id: 'film-horizontal', name: 'Плёнка горизонтальная', cells: horizontal },
     { id: 'film-vertical', name: 'Плёнка вертикальная', cells: vertical },
   ]
@@ -861,6 +864,7 @@ export default function App() {
             imageRotation: 0,
             transform: {
               ...layer.transform,
+              ...(layout.id.startsWith('polaroid-') ? { rotation: layout.id === 'polaroid-grid' ? [-7, 5, -3, 6, -5, 2][index % 6] : 0 } : {}),
               x: cell.x * current.canvas.width,
               y: cell.y * current.canvas.height,
               width: cell.width * current.canvas.width,
