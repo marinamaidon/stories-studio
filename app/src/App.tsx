@@ -172,6 +172,28 @@ function photoLayouts(count: number) {
   ]
 }
 
+
+function filmLayoutOptions(count: number) {
+  const horizontal = Array.from({ length: count }, (_, index) => ({
+    x: index / count, y: 0.14, width: 1 / count, height: 0.72,
+  }))
+  const vertical = Array.from({ length: count }, (_, index) => ({
+    x: 0.12, y: index / count, width: 0.76, height: 1 / count,
+  }))
+  const polaroid = count === 1
+    ? [{ x: 0.16, y: 0.12, width: 0.68, height: 0.68 }]
+    : makeGrid(count, count <= 2 ? 2 : count <= 4 ? 2 : 3).map((cell) => ({
+        x: cell.x + 0.025, y: cell.y + 0.025,
+        width: cell.width - 0.05, height: cell.height - 0.05,
+      }))
+  return [
+    { id: 'polaroid-classic', name: 'Полароид классический', cells: polaroid },
+    ...(count > 1 ? [{ id: 'polaroid-grid', name: 'Стопка полароидов', cells: makeGrid(count, count <= 2 ? 2 : 2).map((cell) => ({ ...cell, x: cell.x + 0.025, y: cell.y + 0.025, width: cell.width - 0.05, height: cell.height - 0.05 })) }] : []),
+    { id: 'film-horizontal', name: 'Плёнка горизонтальная', cells: horizontal },
+    { id: 'film-vertical', name: 'Плёнка вертикальная', cells: vertical },
+  ]
+}
+
 type GridBoundary = {
   id: string
   axis: 'vertical' | 'horizontal'
@@ -1210,7 +1232,7 @@ export default function App() {
                     : layer.transform
                   return url && layer.visible ? <div
                     key={layer.id}
-                    className={selectedLayerId === layer.id ? "canvas-photo-frame selected" : "canvas-photo-frame"}
+                    className={[ "canvas-photo-frame", selectedLayerId === layer.id ? "selected" : "", story.layoutId?.startsWith("polaroid-") ? "layout-polaroid" : "", story.layoutId?.startsWith("film-") ? "layout-film" : "" ].filter(Boolean).join(" ")}
                     style={{ position: 'absolute', left: `${frameTransform.x / story.canvas.width * 100}%`, top: `${frameTransform.y / story.canvas.height * 100}%`, width: `${frameTransform.width / story.canvas.width * 100}%`, height: `${frameTransform.height / story.canvas.height * 100}%`, opacity: frameTransform.opacity, transform: `rotate(${frameTransform.rotation}deg)` }}
                     onPointerDown={(event) => {
                       if (layer.locked) return
@@ -1627,10 +1649,11 @@ export default function App() {
                   </div>
                   {(() => {
                     const allLayouts = photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length)
-                    const categoryLayouts = allLayouts.filter((layout) => {
+                    const categoryLayouts = [...allLayouts, ...filmLayoutOptions(story.layers.filter((layer) => layer.type === 'photo').length)].filter((layout) => {
                       if (layoutCategory === 'overlap') return isOverlapLayout(layout.id)
                       if (layoutCategory === 'geometry') return layout.id.startsWith('geo-')
-                      if (layoutCategory === 'grids') return !isOverlapLayout(layout.id) && !layout.id.startsWith('geo-')
+                      if (layoutCategory === 'film') return layout.id.startsWith('polaroid-') || layout.id.startsWith('film-')
+                      if (layoutCategory === 'grids') return !isOverlapLayout(layout.id) && !layout.id.startsWith('geo-') && !layout.id.startsWith('polaroid-') && !layout.id.startsWith('film-')
                       return false
                     })
                     return categoryLayouts.length > 0 ? (
