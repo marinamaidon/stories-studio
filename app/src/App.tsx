@@ -1348,8 +1348,9 @@ export default function App() {
                         const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * frameTransform.height
                         drag.pointerX = event.clientX
                         drag.pointerY = event.clientY
-                        drag.startPanX = Math.max(-drag.maxPanX, Math.min(drag.maxPanX, drag.startPanX + deltaX))
-                        drag.startPanY = Math.max(-drag.maxPanY, Math.min(drag.maxPanY, drag.startPanY + deltaY))
+                        // Allow the image to move freely inside its clipping frame, even when zoomed out.
+                        drag.startPanX += deltaX
+                        drag.startPanY += deltaY
                         const panX = drag.startPanX
                         const panY = drag.startPanY
                         schedulePhotoLayerPatch(layer.id, { panX, panY })
