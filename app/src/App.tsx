@@ -837,7 +837,7 @@ export default function App() {
 
   function applyPhotoLayout(layoutId: string) {
     const photos = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
-    const layout = photoLayouts(photos.length).find((item) => item.id === layoutId)
+    const layout = [...photoLayouts(photos.length), ...filmLayoutOptions(photos.length)].find((item) => item.id === layoutId)
     if (!layout) return
     setStory((current) => {
       const cells: CanvasCell[] = createSpacedCells(layout, current, layoutGap, layoutPadding, layoutRadius)
