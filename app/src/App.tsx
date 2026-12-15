@@ -669,17 +669,26 @@ export default function App() {
     const padY = isGeometry ? 0 : padding / current.canvas.height
     const gapX = isGeometry ? 0 : gap / current.canvas.width
     const gapY = isGeometry ? 0 : gap / current.canvas.height
-    return layout.cells.map((cell, index) => ({
-      id: createId(),
-      name: `Ячейка ${index + 1}`,
-      x: isGeometry ? 0 : padX + cell.x * (1 - 2 * padX) + gapX / 2,
-      y: isGeometry ? ('shape' in cell && cell.shape === 'circle' ? (1 - current.canvas.width / current.canvas.height) / 2 : 0) : padY + cell.y * (1 - 2 * padY) + gapY / 2,
-      width: isGeometry ? 1 : Math.max(0.02, cell.width * (1 - 2 * padX) - gapX),
-      height: isGeometry ? ('shape' in cell && cell.shape === 'circle' ? current.canvas.width / current.canvas.height : 1) : Math.max(0.02, cell.height * (1 - 2 * padY) - gapY),
-      shape: ('shape' in cell ? cell.shape : 'rectangle') as CanvasCell['shape'],
-      cornerRadius: isGeometry ? 0 : radius,
-      background: (gridFrameEnabled || (current.cells ?? []).some((existingCell) => existingCell.background !== FRAME_BACKGROUND)) && !isOverlapLayout(layout.id) ? gridFrameColor : FRAME_BACKGROUND,
-    }))
+    return layout.cells.map((cell, index) => {
+      const shape = 'shape' in cell ? cell.shape : 'rectangle'
+      const circleHeight = current.canvas.width / current.canvas.height
+      const geometryBounds = shape === 'circle'
+        ? { x: 0, y: (1 - circleHeight) / 2, width: 1, height: circleHeight }
+        : shape === 'ellipse'
+          ? { x: 0.05, y: 0.31, width: 0.9, height: 0.38 }
+          : { x: 0, y: 0, width: 1, height: 1 }
+      return {
+        id: createId(),
+        name: `Ячейка ${index + 1}`,
+        x: isGeometry ? geometryBounds.x : padX + cell.x * (1 - 2 * padX) + gapX / 2,
+        y: isGeometry ? geometryBounds.y : padY + cell.y * (1 - 2 * padY) + gapY / 2,
+        width: isGeometry ? geometryBounds.width : Math.max(0.02, cell.width * (1 - 2 * padX) - gapX),
+        height: isGeometry ? geometryBounds.height : Math.max(0.02, cell.height * (1 - 2 * padY) - gapY),
+        shape: shape as CanvasCell['shape'],
+        cornerRadius: isGeometry ? 0 : radius,
+        background: (gridFrameEnabled || (current.cells ?? []).some((existingCell) => existingCell.background !== FRAME_BACKGROUND)) && !isOverlapLayout(layout.id) ? gridFrameColor : FRAME_BACKGROUND,
+      }
+    })
   }
 
   function updateLayoutSpacing(gap: number, padding: number, radius: number) {
@@ -712,6 +721,15 @@ export default function App() {
       if (!photo || !cell || !current.layoutId?.startsWith('geo-')) return current
       const nextValue = Math.max(0, Math.min(100, value)) / 100
       const nextCell = { ...cell, [axis]: axis === 'x' || axis === 'y' ? nextValue : Math.max(0.2, nextValue) }
+      if (cell.shape === 'circle' && (axis === 'width' || axis === 'height')) {
+        const ratio = current.canvas.width / current.canvas.height
+        const centerX = cell.x + cell.width / 2
+        const centerY = cell.y + cell.height / 2
+        if (axis === 'width') nextCell.height = nextCell.width * ratio
+        else nextCell.width = nextCell.height / ratio
+        nextCell.x = centerX - nextCell.width / 2
+        nextCell.y = centerY - nextCell.height / 2
+      }
       nextCell.x = Math.min(1 - nextCell.width, Math.max(0, nextCell.x))
       nextCell.y = Math.min(1 - nextCell.height, Math.max(0, nextCell.y))
       return {
