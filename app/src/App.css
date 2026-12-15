@@ -108,6 +108,7 @@ button { -webkit-tap-highlight-color: transparent; }
   touch-action: none;
   user-select: none;
   -webkit-user-drag: none;
+  will-change: transform;
   cursor: grab;
 }
 .canvas-photo:active { cursor: grabbing; }
