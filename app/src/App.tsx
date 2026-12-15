@@ -1205,6 +1205,9 @@ export default function App() {
                         const isFreePositionLayout = isOverlapLayout(story.layoutId)
                         const canvasBounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
                         const dragBounds = isFreePositionLayout && canvasBounds ? canvasBounds : bounds
+                        // The capsule clips the image to the middle 36% of its frame.
+                        // Pan limits must use that visible height, not the full rectangular frame.
+                        const panBoundsHeight = linkedCell?.shape === 'capsule' ? bounds.height * 0.36 : bounds.height
                         dragState.current = {
                           layerId: layer.id,
                           pointerX: event.clientX,
@@ -1212,7 +1215,7 @@ export default function App() {
                           startPanX: layer.panX ?? 0,
                           startPanY: layer.panY ?? 0,
                           maxPanX: image ? Math.max(0, (Math.abs(image.naturalWidth * fitScale * zoom * Math.cos((layer.imageRotation ?? 0) * Math.PI / 180)) + Math.abs(image.naturalHeight * fitScale * zoom * Math.sin((layer.imageRotation ?? 0) * Math.PI / 180)) - bounds.width) / 2 / bounds.width * frameTransform.width) : 0,
-                          maxPanY: image ? Math.max(0, (Math.abs(image.naturalWidth * fitScale * zoom * Math.sin((layer.imageRotation ?? 0) * Math.PI / 180)) + Math.abs(image.naturalHeight * fitScale * zoom * Math.cos((layer.imageRotation ?? 0) * Math.PI / 180)) - bounds.height) / 2 / bounds.height * frameTransform.height) : 0,
+                          maxPanY: image ? Math.max(0, (Math.abs(image.naturalWidth * fitScale * zoom * Math.sin((layer.imageRotation ?? 0) * Math.PI / 180)) + Math.abs(image.naturalHeight * fitScale * zoom * Math.cos((layer.imageRotation ?? 0) * Math.PI / 180)) - panBoundsHeight) / 2 / bounds.height * frameTransform.height) : 0,
                           frameWidth: dragBounds.width,
                           frameHeight: dragBounds.height,
                           hasMoved: false,
