@@ -649,7 +649,7 @@ export default function App() {
       height: isGeometry ? 1 : Math.max(0.02, cell.height * (1 - 2 * padY) - gapY),
       shape: ('shape' in cell ? cell.shape : 'rectangle') as CanvasCell['shape'],
       cornerRadius: isGeometry ? 0 : radius,
-      background: gridFrameEnabled && !isGeometry && !isOverlapLayout(layout.id) ? gridFrameColor : FRAME_BACKGROUND,
+      background: (gridFrameEnabled || (current.cells ?? []).some((existingCell) => existingCell.background !== FRAME_BACKGROUND)) && !isGeometry && !isOverlapLayout(layout.id) ? gridFrameColor : FRAME_BACKGROUND,
     }))
   }
 
@@ -1583,16 +1583,16 @@ export default function App() {
                   {layoutCategory === 'grids' && (
                     <div className="grid-frame-control">
                       <label className="grid-frame-toggle">
-                        <input type="checkbox" checked={gridFrameEnabled} onChange={(event) => {
+                        <input type="checkbox" checked={gridFrameEnabled || (story.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND)} onChange={(event) => {
                           const enabled = event.target.checked
                           setGridFrameEnabled(enabled)
                           setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, background: enabled ? gridFrameColor : FRAME_BACKGROUND })) }))
                         }} />
-                        <span>Цветная рамка вокруг фото</span>
+                        <span>Изменить цвет белого поля рамки</span>
                       </label>
-                      {gridFrameEnabled && (
+                      {(gridFrameEnabled || (story.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND)) && (
                         <div className="grid-frame-palette">
-                          <span>Цвет рамки</span>
+                          <span>Цвет поля</span>
                           {['#ffffff', '#292725', '#d8c6ad', '#b8755d', '#8b9880', '#9a8170', '#77616f', '#d6a8a8'].map((color) => (
                             <button key={color} type="button" aria-label={`Цвет рамки ${color}`} aria-pressed={gridFrameColor === color} className={gridFrameColor === color ? 'grid-frame-swatch selected' : 'grid-frame-swatch'} style={{ backgroundColor: color }} onClick={() => {
                               setGridFrameColor(color)
