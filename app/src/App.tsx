@@ -1134,9 +1134,9 @@ export default function App() {
                         drag.hasMoved = true
                         return
                       }
-                      const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * story.canvas.width
-                      const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * story.canvas.height
                       if (drag.mode === 'frame') {
+                        const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * story.canvas.width
+                        const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * story.canvas.height
                         const nextFrame = {
                           ...drag.startFrame,
                           x: Math.max(-drag.startFrame.width + 24, Math.min(story.canvas.width - 24, drag.startFrame.x + deltaX)),
@@ -1144,6 +1144,8 @@ export default function App() {
                         }
                         setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, frameOverride: nextFrame } : item) }))
                       } else {
+                        const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * frameTransform.width
+                        const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * frameTransform.height
                         const panX = Math.max(-drag.maxPanX, Math.min(drag.maxPanX, drag.startPanX + deltaX))
                         const panY = Math.max(-drag.maxPanY, Math.min(drag.maxPanY, drag.startPanY + deltaY))
                         setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, panX, panY } : item) }))
