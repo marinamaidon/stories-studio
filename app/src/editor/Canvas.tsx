@@ -46,7 +46,7 @@ export default function Canvas({ settings, children }: CanvasProps) {
         width: displaySize.width || undefined,
         height: displaySize.height || undefined,
         aspectRatio: `${settings.width} / ${settings.height}`,
-        backgroundColor: FRAME_BACKGROUND,
+        backgroundColor: settings.background || FRAME_BACKGROUND,
       }}
     >
       {children}
