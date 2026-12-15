@@ -1668,19 +1668,20 @@ export default function App() {
                   <span>{layoutMessage}</span>
                   <div className="layout-category-picker">
                     <label htmlFor="layout-category">Категория</label>
-                    <select id="layout-category" className="layout-category-select" value={layoutCategory} onChange={(event) => setLayoutCategory(event.target.value as typeof layoutCategory)}>
+                    <select id="layout-category" className="layout-category-select" value={story.layers.filter((layer) => layer.type === 'photo').length === 1 && layoutCategory === 'overlap' ? 'grids' : layoutCategory} onChange={(event) => setLayoutCategory(event.target.value as typeof layoutCategory)}>
                       <option value="grids">Обычные сетки</option>
-                      <option value="overlap">С наложением</option>
+                      {story.layers.filter((layer) => layer.type === 'photo').length > 1 && <option value="overlap">С наложением</option>}
                       <option value="geometry">Геометрические рамки</option>
                       <option value="decorative">Декоративные и тематические</option>
                     </select>
                   </div>
                   {(() => {
                     const allLayouts = photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length)
+                    const activeCategory = story.layers.filter((layer) => layer.type === 'photo').length === 1 && layoutCategory === 'overlap' ? 'grids' : layoutCategory
                     const categoryLayouts = [...allLayouts, ...filmLayoutOptions(story.layers.filter((layer) => layer.type === 'photo').length, story.canvas.width, story.canvas.height)].filter((layout) => {
-                      if (layoutCategory === 'overlap') return isOverlapLayout(layout.id)
-                      if (layoutCategory === 'geometry') return layout.id.startsWith('geo-')
-                      if (layoutCategory === 'grids') return !isOverlapLayout(layout.id) && !layout.id.startsWith('geo-') && !layout.id.startsWith('polaroid-') && !layout.id.startsWith('film-')
+                      if (activeCategory === 'overlap') return isOverlapLayout(layout.id)
+                      if (activeCategory === 'geometry') return layout.id.startsWith('geo-')
+                      if (activeCategory === 'grids') return !isOverlapLayout(layout.id) && !layout.id.startsWith('geo-') && !layout.id.startsWith('polaroid-') && !layout.id.startsWith('film-')
                       return false
                     })
                     return categoryLayouts.length > 0 ? (
@@ -1701,7 +1702,7 @@ export default function App() {
                       </div>
                     )
                   })()}
-                  {(layoutCategory === 'grids' || layoutCategory === 'geometry') && (
+                  {((story.layers.filter((layer) => layer.type === 'photo').length === 1 && layoutCategory === 'overlap' ? 'grids' : layoutCategory) === 'grids' || layoutCategory === 'geometry') && (
                     <div className="grid-frame-control">
                       <label className="grid-frame-toggle">
                         <input type="checkbox" checked={gridFrameEnabled || story.canvas.background !== FRAME_BACKGROUND || (story.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND)} onChange={(event) => {
