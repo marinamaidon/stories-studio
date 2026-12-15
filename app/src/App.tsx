@@ -47,6 +47,11 @@ function photoLayouts(count: number) {
     { id: 'full', name: 'На весь холст', cells: [{ x: 0, y: 0, width: 1, height: 1 }] },
     { id: 'single-card', name: 'Фото-карточка', cells: [{ x: 0.12, y: 0.12, width: 0.76, height: 0.76 }] },
     { id: 'single-offset', name: 'Со смещением', cells: [{ x: 0.18, y: 0.08, width: 0.72, height: 0.84 }] },
+    { id: 'single-portrait', name: 'Вертикальный', cells: [{ x: 0.2, y: 0, width: 0.6, height: 1 }] },
+    { id: 'single-landscape', name: 'Горизонтальный', cells: [{ x: 0, y: 0.2, width: 1, height: 0.6 }] },
+    { id: 'single-left', name: 'Слева', cells: [{ x: 0.04, y: 0.08, width: 0.78, height: 0.84 }] },
+    { id: 'single-right', name: 'Справа', cells: [{ x: 0.18, y: 0.08, width: 0.78, height: 0.84 }] },
+    { id: 'single-editorial', name: 'Редакционный', cells: [{ x: 0.08, y: 0.16, width: 0.84, height: 0.68 }] },
   ]
   if (count === 2) return [
     { id: 'columns', name: 'Две колонки', cells: makeGrid(2, 2) },
@@ -55,26 +60,48 @@ function photoLayouts(count: number) {
     { id: 'overlap-diagonal', name: 'Наложение', cells: [{ x: 0.04, y: 0.08, width: 0.72, height: 0.72 }, { x: 0.28, y: 0.30, width: 0.68, height: 0.62 }] },
     { id: 'overlap-vertical', name: 'Слои по диагонали', cells: [{ x: 0.12, y: 0.04, width: 0.76, height: 0.62 }, { x: 0.22, y: 0.36, width: 0.70, height: 0.58 }] },
     { id: 'overlap-side', name: 'Смещение', cells: [{ x: 0.03, y: 0.18, width: 0.68, height: 0.68 }, { x: 0.34, y: 0.08, width: 0.62, height: 0.76 }] },
+    { id: 'columns-asymmetric', name: 'Узкая + широкая', cells: [{ x: 0, y: 0, width: 0.36, height: 1 }, { x: 0.36, y: 0, width: 0.64, height: 1 }] },
+    { id: 'rows-asymmetric', name: 'Широкая + узкая', cells: [{ x: 0, y: 0, width: 1, height: 0.64 }, { x: 0, y: 0.64, width: 1, height: 0.36 }] },
   ]
   if (count === 3) return [
     { id: 'feature', name: 'Большое + два', cells: feature(2) },
     { id: 'columns', name: 'Три колонки', cells: makeGrid(3, 3) },
     { id: 'rows', name: 'Три ряда', cells: makeGrid(3, 1) },
+    { id: 'top-feature', name: 'Большое сверху', cells: [{ x: 0, y: 0, width: 1, height: 0.62 }, { x: 0, y: 0.62, width: 0.5, height: 0.38 }, { x: 0.5, y: 0.62, width: 0.5, height: 0.38 }] },
+    { id: 'bottom-feature', name: 'Большое снизу', cells: [{ x: 0, y: 0, width: 0.5, height: 0.38 }, { x: 0.5, y: 0, width: 0.5, height: 0.38 }, { x: 0, y: 0.38, width: 1, height: 0.62 }] },
+    { id: 'left-feature', name: 'Большое слева', cells: [{ x: 0, y: 0, width: 0.62, height: 1 }, { x: 0.62, y: 0, width: 0.38, height: 0.5 }, { x: 0.62, y: 0.5, width: 0.38, height: 0.5 }] },
+    { id: 'right-feature', name: 'Большое справа', cells: [{ x: 0, y: 0, width: 0.38, height: 0.5 }, { x: 0, y: 0.5, width: 0.38, height: 0.5 }, { x: 0.38, y: 0, width: 0.62, height: 1 }] },
+    { id: 'three-overlap', name: 'Три слоя', cells: [{ x: 0.02, y: 0.08, width: 0.62, height: 0.68 }, { x: 0.36, y: 0.04, width: 0.62, height: 0.68 }, { x: 0.2, y: 0.34, width: 0.62, height: 0.62 }] },
   ]
   if (count === 4) return [
     { id: 'grid', name: 'Сетка 2 × 2', cells: makeGrid(4, 2) },
     { id: 'feature', name: 'Большое + три', cells: feature(3) },
     { id: 'columns', name: 'Четыре колонки', cells: makeGrid(4, 4) },
+    { id: 'rows', name: 'Четыре ряда', cells: makeGrid(4, 1) },
+    { id: 'top-feature', name: 'Большое сверху', cells: [{ x: 0, y: 0, width: 1, height: 0.58 }, { x: 0, y: 0.58, width: 1/3, height: 0.42 }, { x: 1/3, y: 0.58, width: 1/3, height: 0.42 }, { x: 2/3, y: 0.58, width: 1/3, height: 0.42 }] },
+    { id: 'bottom-feature', name: 'Большое снизу', cells: [{ x: 0, y: 0, width: 1/3, height: 0.42 }, { x: 1/3, y: 0, width: 1/3, height: 0.42 }, { x: 2/3, y: 0, width: 1/3, height: 0.42 }, { x: 0, y: 0.42, width: 1, height: 0.58 }] },
+    { id: 'left-feature', name: 'Большое слева', cells: [{ x: 0, y: 0, width: 0.58, height: 1 }, { x: 0.58, y: 0, width: 0.42, height: 1/3 }, { x: 0.58, y: 1/3, width: 0.42, height: 1/3 }, { x: 0.58, y: 2/3, width: 0.42, height: 1/3 }] },
+    { id: 'right-feature', name: 'Большое справа', cells: [{ x: 0, y: 0, width: 0.42, height: 1/3 }, { x: 0, y: 1/3, width: 0.42, height: 1/3 }, { x: 0, y: 2/3, width: 0.42, height: 1/3 }, { x: 0.42, y: 0, width: 0.58, height: 1 }] },
   ]
   if (count === 5) return [
     { id: 'grid', name: 'Пять ячеек', cells: [{ x: 0, y: 0, width: 0.5, height: 0.5 }, { x: 0.5, y: 0, width: 0.5, height: 0.5 }, { x: 0, y: 0.5, width: 1/3, height: 0.5 }, { x: 1/3, y: 0.5, width: 1/3, height: 0.5 }, { x: 2/3, y: 0.5, width: 1/3, height: 0.5 }] },
     { id: 'feature', name: 'Большое + четыре', cells: feature(4) },
     { id: 'rows', name: 'Пять рядов', cells: makeGrid(5, 1) },
+    { id: 'columns', name: 'Пять колонок', cells: makeGrid(5, 5) },
+    { id: 'top-feature', name: 'Большое сверху', cells: [{ x: 0, y: 0, width: 1, height: 0.56 }, ...makeGrid(4, 4).map((cell) => ({ ...cell, y: 0.56 + cell.y * 0.44, height: cell.height * 0.44 }))] },
+    { id: 'bottom-feature', name: 'Большое снизу', cells: [...makeGrid(4, 4).map((cell) => ({ ...cell, height: cell.height * 0.44 })), { x: 0, y: 0.44, width: 1, height: 0.56 }] },
+    { id: 'left-feature', name: 'Большое слева', cells: [{ x: 0, y: 0, width: 0.56, height: 1 }, ...Array.from({ length: 4 }, (_, i) => ({ x: 0.56, y: i/4, width: 0.44, height: 0.25 }))] },
+    { id: 'right-feature', name: 'Большое справа', cells: [...Array.from({ length: 4 }, (_, i) => ({ x: 0, y: i/4, width: 0.44, height: 0.25 })), { x: 0.44, y: 0, width: 0.56, height: 1 }] },
   ]
   return [
     { id: 'grid', name: 'Сетка 3 × 2', cells: makeGrid(6, 3) },
     { id: 'feature', name: 'Большое + пять', cells: feature(5) },
     { id: 'rows', name: 'Шесть рядов', cells: makeGrid(6, 1) },
+    { id: 'columns', name: 'Шесть колонок', cells: makeGrid(6, 6) },
+    { id: 'grid-2x3', name: 'Сетка 2 × 3', cells: makeGrid(6, 2) },
+    { id: 'top-feature', name: 'Большое сверху', cells: [{ x: 0, y: 0, width: 1, height: 0.52 }, ...makeGrid(5, 5).map((cell) => ({ ...cell, y: 0.52 + cell.y * 0.48, height: cell.height * 0.48 }))] },
+    { id: 'bottom-feature', name: 'Большое снизу', cells: [...makeGrid(5, 5).map((cell) => ({ ...cell, height: cell.height * 0.48 })), { x: 0, y: 0.48, width: 1, height: 0.52 }] },
+    { id: 'left-feature', name: 'Большое слева', cells: [{ x: 0, y: 0, width: 0.52, height: 1 }, ...Array.from({ length: 5 }, (_, i) => ({ x: 0.52, y: i/5, width: 0.48, height: 0.2 }))] },
   ]
 }
 
