@@ -238,6 +238,41 @@ export default function App() {
   const [storageError, setStorageError] = useState<string | null>(null)
   const [activeTool, setActiveTool] = useState('Макеты')
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false)
+  const toolPanelRef = useRef<HTMLDivElement>(null)
+  const [panelScroll, setPanelScroll] = useState({ hasOverflow: false, hasMore: false, thumbTop: 0, thumbHeight: 100 })
+  useEffect(() => {
+    const panel = toolPanelRef.current
+    if (!panel || !mobilePanelOpen || !window.matchMedia('(max-width: 700px)').matches) {
+      setPanelScroll({ hasOverflow: false, hasMore: false, thumbTop: 0, thumbHeight: 100 })
+      return
+    }
+    const measure = () => {
+      const maxScroll = Math.max(0, panel.scrollHeight - panel.clientHeight)
+      const hasOverflow = maxScroll > 2
+      const thumbHeight = hasOverflow ? Math.max(12, (panel.clientHeight / panel.scrollHeight) * 100) : 100
+      const thumbTop = hasOverflow ? (panel.scrollTop / maxScroll) * (100 - thumbHeight) : 0
+      setPanelScroll({
+        hasOverflow,
+        hasMore: hasOverflow && panel.scrollTop + panel.clientHeight < panel.scrollHeight - 3,
+        thumbTop,
+        thumbHeight,
+      })
+    }
+    measure()
+    panel.addEventListener('scroll', measure, { passive: true })
+    const observer = new ResizeObserver(measure)
+    observer.observe(panel)
+    if (panel.firstElementChild) observer.observe(panel.firstElementChild)
+    const mutationObserver = new MutationObserver(measure)
+    mutationObserver.observe(panel, { childList: true, subtree: true, characterData: true })
+    window.addEventListener('resize', measure)
+    return () => {
+      panel.removeEventListener('scroll', measure)
+      observer.disconnect()
+      mutationObserver.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [mobilePanelOpen, activeTool, story.layers.length, story.cells?.length, layoutGap, layoutPadding, layoutRadius])
   const gridDragState = useRef<{ boundary: GridBoundary; firstIds: string[]; secondIds: string[]; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const userSelectedPhotoId = useRef<string | null>(null)
@@ -1308,7 +1343,35 @@ export default function App() {
                 </button>
               ))}
             </nav>
-            <div className={mobilePanelOpen ? "tool-panel mobile-panel-open" : "tool-panel"}>
+            <div
+              ref={toolPanelRef}
+              className={[
+                'tool-panel',
+                mobilePanelOpen && 'mobile-panel-open',
+                panelScroll.hasOverflow && 'mobile-panel-has-scroll',
+                panelScroll.hasMore && 'mobile-panel-has-more',
+              ].filter(Boolean).join(' ')}
+              onScroll={() => {
+                const panel = toolPanelRef.current
+                if (!panel) return
+                const maxScroll = Math.max(0, panel.scrollHeight - panel.clientHeight)
+                const hasOverflow = maxScroll > 2
+                const thumbHeight = hasOverflow ? Math.max(12, (panel.clientHeight / panel.scrollHeight) * 100) : 100
+                setPanelScroll({
+                  hasOverflow,
+                  hasMore: hasOverflow && panel.scrollTop + panel.clientHeight < panel.scrollHeight - 3,
+                  thumbTop: hasOverflow ? (panel.scrollTop / maxScroll) * (100 - thumbHeight) : 0,
+                  thumbHeight,
+                })
+              }}
+            >
+              {panelScroll.hasOverflow && (
+                <span
+                  className="tool-panel-scrollbar"
+                  aria-hidden="true"
+                  style={{ top: `${panelScroll.thumbTop}%`, height: `${panelScroll.thumbHeight}%` }}
+                />
+              )}
               {activeTool === 'Фото' && (
                 <div className="photos-panel">
                   <div className="photos-panel-heading"><div><strong>Фото · {story.layers.filter((layer) => layer.type === 'photo').length} / 6</strong><span>{selectedLayerId ? 'Добавляй, заменяй, поворачивай и удаляй фотографии.' : 'Выбери фотографию на холсте.'}</span></div></div>
