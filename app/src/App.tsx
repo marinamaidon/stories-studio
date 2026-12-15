@@ -175,7 +175,7 @@ function photoLayouts(count: number): PhotoLayoutOption[] {
 }
 
 
-function filmLayoutOptions(count: number): PhotoLayoutOption[] {
+function filmLayoutOptions(count: number, canvasWidth = 9, canvasHeight = 16): PhotoLayoutOption[] {
   const classic = Array.from({ length: count }, (_, index) => ({
     x: 0.12, y: 0.025 + index * (0.95 / count), width: 0.76, height: 0.9 / count,
   }))
@@ -192,11 +192,24 @@ function filmLayoutOptions(count: number): PhotoLayoutOption[] {
     width: 0.54, height: 0.11,
   }))
   if (count === 1) {
+    // Instant-print card proportions are calculated in physical canvas units,
+    // not normalized coordinates, so the card keeps its recognizable shape
+    // on portrait, square and landscape canvases.
+    const cardWidth = 0.72
+    const cardHeight = Math.min(0.82, cardWidth * canvasWidth / canvasHeight / 0.82)
+    const cardX = (1 - cardWidth) / 2
+    const cardY = (1 - cardHeight) / 2
+    const photoInsetX = cardWidth * 0.09
+    const photoInsetY = cardHeight * 0.075
+    const photoHeight = cardHeight * 0.72
+    const card = (width = cardWidth, height = cardHeight) => ({
+      x: (1 - width) / 2, y: (1 - height) / 2, width, height,
+    })
     return [
-      { id: 'polaroid-classic', name: 'Классический Polaroid', cells: [{ x: 0.14, y: 0.16, width: 0.72, height: 0.66 }] },
-      { id: 'polaroid-tilt', name: 'Polaroid с наклоном', cells: [{ x: 0.14, y: 0.16, width: 0.72, height: 0.66 }] },
-      { id: 'polaroid-vintage', name: 'Винтажный отпечаток', cells: [{ x: 0.12, y: 0.17, width: 0.76, height: 0.64 }] },
-      { id: 'polaroid-clean', name: 'Чистый отпечаток', cells: [{ x: 0.14, y: 0.18, width: 0.72, height: 0.62 }] },
+      { id: 'polaroid-classic', name: 'Классический Polaroid', cells: [card()] },
+      { id: 'polaroid-tilt', name: 'Polaroid с наклоном', cells: [card()] },
+      { id: 'polaroid-vintage', name: 'Винтажный отпечаток', cells: [card(0.76, Math.min(0.84, 0.76 * canvasWidth / canvasHeight / 0.82))] },
+      { id: 'polaroid-clean', name: 'Чистый отпечаток', cells: [card(0.68, Math.min(0.80, 0.68 * canvasWidth / canvasHeight / 0.82))] },
       { id: 'film-frame', name: 'Кадр плёнки', cells: [{ x: 0.10, y: 0.24, width: 0.80, height: 0.52 }] },
       { id: 'film-negative', name: 'Негатив', cells: [{ x: 0.10, y: 0.25, width: 0.80, height: 0.50 }] },
     ]
@@ -733,7 +746,7 @@ export default function App() {
     setLayoutPadding(padding)
     setLayoutRadius(radius)
     const photos = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
-    const availableLayouts = [...photoLayouts(photos.length), ...filmLayoutOptions(photos.length)]
+    const availableLayouts = [...photoLayouts(photos.length), ...filmLayoutOptions(photos.length, story.canvas.width, story.canvas.height)]
     const layout = availableLayouts.find((item) => item.id === selectedLayoutId) ?? photoLayouts(photos.length)[0]
     if (!layout || photos.length === 0) return
     setStory((current) => {
@@ -851,7 +864,7 @@ export default function App() {
 
   function applyPhotoLayout(layoutId: string) {
     const photos = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
-    const layout = [...photoLayouts(photos.length), ...filmLayoutOptions(photos.length)].find((item) => item.id === layoutId)
+    const layout = [...photoLayouts(photos.length), ...filmLayoutOptions(photos.length, current.canvas.width, current.canvas.height)].find((item) => item.id === layoutId)
     if (!layout) return
     setStory((current) => {
       const cells: CanvasCell[] = createSpacedCells(layout, current, layoutGap, layoutPadding, layoutRadius)
@@ -1666,7 +1679,7 @@ export default function App() {
                   </div>
                   {(() => {
                     const allLayouts = photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length)
-                    const categoryLayouts = [...allLayouts, ...filmLayoutOptions(story.layers.filter((layer) => layer.type === 'photo').length)].filter((layout) => {
+                    const categoryLayouts = [...allLayouts, ...filmLayoutOptions(story.layers.filter((layer) => layer.type === 'photo').length, story.canvas.width, story.canvas.height)].filter((layout) => {
                       if (layoutCategory === 'overlap') return isOverlapLayout(layout.id)
                       if (layoutCategory === 'geometry') return layout.id.startsWith('geo-')
                       if (layoutCategory === 'film') return layout.id.startsWith('polaroid-') || layout.id.startsWith('film-')
