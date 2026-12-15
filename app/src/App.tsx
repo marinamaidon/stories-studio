@@ -865,7 +865,7 @@ export default function App() {
       output.height = story.canvas.height
       const context = output.getContext('2d')
       if (!context) throw new Error('Не удалось создать изображение')
-      context.fillStyle = FRAME_BACKGROUND
+      context.fillStyle = story.canvas.background || FRAME_BACKGROUND
       context.fillRect(0, 0, output.width, output.height)
 
       for (const cell of story.cells ?? []) {
@@ -1583,26 +1583,26 @@ export default function App() {
                   {(layoutCategory === 'grids' || layoutCategory === 'geometry') && (
                     <div className="grid-frame-control">
                       <label className="grid-frame-toggle">
-                        <input type="checkbox" checked={gridFrameEnabled || (story.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND)} onChange={(event) => {
+                        <input type="checkbox" checked={gridFrameEnabled || story.canvas.background !== FRAME_BACKGROUND || (story.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND)} onChange={(event) => {
                           const enabled = event.target.checked
                           setGridFrameEnabled(enabled)
-                          setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, background: enabled ? gridFrameColor : FRAME_BACKGROUND })) }))
+                          setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), canvas: { ...current.canvas, background: enabled ? gridFrameColor : FRAME_BACKGROUND }, cells: (current.cells ?? []).map((cell) => ({ ...cell, background: enabled ? gridFrameColor : FRAME_BACKGROUND })) }))
                         }} />
                         <span>Изменить цвет белого поля рамки</span>
                       </label>
-                      {(gridFrameEnabled || (story.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND)) && (
+                      {(gridFrameEnabled || story.canvas.background !== FRAME_BACKGROUND || (story.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND)) && (
                         <div className="grid-frame-palette">
                           <span>Цвет поля</span>
                           {['#ffffff', '#292725', '#d8c6ad', '#b8755d', '#8b9880', '#9a8170', '#77616f', '#d6a8a8'].map((color) => (
                             <button key={color} type="button" aria-label={`Цвет рамки ${color}`} aria-pressed={gridFrameColor === color} className={gridFrameColor === color ? 'grid-frame-swatch selected' : 'grid-frame-swatch'} style={{ backgroundColor: color }} onClick={() => {
                               setGridFrameColor(color)
-                              setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })) }))
+                              setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), canvas: { ...current.canvas, background: color }, cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })) }))
                             }} />
                           ))}
                           <label className="grid-frame-custom">Свой цвет <input type="color" value={gridFrameColor} onChange={(event) => {
                             const color = event.target.value
                             setGridFrameColor(color)
-                            setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })) }))
+                            setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), canvas: { ...current.canvas, background: color }, cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })) }))
                           }} /></label>
                         </div>
                       )}
