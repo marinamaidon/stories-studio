@@ -945,8 +945,8 @@ export default function App() {
           context.translate(centerX, centerY)
           context.rotate((frame.rotation * Math.PI) / 180)
           const inset = linkedCell.borderWidth / 2
-          traceCellShape(context, linkedCell.shape, width - linkedCell.borderWidth, height - linkedCell.borderWidth)
           context.translate(-width / 2 + inset, -height / 2 + inset)
+          traceCellShape(context, linkedCell.shape, width - linkedCell.borderWidth, height - linkedCell.borderWidth)
           context.lineWidth = linkedCell.borderWidth
           context.strokeStyle = linkedCell.borderColor
           context.stroke()
