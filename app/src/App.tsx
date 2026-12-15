@@ -99,7 +99,7 @@ function photoLayouts(count: number) {
   ]
   return [
     { id: 'grid', name: 'Сетка 3 × 2', cells: makeGrid(6, 3) },
-    { id: 'feature', name: 'Большое + пять', cells: feature(5) },
+    { id: 'feature', name: 'Большое + пять', cells: [{ x: 0, y: 0, width: 2/3, height: 2/3 }, { x: 2/3, y: 0, width: 1/3, height: 1/3 }, { x: 2/3, y: 1/3, width: 1/3, height: 1/3 }, { x: 0, y: 2/3, width: 1/3, height: 1/3 }, { x: 1/3, y: 2/3, width: 1/3, height: 1/3 }, { x: 2/3, y: 2/3, width: 1/3, height: 1/3 }] },
     { id: 'rows', name: 'Шесть рядов', cells: makeGrid(6, 1) },
     { id: 'columns', name: 'Шесть колонок', cells: makeGrid(6, 6) },
     { id: 'grid-2x3', name: 'Сетка 2 × 3', cells: makeGrid(6, 2) },
