@@ -531,7 +531,7 @@ export default function App() {
         layers: [...current.layers.filter((layer) => layer.type !== 'photo'), ...photos.map((photo, index) => {
           const cell = cells[index]
           return {
-            ...photo, cellId: cell.id, fit: 'cover' as const, zoom: 1, panX: 0, panY: 0, imageRotation: 0,
+            ...photo, cellId: cell.id, frameOverride: undefined, fit: 'cover' as const, zoom: 1, panX: 0, panY: 0, imageRotation: 0,
             transform: { ...photo.transform, x: cell.x * current.canvas.width, y: cell.y * current.canvas.height, width: cell.width * current.canvas.width, height: cell.height * current.canvas.height },
           }
         })],
