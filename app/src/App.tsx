@@ -1383,7 +1383,6 @@ export default function App() {
 
   return (
     <main className="home">
-      {draftCandidate && <div className="notice-backdrop"><section className="notice-modal project-dialog" role="dialog" aria-modal="true" aria-labelledby="draft-recovery-home-title"><h2 id="draft-recovery-home-title">Восстановить черновик?</h2><p>Найдены изменения, сохранённые перед закрытием страницы.</p><div className="project-dialog-actions"><button className="panel-action" onClick={restoreDraft}>Восстановить</button><button className="panel-action" onClick={discardDraft}>Удалить черновик</button></div></section></div>}
       {storageError && <div className="storage-error" role="status">{storageError}<button type="button" onClick={() => setStorageError(null)} aria-label="Закрыть сообщение">×</button></div>}
       <header className="topbar">
         <a className="brand" href="./" aria-label="Stories Studio">
