@@ -118,14 +118,6 @@ function photoLayouts(count: number) {
     { id: 'geo-flower', name: 'Цветок', cells: [{ x: 0.14, y: 0.16, width: 0.72, height: 0.68, shape: 'flower' }] },
     { id: 'geo-trapezoid', name: 'Трапеция', cells: [{ x: 0.12, y: 0.16, width: 0.76, height: 0.68, shape: 'trapezoid' }] },
     { id: 'geo-capsule', name: 'Капсула', cells: [{ x: 0.08, y: 0.32, width: 0.84, height: 0.36, shape: 'capsule' }] },
-    { id: 'frame-ivory', name: 'Молочная', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#f5eee2', borderWidth: 18 }] },
-    { id: 'frame-white', name: 'Белая тонкая', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#ffffff', borderWidth: 10 }] },
-    { id: 'frame-black', name: 'Графитовая', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#292725', borderWidth: 16 }] },
-    { id: 'frame-sand', name: 'Песочная', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#c9ad8d', borderWidth: 24 }] },
-    { id: 'frame-terracotta', name: 'Терракотовая', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#b8755d', borderWidth: 18 }] },
-    { id: 'frame-sage', name: 'Шалфейная', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#8b9880', borderWidth: 18 }] },
-    { id: 'frame-plum', name: 'Сливовая', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#77616f', borderWidth: 20 }] },
-    { id: 'frame-bold', name: 'Широкая белая', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#ffffff', borderWidth: 38 }] },
   ]
   if (count === 2) return [
     { id: 'columns', name: 'Две колонки', cells: makeGrid(2, 2) },
@@ -388,10 +380,12 @@ export default function App() {
   const userSelectedPhotoId = useRef<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
-  const [layoutCategory, setLayoutCategory] = useState<'grids' | 'overlap' | 'geometry' | 'frames' | 'film' | 'decorative'>('grids')
+  const [layoutCategory, setLayoutCategory] = useState<'grids' | 'overlap' | 'geometry' | 'film' | 'decorative'>('grids')
   const [layoutGap, setLayoutGap] = useState(8)
   const [layoutPadding, setLayoutPadding] = useState(16)
   const [layoutRadius, setLayoutRadius] = useState(0)
+  const [gridFrameEnabled, setGridFrameEnabled] = useState(false)
+  const [gridFrameColor, setGridFrameColor] = useState('#ffffff')
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
   const [pendingPhotoUpload, setPendingPhotoUpload] = useState<{ files: File[]; selectedLayerId: string | null; rejected: number } | null>(null)
   const [pendingPhotoDeleteId, setPendingPhotoDeleteId] = useState<string | null>(null)
@@ -658,6 +652,7 @@ export default function App() {
       background: FRAME_BACKGROUND,
       borderColor: 'borderColor' in cell ? cell.borderColor : undefined,
       borderWidth: 'borderWidth' in cell ? cell.borderWidth : undefined,
+      ...(gridFrameEnabled && !isGeometry ? { borderColor: gridFrameColor, borderWidth: 14 } : {}),
     }))
   }
 
@@ -1570,7 +1565,6 @@ export default function App() {
                       <option value="grids">Обычные сетки</option>
                       <option value="overlap">С наложением</option>
                       <option value="geometry">Геометрические рамки</option>
-                      <option value="frames">Фотоободки</option>
                       <option value="film">Полароид и плёночные</option>
                       <option value="decorative">Декоративные и тематические</option>
                     </select>
@@ -1580,8 +1574,7 @@ export default function App() {
                     const categoryLayouts = allLayouts.filter((layout) => {
                       if (layoutCategory === 'overlap') return isOverlapLayout(layout.id)
                       if (layoutCategory === 'geometry') return layout.id.startsWith('geo-')
-                      if (layoutCategory === 'frames') return layout.id.startsWith('frame-')
-                      if (layoutCategory === 'grids') return !isOverlapLayout(layout.id) && !layout.id.startsWith('geo-') && !layout.id.startsWith('frame-')
+                      if (layoutCategory === 'grids') return !isOverlapLayout(layout.id) && !layout.id.startsWith('geo-')
                       return false
                     })
                     return categoryLayouts.length > 0 ? (
@@ -1589,7 +1582,7 @@ export default function App() {
                     {categoryLayouts.map((layout) => (
                       <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
                         <span className="layout-preview layout-dynamic">
-                          {layout.cells.map((cell, index) => <i key={index} style={{ width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined), boxShadow: 'borderColor' in cell && cell.borderColor ? 'inset 0 0 0 ' + Math.max(1, ((cell.borderWidth ?? 10) / 1080) * 52) + 'px ' + cell.borderColor : undefined }} />)}
+                          {layout.cells.map((cell, index) => <i key={index} style={{ width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined), boxShadow: undefined }} />)}
                         </span>
                         <span>{layout.name}</span>
                       </button>
@@ -1598,10 +1591,38 @@ export default function App() {
                     ) : (
                       <div className="layout-category-empty">
                         <strong>Категория готовится</strong>
-                        <span>{layoutCategory === 'frames' ? 'Здесь появятся декоративные фотоободки.' : layoutCategory === 'film' ? 'Здесь появятся полароидные карточки, плёнка, прищепки и скотч.' : layoutCategory === 'decorative' ? 'Здесь появятся тематические композиции и декоративные элементы.' : 'Для этого количества фотографий пока нет готовых вариантов.'}</span>
+                        <span>layoutCategory === 'film' ? 'Здесь появятся полароидные карточки, плёнка, прищепки и скотч.' : layoutCategory === 'decorative' ? 'Здесь появятся тематические композиции и декоративные элементы.' : 'Для этого количества фотографий пока нет готовых вариантов.'}</span>
                       </div>
                     )
                   })()}
+                  {layoutCategory === 'grids' && (
+                    <div className="grid-frame-control">
+                      <label className="grid-frame-toggle">
+                        <input type="checkbox" checked={gridFrameEnabled} onChange={(event) => {
+                          const enabled = event.target.checked
+                          setGridFrameEnabled(enabled)
+                          setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, borderColor: enabled ? gridFrameColor : undefined, borderWidth: enabled ? 14 : undefined })) }))
+                        }} />
+                        <span>Цветная рамка вокруг фото</span>
+                      </label>
+                      {gridFrameEnabled && (
+                        <div className="grid-frame-palette">
+                          <span>Цвет рамки</span>
+                          {['#ffffff', '#292725', '#d8c6ad', '#b8755d', '#8b9880', '#9a8170', '#77616f', '#d6a8a8'].map((color) => (
+                            <button key={color} type="button" aria-label={`Цвет рамки ${color}`} aria-pressed={gridFrameColor === color} className={gridFrameColor === color ? 'grid-frame-swatch selected' : 'grid-frame-swatch'} style={{ backgroundColor: color }} onClick={() => {
+                              setGridFrameColor(color)
+                              setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, borderColor: color, borderWidth: 14 })) }))
+                            }} />
+                          ))}
+                          <label className="grid-frame-custom">Свой цвет <input type="color" value={gridFrameColor} onChange={(event) => {
+                            const color = event.target.value
+                            setGridFrameColor(color)
+                            setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), cells: (current.cells ?? []).map((cell) => ({ ...cell, borderColor: color, borderWidth: 14 })) }))
+                          }} /></label>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="canvas-format-control">
                     <label htmlFor="canvas-format">Формат холста</label>
                     <select id="canvas-format" value={story.canvas.format} onChange={(event) => changeCanvasFormat(event.target.value as CanvasFormat)}>
