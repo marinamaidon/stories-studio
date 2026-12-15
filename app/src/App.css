@@ -3677,3 +3677,59 @@ button { -webkit-tap-highlight-color: transparent; }
   line-height: 1.5;
 }
 .layout-category-empty strong { color: #59483b; font-size: 12px; }
+
+
+/* Clear, touch-friendly controls for geometric photo frames. */
+.geometry-frame-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #d5c7ba;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffefa 0%, #f2ece5 100%);
+  box-shadow: 0 3px 9px rgba(57, 43, 32, .08), 0 1px 0 rgba(255,255,255,.9) inset;
+}
+.geometry-frame-controls > strong {
+  color: #59483b;
+  font-size: 12px;
+}
+.geometry-frame-controls label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 10px;
+  align-items: center;
+  color: #68594d;
+  font-size: 11px;
+}
+.geometry-frame-controls label b {
+  color: #59483b;
+  font-variant-numeric: tabular-nums;
+}
+.geometry-frame-controls input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 24px;
+  accent-color: #765f4d;
+}
+.transform-handle {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  border: 3px solid #fff;
+  background: #654b39;
+  box-shadow: 0 2px 8px rgba(30, 22, 16, .45), 0 0 0 1px #654b39;
+}
+@media (max-width: 700px) {
+  .transform-handle {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .geometry-frame-controls {
+    padding: 10px 12px;
+  }
+}
