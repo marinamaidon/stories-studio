@@ -191,9 +191,19 @@ function filmLayoutOptions(count: number): PhotoLayoutOption[] {
     x: 0.23, y: 0.07 + index * (0.84 / count),
     width: 0.54, height: 0.11,
   }))
+  if (count === 1) {
+    return [
+      { id: 'polaroid-classic', name: 'Классический Polaroid', cells: [{ x: 0.14, y: 0.16, width: 0.72, height: 0.66 }] },
+      { id: 'polaroid-tilt', name: 'Polaroid с наклоном', cells: [{ x: 0.14, y: 0.16, width: 0.72, height: 0.66 }] },
+      { id: 'polaroid-vintage', name: 'Винтажный отпечаток', cells: [{ x: 0.12, y: 0.17, width: 0.76, height: 0.64 }] },
+      { id: 'polaroid-clean', name: 'Чистый отпечаток', cells: [{ x: 0.14, y: 0.18, width: 0.72, height: 0.62 }] },
+      { id: 'film-frame', name: 'Кадр плёнки', cells: [{ x: 0.10, y: 0.24, width: 0.80, height: 0.52 }] },
+      { id: 'film-negative', name: 'Негатив', cells: [{ x: 0.10, y: 0.25, width: 0.80, height: 0.50 }] },
+    ]
+  }
   return [
     { id: 'polaroid-classic', name: 'Полароид классический', cells: classic },
-    ...(count > 1 ? [{ id: 'polaroid-grid', name: 'Стопка полароидов', cells: stack }] : []),
+    { id: 'polaroid-grid', name: 'Стопка полароидов', cells: stack },
     { id: 'film-horizontal', name: 'Плёнка горизонтальная', cells: horizontal },
     { id: 'film-vertical', name: 'Плёнка вертикальная', cells: vertical },
   ]
@@ -865,7 +875,7 @@ export default function App() {
             imageRotation: 0,
             transform: {
               ...layer.transform,
-              ...(layout.id.startsWith('polaroid-') ? { rotation: layout.id === 'polaroid-grid' ? [-7, 5, -3, 6, -5, 2][index % 6] : 0 } : {}),
+              ...(layout.id.startsWith('polaroid-') ? { rotation: layout.id === 'polaroid-grid' ? [-7, 5, -3, 6, -5, 2][index % 6] : layout.id === 'polaroid-tilt' ? -4 : 0 } : {}),
               x: cell.x * current.canvas.width,
               y: cell.y * current.canvas.height,
               width: cell.width * current.canvas.width,
@@ -1239,7 +1249,7 @@ export default function App() {
                     : layer.transform
                   return url && layer.visible ? <div
                     key={layer.id}
-                    className={[ "canvas-photo-frame", selectedLayerId === layer.id ? "selected" : "", story.layoutId?.startsWith("polaroid-") ? "layout-polaroid" : "", story.layoutId?.startsWith("film-") ? "layout-film" : "" ].filter(Boolean).join(" ")}
+                    className={[ "canvas-photo-frame", selectedLayerId === layer.id ? "selected" : "", story.layoutId?.startsWith("polaroid-") ? "layout-polaroid" : "", story.layoutId?.startsWith("film-") ? "layout-film" : "", story.layoutId ? `layout-${story.layoutId}` : "" ].filter(Boolean).join(" ")}
                     style={{ position: 'absolute', left: `${frameTransform.x / story.canvas.width * 100}%`, top: `${frameTransform.y / story.canvas.height * 100}%`, width: `${frameTransform.width / story.canvas.width * 100}%`, height: `${frameTransform.height / story.canvas.height * 100}%`, opacity: frameTransform.opacity, transform: `rotate(${frameTransform.rotation}deg)` }}
                     onPointerDown={(event) => {
                       if (layer.locked) return
