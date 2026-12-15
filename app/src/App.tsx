@@ -536,13 +536,13 @@ export default function App() {
     setStory((current) => {
       const scaleX = nextSize.width / current.canvas.width
       const scaleY = nextSize.height / current.canvas.height
-      // Scale photo frames uniformly so changing the canvas ratio never
-      // stretches the frame (and therefore never distorts its photo).
-      const frameScale = Math.min(scaleX, scaleY)
+
       return {
         ...current,
         updatedAt: new Date().toISOString(),
         canvas: { ...current.canvas, format, ...nextSize },
+        // Ячейки хранятся в относительных координатах, поэтому их геометрию
+        // не меняем. Масштабируем только абсолютные рамки фотографий.
         layers: current.layers.map((layer) => {
           if (layer.type !== 'photo') return layer
           const cell = current.cells?.find((item) => item.id === layer.cellId)
@@ -550,8 +550,8 @@ export default function App() {
             ...frame,
             x: frame.x * scaleX,
             y: frame.y * scaleY,
-            width: frame.width * frameScale,
-            height: frame.height * frameScale,
+            width: frame.width * scaleX,
+            height: frame.height * scaleY,
           } : undefined
 
           if (cell) {
@@ -568,16 +568,14 @@ export default function App() {
             }
           }
 
-          const width = layer.transform.width * frameScale
-          const height = layer.transform.height * frameScale
           return {
             ...layer,
             transform: {
               ...layer.transform,
-              x: Math.max(0, Math.min(nextSize.width - width, layer.transform.x * scaleX)),
-              y: Math.max(0, Math.min(nextSize.height - height, layer.transform.y * scaleY)),
-              width,
-              height,
+              x: layer.transform.x * scaleX,
+              y: layer.transform.y * scaleY,
+              width: layer.transform.width * scaleX,
+              height: layer.transform.height * scaleY,
             },
             frameOverride: scaleFrame(layer.frameOverride),
           }
