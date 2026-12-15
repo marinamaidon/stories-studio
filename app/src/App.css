@@ -3503,3 +3503,79 @@ button { -webkit-tap-highlight-color: transparent; }
     box-shadow: 0 2px 6px rgba(57, 43, 32, .12), 0 0 0 1px #987d68 inset;
   }
 }
+
+
+/* Desktop editor controls: carry the rounded, dimensional mobile styling across */
+@media (min-width: 961px) {
+  .tool-dock {
+    gap: 12px;
+  }
+
+  .tool-tabs {
+    overflow: hidden;
+    border: 1px solid #d5c7ba;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #fffefa 0%, #f0e9e1 100%);
+    box-shadow: 0 7px 18px rgba(57, 43, 32, .10), 0 1px 0 rgba(255,255,255,.9) inset;
+  }
+
+  .tool-tab {
+    border-right: 1px solid #e3d9cf;
+    border-radius: 0;
+    transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+
+  .tool-tab.active {
+    background: linear-gradient(180deg, #806b59 0%, #59483b 100%);
+    color: #fffdfa;
+    box-shadow: 0 3px 9px rgba(57, 43, 32, .2), 0 1px 0 rgba(255,255,255,.18) inset;
+  }
+
+  .tool-panel {
+    border: 1px solid #d5c7ba;
+    border-radius: 24px;
+    background: linear-gradient(145deg, #fffefa 0%, #f5f0e9 100%);
+    box-shadow: 0 10px 26px rgba(57, 43, 32, .12), 0 1px 0 rgba(255,255,255,.9) inset;
+    scrollbar-width: thin;
+    scrollbar-color: #b6a18e transparent;
+  }
+
+  .tool-panel .panel-action,
+  .tool-panel .layout-option,
+  .tool-panel .layer-control {
+    border-radius: 12px;
+    box-shadow: 0 3px 7px rgba(57, 43, 32, .12), 0 1px 0 rgba(255,255,255,.65) inset;
+  }
+
+  .tool-panel .panel-action {
+    min-height: 42px;
+    border: 1px solid #a58c77;
+    background: linear-gradient(180deg, #806b59 0%, #59483b 100%);
+    color: #fffdfa;
+    font-weight: 700;
+    box-shadow: 0 4px 9px rgba(57, 43, 32, .2), 0 1px 0 rgba(255,255,255,.2) inset;
+  }
+
+  .tool-panel .panel-action:hover:not(:disabled) {
+    background: linear-gradient(180deg, #907a67 0%, #685342 100%);
+    transform: translateY(-1px);
+  }
+
+  .tool-panel .layout-option {
+    border: 1px solid #d7cabe;
+    border-radius: 15px;
+    background: linear-gradient(180deg, #fffefa 0%, #f1ebe4 100%);
+  }
+
+  .tool-panel .layout-option.selected {
+    border-color: #987d68;
+    background: linear-gradient(180deg, #eee4da 0%, #e1d4c7 100%);
+    box-shadow: 0 3px 8px rgba(57, 43, 32, .14), 0 0 0 1px #987d68 inset;
+  }
+
+  .tool-panel .layer-control {
+    border: 1px solid #d7cabe;
+    background: linear-gradient(180deg, #fffefa 0%, #eee7df 100%);
+    color: #59483b;
+  }
+}
