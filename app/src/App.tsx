@@ -64,7 +64,7 @@ function photoLayouts(count: number) {
     { id: 'rows-asymmetric', name: 'Широкая + узкая', cells: [{ x: 0, y: 0, width: 1, height: 0.64 }, { x: 0, y: 0.64, width: 1, height: 0.36 }] },
   ]
   if (count === 3) return [
-    { id: 'feature', name: 'Большое + два', cells: feature(2) },
+    { id: 'feature', name: 'Центр + два акцента', cells: [{ x: 0.18, y: 0.12, width: 0.64, height: 0.76 }, { x: 0.02, y: 0.52, width: 0.42, height: 0.42 }, { x: 0.56, y: 0.06, width: 0.42, height: 0.42 }] },
     { id: 'columns', name: 'Три колонки', cells: makeGrid(3, 3) },
     { id: 'rows', name: 'Три ряда', cells: makeGrid(3, 1) },
     { id: 'top-feature', name: 'Большое сверху', cells: [{ x: 0, y: 0, width: 1, height: 0.62 }, { x: 0, y: 0.62, width: 0.5, height: 0.38 }, { x: 0.5, y: 0.62, width: 0.5, height: 0.38 }] },
@@ -322,7 +322,7 @@ export default function App() {
   const [pendingPhotoDeleteId, setPendingPhotoDeleteId] = useState<string | null>(null)
   const [photoDimensions, setPhotoDimensions] = useState<Record<string, { width: number; height: number }>>({})
   const photoUploadMode = useRef<'add' | 'replace'>('add')
-  const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; maxPanX: number; maxPanY: number; frameWidth: number; frameHeight: number; hasMoved: boolean } | null>(null)
+  const dragState = useRef<{ layerId: string; pointerX: number; pointerY: number; startPanX: number; startPanY: number; maxPanX: number; maxPanY: number; frameWidth: number; frameHeight: number; hasMoved: boolean; mode: 'image' | 'frame'; startFrame: PhotoLayer['transform'] } | null>(null)
   const activePointers = useRef(new Map<number, { x: number; y: number; layerId: string }>())
   const pinchState = useRef<{ layerId: string; pointerIds: [number, number]; startDistance: number; startAngle: number; startZoom: number; startRotation: number } | null>(null)
   const resizeState = useRef<{ layerId: string; corner: 'nw' | 'ne' | 'sw' | 'se'; pointerX: number; pointerY: number; start: PhotoLayer['transform']; startZoom: number; canvasWidth: number; canvasHeight: number } | null>(null)
@@ -1084,6 +1084,11 @@ export default function App() {
                         const fitScale = image?.naturalWidth && image?.naturalHeight
                           ? (layer.fit === 'contain' ? Math.min(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight) : Math.max(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight))
                           : 0
+                        const isFreePositionLayout = story.layoutId?.startsWith('overlap-')
+                          || story.layoutId === 'three-overlap'
+                          || (story.layers.filter((item) => item.type === 'photo').length === 3 && story.layoutId === 'feature')
+                        const canvasBounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
+                        const dragBounds = isFreePositionLayout && canvasBounds ? canvasBounds : bounds
                         dragState.current = {
                           layerId: layer.id,
                           pointerX: event.clientX,
@@ -1092,9 +1097,11 @@ export default function App() {
                           startPanY: layer.panY ?? 0,
                           maxPanX: image ? Math.abs(image.naturalWidth * fitScale * zoom - bounds.width) / 2 / bounds.width * frameTransform.width : 0,
                           maxPanY: image ? Math.abs(image.naturalHeight * fitScale * zoom - bounds.height) / 2 / bounds.height * frameTransform.height : 0,
-                          frameWidth: bounds.width,
-                          frameHeight: bounds.height,
+                          frameWidth: dragBounds.width,
+                          frameHeight: dragBounds.height,
                           hasMoved: false,
+                          mode: isFreePositionLayout ? 'frame' : 'image',
+                          startFrame: { ...frameTransform },
                         }
                       }
                       setSelectedLayerId(layer.id)
@@ -1127,17 +1134,26 @@ export default function App() {
                         drag.hasMoved = true
                         return
                       }
-                      const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * frameTransform.width
-                      const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * frameTransform.height
-                      const panX = Math.max(-drag.maxPanX, Math.min(drag.maxPanX, drag.startPanX + deltaX))
-                      const panY = Math.max(-drag.maxPanY, Math.min(drag.maxPanY, drag.startPanY + deltaY))
-                      setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, panX, panY } : item) }))
+                      const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * story.canvas.width
+                      const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * story.canvas.height
+                      if (drag.mode === 'frame') {
+                        const nextFrame = {
+                          ...drag.startFrame,
+                          x: Math.max(-drag.startFrame.width + 24, Math.min(story.canvas.width - 24, drag.startFrame.x + deltaX)),
+                          y: Math.max(-drag.startFrame.height + 24, Math.min(story.canvas.height - 24, drag.startFrame.y + deltaY)),
+                        }
+                        setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, frameOverride: nextFrame } : item) }))
+                      } else {
+                        const panX = Math.max(-drag.maxPanX, Math.min(drag.maxPanX, drag.startPanX + deltaX))
+                        const panY = Math.max(-drag.maxPanY, Math.min(drag.maxPanY, drag.startPanY + deltaY))
+                        setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, panX, panY } : item) }))
+                      }
                     }}
                     onPointerUp={(event) => {
                       activePointers.current.delete(event.pointerId)
                       if (pinchState.current?.pointerIds.includes(event.pointerId)) pinchState.current = null
                       const drag = dragState.current
-                      if (drag?.layerId === layer.id && drag.hasMoved && layer.cellId && !pinchState.current) {
+                      if (drag?.layerId === layer.id && drag.mode === 'image' && drag.hasMoved && layer.cellId && !pinchState.current) {
                         const canvasBounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
                         if (canvasBounds && canvasBounds.width > 0 && canvasBounds.height > 0) {
                           const x = (event.clientX - canvasBounds.left) / canvasBounds.width
