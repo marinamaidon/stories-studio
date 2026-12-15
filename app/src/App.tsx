@@ -184,12 +184,12 @@ function filmLayoutOptions(count: number): PhotoLayoutOption[] {
     width: 0.70, height: 0.48,
   }))
   const horizontal = Array.from({ length: count }, (_, index) => ({
-    x: 0.04 + index * (0.92 / count), y: 0.39,
-    width: 0.92 / count, height: 0.22,
+    x: 0.04 + index * (0.92 / count), y: 0.43,
+    width: 0.92 / count, height: 0.14,
   }))
   const vertical = Array.from({ length: count }, (_, index) => ({
-    x: 0.16, y: 0.06 + index * (0.88 / count),
-    width: 0.68, height: 0.82 / count,
+    x: 0.23, y: 0.07 + index * (0.84 / count),
+    width: 0.54, height: 0.11,
   }))
   return [
     { id: 'polaroid-classic', name: 'Полароид классический', cells: classic },
