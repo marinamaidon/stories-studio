@@ -395,6 +395,31 @@ export default function App() {
   const activePointers = useRef(new Map<number, { x: number; y: number; layerId: string }>())
   const pinchState = useRef<{ layerId: string; pointerIds: [number, number]; startDistance: number; startAngle: number; startZoom: number; startRotation: number } | null>(null)
   const resizeState = useRef<{ layerId: string; corner: 'nw' | 'ne' | 'sw' | 'se'; pointerX: number; pointerY: number; start: PhotoLayer['transform']; startZoom: number; canvasWidth: number; canvasHeight: number } | null>(null)
+  const pendingPhotoPatches = useRef(new Map<string, Partial<PhotoLayer>>())
+  const photoUpdateFrame = useRef<number | null>(null)
+  function schedulePhotoLayerPatch(layerId: string, patch: Partial<PhotoLayer>) {
+    const pending = pendingPhotoPatches.current
+    pending.set(layerId, { ...pending.get(layerId), ...patch })
+    if (photoUpdateFrame.current !== null) return
+    photoUpdateFrame.current = window.requestAnimationFrame(() => {
+      photoUpdateFrame.current = null
+      const patches = Array.from(pending.entries())
+      pending.clear()
+      if (patches.length === 0) return
+      setStory((current) => ({
+        ...current,
+        updatedAt: new Date().toISOString(),
+        layers: current.layers.map((item) => {
+          if (item.type !== 'photo') return item
+          const patchForLayer = patches.find(([id]) => id === item.id)?.[1]
+          return patchForLayer ? { ...item, ...patchForLayer } : item
+        }),
+      }))
+    })
+  }
+  useEffect(() => () => {
+    if (photoUpdateFrame.current !== null) window.cancelAnimationFrame(photoUpdateFrame.current)
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -1182,8 +1207,8 @@ export default function App() {
                           pointerY: event.clientY,
                           startPanX: layer.panX ?? 0,
                           startPanY: layer.panY ?? 0,
-                          maxPanX: image ? Math.abs(image.naturalWidth * fitScale * zoom - bounds.width) / 2 / bounds.width * frameTransform.width : 0,
-                          maxPanY: image ? Math.abs(image.naturalHeight * fitScale * zoom - bounds.height) / 2 / bounds.height * frameTransform.height : 0,
+                          maxPanX: image ? Math.max(0, (Math.abs(image.naturalWidth * fitScale * zoom * Math.cos((layer.imageRotation ?? 0) * Math.PI / 180)) + Math.abs(image.naturalHeight * fitScale * zoom * Math.sin((layer.imageRotation ?? 0) * Math.PI / 180)) - bounds.width) / 2 / bounds.width * frameTransform.width) : 0,
+                          maxPanY: image ? Math.max(0, (Math.abs(image.naturalWidth * fitScale * zoom * Math.sin((layer.imageRotation ?? 0) * Math.PI / 180)) + Math.abs(image.naturalHeight * fitScale * zoom * Math.cos((layer.imageRotation ?? 0) * Math.PI / 180)) - bounds.height) / 2 / bounds.height * frameTransform.height) : 0,
                           frameWidth: dragBounds.width,
                           frameHeight: dragBounds.height,
                           hasMoved: false,
@@ -1203,13 +1228,13 @@ export default function App() {
                         if (!first || !second) return
                         const distance = Math.hypot(second.x - first.x, second.y - first.y)
                         const distanceRatio = distance / Math.max(1, pinch.startDistance)
-                        const zoom = pinch.startZoom * Math.pow(distanceRatio, 0.72)
+                        const zoom = Math.max(0.01, Math.min(10000, pinch.startZoom * Math.pow(distanceRatio, 0.72)))
                         const angle = Math.atan2(second.y - first.y, second.x - first.x)
                         let angleDelta = angle - pinch.startAngle
                         if (angleDelta > Math.PI) angleDelta -= Math.PI * 2
                         if (angleDelta < -Math.PI) angleDelta += Math.PI * 2
                         const imageRotation = pinch.startRotation + angleDelta * 180 / Math.PI
-                        setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, imageRotation } : item) }))
+                        schedulePhotoLayerPatch(layer.id, { zoom, imageRotation })
                         return
                       }
                       const drag = dragState.current
@@ -1224,12 +1249,14 @@ export default function App() {
                       if (drag.mode === 'frame') {
                         const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * story.canvas.width
                         const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * story.canvas.height
-                        const nextFrame = {
+                        drag.pointerX = event.clientX
+                        drag.pointerY = event.clientY
+                        drag.startFrame = {
                           ...drag.startFrame,
                           x: Math.max(-drag.startFrame.width + 24, Math.min(story.canvas.width - 24, drag.startFrame.x + deltaX)),
                           y: Math.max(-drag.startFrame.height + 24, Math.min(story.canvas.height - 24, drag.startFrame.y + deltaY)),
                         }
-                        setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, frameOverride: nextFrame } : item) }))
+                        schedulePhotoLayerPatch(layer.id, { frameOverride: drag.startFrame })
                       } else {
                         const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * frameTransform.width
                         const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * frameTransform.height
@@ -1239,7 +1266,7 @@ export default function App() {
                         drag.startPanY = Math.max(-drag.maxPanY, Math.min(drag.maxPanY, drag.startPanY + deltaY))
                         const panX = drag.startPanX
                         const panY = drag.startPanY
-                        setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, panX, panY } : item) }))
+                        schedulePhotoLayerPatch(layer.id, { panX, panY })
                       }
                     }}
                     onPointerUp={(event) => {
@@ -1281,18 +1308,20 @@ export default function App() {
                     }}
                     onWheel={(event) => {
                       if (layer.locked) return
-                      const currentZoom = layer.zoom ?? 1
+                      const pendingPatch = pendingPhotoPatches.current.get(layer.id)
+                      const currentZoom = pendingPatch?.zoom ?? layer.zoom ?? 1
                       event.preventDefault()
-                      const zoom = Math.max(0.25, Math.min(8, currentZoom * Math.exp(-event.deltaY * 0.00035)))
+                      const wheelFactor = Math.exp(Math.max(-8, Math.min(8, -event.deltaY * 0.00035)))
+                      const zoom = Math.max(0.01, Math.min(10000, currentZoom * wheelFactor))
                       const bounds = event.currentTarget.getBoundingClientRect()
                       const cursorX = (event.clientX - bounds.left - bounds.width / 2) / bounds.width * frameTransform.width
                       const cursorY = (event.clientY - bounds.top - bounds.height / 2) / bounds.height * frameTransform.height
-                      const currentPanX = layer.panX ?? 0
-                      const currentPanY = layer.panY ?? 0
+                      const currentPanX = pendingPatch?.panX ?? layer.panX ?? 0
+                      const currentPanY = pendingPatch?.panY ?? layer.panY ?? 0
                       const zoomRatio = zoom / currentZoom
                       const panX = currentPanX + (cursorX - currentPanX) * (1 - zoomRatio)
                       const panY = currentPanY + (cursorY - currentPanY) * (1 - zoomRatio)
-                      setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX, panY } : item) }))
+                      schedulePhotoLayerPatch(layer.id, { zoom, panX, panY })
                     }}
                   >
                     <div className="canvas-photo-viewport" style={{ background: isOverlapLayout(story.layoutId) ? 'transparent' : linkedCell?.background || FRAME_BACKGROUND, ...(linkedCell ? { borderRadius: `${linkedCell.cornerRadius}px`, clipPath: geometryClipPath(linkedCell.shape) } : {}) }}>
@@ -1382,7 +1411,7 @@ export default function App() {
                               if (item.cellId && !isOverlapLayout(story.layoutId) && !story.layoutId?.startsWith('geo-')) {
                                 const scaleX = width / Math.max(1, start.width)
                                 const scaleY = height / Math.max(1, start.height)
-                                return { ...item, zoom: Math.max(0.1, resize.startZoom * Math.max(scaleX, scaleY)) }
+                                return { ...item, zoom: Math.max(0.01, resize.startZoom * Math.max(scaleX, scaleY)) }
                               }
                               if (item.cellId && story.layoutId?.startsWith('geo-')) return { ...item, frameOverride: undefined, transform: { ...item.transform, x, y, width, height } }
                               if (item.cellId) return { ...item, frameOverride: { ...start, x, y, width, height } }
