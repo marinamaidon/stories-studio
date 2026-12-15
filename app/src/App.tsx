@@ -1666,14 +1666,24 @@ export default function App() {
 
                   <strong>Макеты · {story.layers.filter((layer) => layer.type === 'photo').length} / 6 фото</strong>
                   <span>{layoutMessage}</span>
-                  <div className="layout-category-picker">
-                    <label htmlFor="layout-category">Категория</label>
-                    <select id="layout-category" className="layout-category-select" value={story.layers.filter((layer) => layer.type === 'photo').length === 1 && layoutCategory === 'overlap' ? 'grids' : layoutCategory} onChange={(event) => setLayoutCategory(event.target.value as typeof layoutCategory)}>
-                      <option value="grids">Обычные сетки</option>
-                      {story.layers.filter((layer) => layer.type === 'photo').length > 1 && <option value="overlap">С наложением</option>}
-                      <option value="geometry">Геометрические рамки</option>
-                      <option value="decorative">Декоративные и тематические</option>
-                    </select>
+                  <div className="layout-controls-row">
+                    <div className="layout-category-picker">
+                      <label htmlFor="layout-category">Категория</label>
+                      <select id="layout-category" className="layout-category-select" value={story.layers.filter((layer) => layer.type === 'photo').length === 1 && layoutCategory === 'overlap' ? 'grids' : layoutCategory} onChange={(event) => setLayoutCategory(event.target.value as typeof layoutCategory)}>
+                        <option value="grids">Обычные сетки</option>
+                        {story.layers.filter((layer) => layer.type === 'photo').length > 1 && <option value="overlap">С наложением</option>}
+                        <option value="geometry">Геометрические рамки</option>
+                        <option value="decorative">Декоративные и тематические</option>
+                      </select>
+                    </div>
+                    <div className="canvas-format-control">
+                      <label htmlFor="canvas-format">Формат холста</label>
+                      <select id="canvas-format" value={story.canvas.format} onChange={(event) => changeCanvasFormat(event.target.value as CanvasFormat)}>
+                        <option value="story">История · 9:16</option>
+                        <option value="portrait">Портрет · 4:5</option>
+                        <option value="square">Квадрат · 1:1</option>
+                      </select>
+                    </div>
                   </div>
                   {(() => {
                     const allLayouts = photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length)
@@ -1735,14 +1745,6 @@ export default function App() {
                       )}
                     </div>
                   )}
-                  <div className="canvas-format-control">
-                    <label htmlFor="canvas-format">Формат холста</label>
-                    <select id="canvas-format" value={story.canvas.format} onChange={(event) => changeCanvasFormat(event.target.value as CanvasFormat)}>
-                      <option value="story">История · 9:16</option>
-                      <option value="portrait">Портрет · 4:5</option>
-                      <option value="square">Квадрат · 1:1</option>
-                    </select>
-                  </div>
                   {story.cells && story.cells.length > 1 && <div className="grid-edit-controls"><span>Перетаскивай разделители, чтобы изменить пропорции ячеек.</span></div>}
                   {story.layoutId?.startsWith('geo-') && (() => {
                     const selectedPhoto = story.layers.find((layer): layer is PhotoLayer => layer.type === 'photo' && layer.id === selectedLayerId)
