@@ -173,7 +173,7 @@ function photoLayouts(count: number) {
 }
 
 
-function filmLayoutOptions(count: number) {
+function filmLayoutOptions(count: number): ReturnType<typeof photoLayouts> {
   const horizontal = Array.from({ length: count }, (_, index) => ({
     x: index / count, y: 0.14, width: 1 / count, height: 0.72,
   }))
