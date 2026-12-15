@@ -3199,8 +3199,7 @@ button { -webkit-tap-highlight-color: transparent; }
   .canvas-area { flex: 1 1 0; min-height: 0; overflow: hidden; }
   .canvas-area .story-canvas { height: 100%; max-height: 100%; }
   .tool-dock { position: relative; right: auto; bottom: auto; left: auto; width: calc(100% + 16px); margin: 0 -8px; padding-bottom: env(safe-area-inset-bottom); }
-  .canvas-area .story-canvas { background: #fff !important; }
-  .canvas-photo-frame, .canvas-photo-viewport { background-color: #fff; }
+  /* Keep the selected frame color on mobile, matching desktop rendering. */
 }
 
 
