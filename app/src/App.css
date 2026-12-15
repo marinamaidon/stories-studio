@@ -3829,3 +3829,26 @@ button { -webkit-tap-highlight-color: transparent; }
   .grid-frame-custom { gap: 4px; font-size: 10px; }
   .grid-frame-custom input { width: 25px; height: 25px; }
 }
+
+
+/* Palette: always display grayscale swatches in one horizontal line. */
+.grid-frame-palette {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.grid-frame-palette-title,
+.grid-frame-custom {
+  flex: 0 0 auto;
+}
+.grid-frame-swatch {
+  display: block;
+  flex: 0 0 22px;
+}
