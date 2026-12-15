@@ -1592,14 +1592,14 @@ export default function App() {
                       </label>
                       {(gridFrameEnabled || story.canvas.background !== FRAME_BACKGROUND || (story.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND)) && (
                         <div className="grid-frame-palette">
-                          <span>Цвет поля</span>
-                          {['#ffffff', '#292725', '#d8c6ad', '#b8755d', '#8b9880', '#9a8170', '#77616f', '#d6a8a8'].map((color) => (
+                          <span className="grid-frame-palette-title">Цвет поля</span>
+                          {['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#6366f1', '#a855f7'].map((color) => (
                             <button key={color} type="button" aria-label={`Цвет рамки ${color}`} aria-pressed={gridFrameColor === color} className={gridFrameColor === color ? 'grid-frame-swatch selected' : 'grid-frame-swatch'} style={{ backgroundColor: color }} onClick={() => {
                               setGridFrameColor(color)
                               setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), canvas: { ...current.canvas, background: color }, cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })) }))
                             }} />
                           ))}
-                          <label className="grid-frame-custom">Свой цвет <input type="color" value={gridFrameColor} onChange={(event) => {
+                          <label className="grid-frame-custom"> <span>Свой</span><input aria-label="Выбрать собственный цвет" type="color" value={gridFrameColor} onChange={(event) => {
                             const color = event.target.value
                             setGridFrameColor(color)
                             setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), canvas: { ...current.canvas, background: color }, cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })) }))
