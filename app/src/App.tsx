@@ -758,8 +758,18 @@ export default function App() {
         ...current,
         updatedAt: new Date().toISOString(),
         canvas: { ...current.canvas, format, ...nextSize },
-        // Ячейки хранятся в относительных координатах, поэтому их геометрию
-        // не меняем. Масштабируем только абсолютные рамки фотографий.
+        cells: current.cells?.map((cell) => {
+          if (cell.shape !== 'circle') return cell
+          const height = cell.width * nextSize.width / nextSize.height
+          const centerY = cell.y + cell.height / 2
+          return {
+            ...cell,
+            height,
+            y: Math.max(0, Math.min(1 - height, centerY - height / 2)),
+          }
+        }),
+        // Геометрические круги сохраняют реальные квадратные пропорции при смене формата.
+        // Масштабируем абсолютные рамки фотографий.
         layers: current.layers.map((layer) => {
           if (layer.type !== 'photo') return layer
           const cell = current.cells?.find((item) => item.id === layer.cellId)
