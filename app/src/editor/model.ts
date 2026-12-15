@@ -27,8 +27,6 @@ export interface CanvasCell {
   shape: 'rectangle' | 'ellipse' | 'diamond' | 'hexagon' | 'octagon' | 'blob' | 'flower' | 'trapezoid' | 'capsule' | 'arch'
   cornerRadius: number
   background: string
-  borderColor?: string
-  borderWidth?: number
 }
 
 export interface LayerTransform {
