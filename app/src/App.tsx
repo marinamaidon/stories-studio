@@ -1364,14 +1364,18 @@ export default function App() {
                           setStory((current) => ({
                             ...current,
                             updatedAt: new Date().toISOString(),
-                            // В сетке изменяем масштаб фотографии внутри ячейки, не геометрию самой ячейки.
+                            cells: story.layoutId?.startsWith('geo-')
+                              ? current.cells?.map((cell) => cell.id === layer.cellId ? { ...cell, x: x / current.canvas.width, y: y / current.canvas.height, width: width / current.canvas.width, height: height / current.canvas.height } : cell)
+                              : current.cells,
+                            // В обычной сетке меняем масштаб фото, а в геометрии размер самой рамки.
                             layers: current.layers.map((item) => {
                               if (item.id !== layer.id || item.type !== 'photo') return item
-                              if (item.cellId && !isOverlapLayout(story.layoutId)) {
+                              if (item.cellId && !isOverlapLayout(story.layoutId) && !story.layoutId?.startsWith('geo-')) {
                                 const scaleX = width / Math.max(1, start.width)
                                 const scaleY = height / Math.max(1, start.height)
                                 return { ...item, zoom: Math.max(0.1, resize.startZoom * Math.max(scaleX, scaleY)) }
                               }
+                              if (item.cellId && story.layoutId?.startsWith('geo-')) return { ...item, frameOverride: undefined, transform: { ...item.transform, x, y, width, height } }
                               if (item.cellId) return { ...item, frameOverride: { ...start, x, y, width, height } }
                               return { ...item, transform: { ...start, x, y, width, height } }
                             }),
