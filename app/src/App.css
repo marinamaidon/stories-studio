@@ -3907,6 +3907,8 @@ button { -webkit-tap-highlight-color: transparent; }
   background: #171717;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .22);
 }
+.canvas-photo-frame.layout-polaroid .canvas-photo-viewport { inset: 7px 7px 24px; }
+.canvas-photo-frame.layout-film .canvas-photo-viewport { inset: 12px 0; }
 .canvas-photo-frame.layout-film::before,
 .canvas-photo-frame.layout-film::after {
   content: "";
