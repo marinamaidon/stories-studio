@@ -38,6 +38,54 @@ const makeGrid = (count: number, columns: number) => Array.from({ length: count 
   width: 1 / columns,
   height: 1 / Math.ceil(count / columns),
 }))
+function geometryClipPath(shape?: string) {
+  const paths: Record<string, string> = {
+    diamond: 'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)',
+    hexagon: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)',
+    octagon: 'polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%)',
+    trapezoid: 'polygon(18% 0, 82% 0, 100% 100%, 0 100%)',
+    capsule: 'inset(0 round 50%)',
+    arch: 'path("M 0 100 L 0 42 A 50 42 0 0 1 100 42 L 100 100 Z")',
+    blob: 'path("M 50 2 C 72 0 84 15 94 32 C 108 57 88 78 70 91 C 48 108 22 91 8 72 C -7 52 10 24 28 10 C 35 5 42 3 50 2 Z")',
+    flower: 'path("M 50 0 C 62 0 64 18 75 13 C 88 7 96 17 87 30 C 81 40 100 43 100 55 C 100 68 82 68 87 80 C 92 94 78 101 67 90 C 57 80 51 100 40 100 C 27 100 29 82 18 87 C 4 93 -3 78 9 67 C 20 57 0 51 0 40 C 0 27 18 29 13 18 C 7 4 22 -3 33 9 C 43 20 39 0 50 0 Z")',
+  }
+  if (shape === 'ellipse') return 'ellipse(50% 50% at 50% 50%)'
+  if (shape === 'circle') return 'circle(50% at 50% 50%)'
+  return paths[shape ?? ''] ?? 'none'
+}
+
+function traceCellShape(context: CanvasRenderingContext2D, shape: string | undefined, width: number, height: number) {
+  context.beginPath()
+  if (shape === 'ellipse' || shape === 'circle') {
+    context.ellipse(width / 2, height / 2, width / 2, height / 2, 0, 0, Math.PI * 2)
+  } else if (shape === 'diamond') {
+    context.moveTo(width / 2, 0); context.lineTo(width, height / 2); context.lineTo(width / 2, height); context.lineTo(0, height / 2); context.closePath()
+  } else if (shape === 'hexagon') {
+    context.moveTo(width * .25, 0); context.lineTo(width * .75, 0); context.lineTo(width, height / 2); context.lineTo(width * .75, height); context.lineTo(width * .25, height); context.lineTo(0, height / 2); context.closePath()
+  } else if (shape === 'octagon') {
+    context.moveTo(width * .3, 0); context.lineTo(width * .7, 0); context.lineTo(width, height * .3); context.lineTo(width, height * .7); context.lineTo(width * .7, height); context.lineTo(width * .3, height); context.lineTo(0, height * .7); context.lineTo(0, height * .3); context.closePath()
+  } else if (shape === 'trapezoid') {
+    context.moveTo(width * .18, 0); context.lineTo(width * .82, 0); context.lineTo(width, height); context.lineTo(0, height); context.closePath()
+  } else if (shape === 'arch') {
+    context.moveTo(0, height); context.lineTo(0, height * .42); context.ellipse(width / 2, height * .42, width / 2, height * .42, 0, Math.PI, 0, true); context.lineTo(width, height); context.closePath()
+  } else if (shape === 'capsule') {
+    context.roundRect(0, 0, width, height, Math.min(width, height) / 2)
+  } else if (shape === 'blob' || shape === 'flower') {
+    const points = shape === 'flower' ? 12 : 10
+    const radius = Math.min(width, height) * (shape === 'flower' ? .48 : .46)
+    for (let i = 0; i <= points * 4; i++) {
+      const angle = -Math.PI / 2 + i / (points * 4) * Math.PI * 2
+      const wave = shape === 'flower' ? (i % 4 < 2 ? 1 : .78) : 1 + .13 * Math.sin(angle * 3) + .08 * Math.cos(angle * 2)
+      const x = width / 2 + Math.cos(angle) * radius * wave
+      const y = height / 2 + Math.sin(angle) * radius * wave
+      if (i === 0) context.moveTo(x, y); else context.lineTo(x, y)
+    }
+    context.closePath()
+  } else {
+    context.roundRect(0, 0, width, height, 0)
+  }
+}
+
 function isOverlapLayout(layoutId?: string) {
   return Boolean(layoutId && (layoutId.startsWith('overlap-') || layoutId === 'three-overlap'))
 }
@@ -59,6 +107,16 @@ function photoLayouts(count: number) {
     { id: 'single-left', name: 'Слева', cells: [{ x: 0.04, y: 0.08, width: 0.78, height: 0.84 }] },
     { id: 'single-right', name: 'Справа', cells: [{ x: 0.18, y: 0.08, width: 0.78, height: 0.84 }] },
     { id: 'single-editorial', name: 'Редакционный', cells: [{ x: 0.08, y: 0.16, width: 0.84, height: 0.68 }] },
+    { id: 'geo-circle', name: 'Круг', cells: [{ x: 0.16, y: 0.16, width: 0.68, height: 0.68, shape: 'circle' }] },
+    { id: 'geo-oval', name: 'Овал', cells: [{ x: 0.12, y: 0.2, width: 0.76, height: 0.6, shape: 'ellipse' }] },
+    { id: 'geo-arch', name: 'Арка', cells: [{ x: 0.14, y: 0.08, width: 0.72, height: 0.84, shape: 'arch' }] },
+    { id: 'geo-diamond', name: 'Ромб', cells: [{ x: 0.12, y: 0.12, width: 0.76, height: 0.76, shape: 'diamond' }] },
+    { id: 'geo-hexagon', name: 'Шестиугольник', cells: [{ x: 0.12, y: 0.18, width: 0.76, height: 0.64, shape: 'hexagon' }] },
+    { id: 'geo-octagon', name: 'Восьмиугольник', cells: [{ x: 0.12, y: 0.18, width: 0.76, height: 0.64, shape: 'octagon' }] },
+    { id: 'geo-blob', name: 'Органическая', cells: [{ x: 0.12, y: 0.14, width: 0.76, height: 0.72, shape: 'blob' }] },
+    { id: 'geo-flower', name: 'Цветок', cells: [{ x: 0.14, y: 0.16, width: 0.72, height: 0.68, shape: 'flower' }] },
+    { id: 'geo-trapezoid', name: 'Трапеция', cells: [{ x: 0.12, y: 0.16, width: 0.76, height: 0.68, shape: 'trapezoid' }] },
+    { id: 'geo-capsule', name: 'Капсула', cells: [{ x: 0.08, y: 0.32, width: 0.84, height: 0.36, shape: 'capsule' }] },
   ]
   if (count === 2) return [
     { id: 'columns', name: 'Две колонки', cells: makeGrid(2, 2) },
@@ -584,7 +642,7 @@ export default function App() {
       y: padY + cell.y * (1 - 2 * padY) + gapY / 2,
       width: Math.max(0.02, cell.width * (1 - 2 * padX) - gapX),
       height: Math.max(0.02, cell.height * (1 - 2 * padY) - gapY),
-      shape: 'rectangle' as const,
+      shape: ('shape' in cell ? cell.shape : 'rectangle') as CanvasCell['shape'],
       cornerRadius: radius,
       background: FRAME_BACKGROUND,
     }))
@@ -791,13 +849,9 @@ export default function App() {
         const width = cell.width * output.width
         const height = cell.height * output.height
         context.save()
-        context.beginPath()
-        if (cell.shape === 'ellipse') {
-          context.ellipse(x + width / 2, y + height / 2, width / 2, height / 2, 0, 0, Math.PI * 2)
-        } else {
-          const radius = Math.max(0, Math.min(cell.cornerRadius, width / 2, height / 2))
-          context.roundRect(x, y, width, height, radius)
-        }
+        context.save()
+        context.translate(x, y)
+        traceCellShape(context, cell.shape, width, height)
         context.fillStyle = FRAME_BACKGROUND
         context.fill()
         context.restore()
@@ -839,14 +893,16 @@ export default function App() {
         context.globalAlpha = frame.opacity
         context.translate(centerX, centerY)
         context.rotate((frame.rotation * Math.PI) / 180)
-        context.beginPath()
-        if (linkedCell?.shape === 'ellipse') {
-          context.ellipse(0, 0, width / 2, height / 2, 0, 0, Math.PI * 2)
+        if (linkedCell) {
+          context.translate(-width / 2, -height / 2)
+          traceCellShape(context, linkedCell.shape, width, height)
+          context.clip()
+          context.translate(width / 2, height / 2)
         } else {
-          const radius = linkedCell ? Math.max(0, Math.min(linkedCell.cornerRadius, width / 2, height / 2)) : 0
-          context.roundRect(-width / 2, -height / 2, width, height, radius)
+          context.beginPath()
+          context.rect(-width / 2, -height / 2, width, height)
+          context.clip()
         }
-        context.clip()
         context.translate((layer.panX ?? 0), (layer.panY ?? 0))
         context.rotate(((layer.imageRotation ?? 0) * Math.PI) / 180)
         context.drawImage(image, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight)
@@ -1057,6 +1113,7 @@ export default function App() {
                     boxSizing: 'border-box',
                     border: '1px solid #b9aa98',
                     borderRadius: `${cell.cornerRadius}px`,
+                    clipPath: geometryClipPath(cell.shape),
                     background: '#b9aa98',
                     pointerEvents: 'none',
                   }}
@@ -1208,7 +1265,7 @@ export default function App() {
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX, panY } : item) }))
                     }}
                   >
-                    <div className="canvas-photo-viewport" style={{ background: isOverlapLayout(story.layoutId) ? 'transparent' : FRAME_BACKGROUND, ...(linkedCell ? { borderRadius: linkedCell.shape === 'ellipse' ? '50%' : `${linkedCell.cornerRadius}px` } : {}) }}>
+                    <div className="canvas-photo-viewport" style={{ background: isOverlapLayout(story.layoutId) ? 'transparent' : FRAME_BACKGROUND, ...(linkedCell ? { borderRadius: `${linkedCell.cornerRadius}px`, clipPath: geometryClipPath(linkedCell.shape) } : {}) }}>
                     <img
                       className="canvas-photo"
                       src={url}
@@ -1462,7 +1519,7 @@ export default function App() {
                     {photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length).map((layout) => (
                       <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
                         <span className="layout-preview layout-dynamic">
-                          {layout.cells.map((cell, index) => <i key={index} style={{ width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%' }} />)}
+                          {layout.cells.map((cell, index) => <i key={index} style={{ width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined) }} />)}
                         </span>
                         <span>{layout.name}</span>
                       </button>
