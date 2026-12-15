@@ -197,11 +197,6 @@ function filmLayoutOptions(count: number, canvasWidth = 9, canvasHeight = 16): P
     // on portrait, square and landscape canvases.
     const cardWidth = 0.72
     const cardHeight = Math.min(0.82, cardWidth * canvasWidth / canvasHeight / 0.82)
-    const cardX = (1 - cardWidth) / 2
-    const cardY = (1 - cardHeight) / 2
-    const photoInsetX = cardWidth * 0.09
-    const photoInsetY = cardHeight * 0.075
-    const photoHeight = cardHeight * 0.72
     const card = (width = cardWidth, height = cardHeight) => ({
       x: (1 - width) / 2, y: (1 - height) / 2, width, height,
     })
