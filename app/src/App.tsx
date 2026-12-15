@@ -44,8 +44,11 @@ function isOverlapLayout(layoutId?: string) {
 
 function photoLayouts(count: number) {
   const feature = (small: number) => [
-    { x: 0, y: 0, width: 0.64, height: 1 },
-    ...Array.from({ length: small }, (_, i) => ({ x: 0.64, y: i / small, width: 0.36, height: 1 / small })),
+    { x: 0, y: 0, width: 2 / 3, height: 2 / 3 },
+    { x: 2 / 3, y: 0, width: 1 / 3, height: 1 / 3 },
+    ...(small >= 4 ? [{ x: 2 / 3, y: 1 / 3, width: 1 / 3, height: 1 / 3 }] : []),
+    { x: 0, y: 2 / 3, width: 1 / 3, height: 1 / 3 },
+    { x: 1 / 3, y: 2 / 3, width: 2 / 3, height: 1 / 3 },
   ]
   if (count === 1) return [
     { id: 'full', name: 'На весь холст', cells: [{ x: 0, y: 0, width: 1, height: 1 }] },
