@@ -3579,3 +3579,52 @@ button { -webkit-tap-highlight-color: transparent; }
     color: #59483b;
   }
 }
+
+/* Layer controls stay in one horizontal row; locked photos show a subtle lock sticker. */
+.layers-panel-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+.layers-panel-list > strong {
+  margin-bottom: 2px;
+}
+.layer-row {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+.layer-actions {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.canvas-photo-lock {
+  position: absolute;
+  z-index: 8;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgba(255, 253, 250, .58);
+  border-radius: 16px;
+  background: rgba(57, 43, 32, .42);
+  color: rgba(255, 253, 250, .82);
+  box-shadow: 0 4px 14px rgba(35, 26, 20, .2), 0 1px 0 rgba(255,255,255,.18) inset;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.canvas-photo-lock .editor-icon {
+  opacity: .78;
+}
+@media (max-width: 390px) {
+  .layer-row { gap: 3px; padding: 4px; }
+  .layer-actions { gap: 2px; padding-left: 4px; }
+  .layer-control { width: 27px; height: 27px; flex-basis: 27px; }
+  .layer-name { font-size: 11px; }
+  .canvas-photo-lock { width: 46px; height: 46px; border-radius: 14px; }
+}
