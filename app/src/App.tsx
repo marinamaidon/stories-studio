@@ -102,6 +102,7 @@ function photoLayouts(count: number) {
     { id: 'top-feature', name: 'Большое сверху', cells: [{ x: 0, y: 0, width: 1, height: 0.52 }, ...makeGrid(5, 5).map((cell) => ({ ...cell, y: 0.52 + cell.y * 0.48, height: cell.height * 0.48 }))] },
     { id: 'bottom-feature', name: 'Большое снизу', cells: [...makeGrid(5, 5).map((cell) => ({ ...cell, height: cell.height * 0.48 })), { x: 0, y: 0.48, width: 1, height: 0.52 }] },
     { id: 'left-feature', name: 'Большое слева', cells: [{ x: 0, y: 0, width: 0.52, height: 1 }, ...Array.from({ length: 5 }, (_, i) => ({ x: 0.52, y: i/5, width: 0.48, height: 0.2 }))] },
+    { id: 'right-feature', name: 'Большое справа', cells: [...Array.from({ length: 5 }, (_, i) => ({ x: 0, y: i/5, width: 0.48, height: 0.2 })), { x: 0.48, y: 0, width: 0.52, height: 1 }] },
   ]
 }
 
