@@ -3733,3 +3733,66 @@ button { -webkit-tap-highlight-color: transparent; }
     padding: 10px 12px;
   }
 }
+
+
+/* Optional colored borders for regular photo grids */
+.grid-frame-control {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 12px;
+  border: 1px solid #e5ddd3;
+  border-radius: 12px;
+  background: #fbf8f3;
+}
+.grid-frame-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #5f5148;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.grid-frame-toggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: #9a8170;
+}
+.grid-frame-palette {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 2px;
+  color: #71665d;
+  font-size: 12px;
+}
+.grid-frame-swatch {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid #bfb5aa;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.grid-frame-swatch.selected {
+  outline: 2px solid #8e7564;
+  outline-offset: 2px;
+}
+.grid-frame-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+  cursor: pointer;
+}
+.grid-frame-custom input {
+  width: 30px;
+  height: 27px;
+  padding: 1px;
+  border: 1px solid #d5c9bc;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
