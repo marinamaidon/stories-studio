@@ -38,6 +38,10 @@ const makeGrid = (count: number, columns: number) => Array.from({ length: count 
   width: 1 / columns,
   height: 1 / Math.ceil(count / columns),
 }))
+function isOverlapLayout(layoutId?: string) {
+  return Boolean(layoutId && (layoutId.startsWith('overlap-') || layoutId === 'three-overlap'))
+}
+
 function photoLayouts(count: number) {
   const feature = (small: number) => [
     { x: 0, y: 0, width: 0.64, height: 1 },
@@ -57,21 +61,21 @@ function photoLayouts(count: number) {
     { id: 'columns', name: 'Две колонки', cells: makeGrid(2, 2) },
     { id: 'rows', name: 'Два ряда', cells: makeGrid(2, 1) },
     { id: 'feature', name: 'Большое + малое', cells: [{ x: 0, y: 0, width: 0.65, height: 1 }, { x: 0.65, y: 0.25, width: 0.35, height: 0.5 }] },
+    { id: 'columns-asymmetric', name: 'Узкая + широкая', cells: [{ x: 0, y: 0, width: 0.36, height: 1 }, { x: 0.36, y: 0, width: 0.64, height: 1 }] },
+    { id: 'rows-asymmetric', name: 'Широкая + узкая', cells: [{ x: 0, y: 0, width: 1, height: 0.64 }, { x: 0, y: 0.64, width: 1, height: 0.36 }] },
     { id: 'overlap-diagonal', name: 'Наложение', cells: [{ x: 0.04, y: 0.08, width: 0.72, height: 0.72 }, { x: 0.28, y: 0.30, width: 0.68, height: 0.62 }] },
     { id: 'overlap-vertical', name: 'Слои по диагонали', cells: [{ x: 0.12, y: 0.04, width: 0.76, height: 0.62 }, { x: 0.22, y: 0.36, width: 0.70, height: 0.58 }] },
     { id: 'overlap-side', name: 'Смещение', cells: [{ x: 0.03, y: 0.18, width: 0.68, height: 0.68 }, { x: 0.34, y: 0.08, width: 0.62, height: 0.76 }] },
-    { id: 'columns-asymmetric', name: 'Узкая + широкая', cells: [{ x: 0, y: 0, width: 0.36, height: 1 }, { x: 0.36, y: 0, width: 0.64, height: 1 }] },
-    { id: 'rows-asymmetric', name: 'Широкая + узкая', cells: [{ x: 0, y: 0, width: 1, height: 0.64 }, { x: 0, y: 0.64, width: 1, height: 0.36 }] },
   ]
   if (count === 3) return [
-    { id: 'feature', name: 'Центр + два акцента', cells: [{ x: 0.18, y: 0.12, width: 0.64, height: 0.76 }, { x: 0.02, y: 0.52, width: 0.42, height: 0.42 }, { x: 0.56, y: 0.06, width: 0.42, height: 0.42 }] },
     { id: 'columns', name: 'Три колонки', cells: makeGrid(3, 3) },
     { id: 'rows', name: 'Три ряда', cells: makeGrid(3, 1) },
     { id: 'top-feature', name: 'Большое сверху', cells: [{ x: 0, y: 0, width: 1, height: 0.62 }, { x: 0, y: 0.62, width: 0.5, height: 0.38 }, { x: 0.5, y: 0.62, width: 0.5, height: 0.38 }] },
     { id: 'bottom-feature', name: 'Большое снизу', cells: [{ x: 0, y: 0, width: 0.5, height: 0.38 }, { x: 0.5, y: 0, width: 0.5, height: 0.38 }, { x: 0, y: 0.38, width: 1, height: 0.62 }] },
     { id: 'left-feature', name: 'Большое слева', cells: [{ x: 0, y: 0, width: 0.62, height: 1 }, { x: 0.62, y: 0, width: 0.38, height: 0.5 }, { x: 0.62, y: 0.5, width: 0.38, height: 0.5 }] },
     { id: 'right-feature', name: 'Большое справа', cells: [{ x: 0, y: 0, width: 0.38, height: 0.5 }, { x: 0, y: 0.5, width: 0.38, height: 0.5 }, { x: 0.38, y: 0, width: 0.62, height: 1 }] },
-    { id: 'three-overlap', name: 'Три слоя', cells: [{ x: 0.02, y: 0.08, width: 0.62, height: 0.68 }, { x: 0.36, y: 0.04, width: 0.62, height: 0.68 }, { x: 0.2, y: 0.34, width: 0.62, height: 0.62 }] },
+    { id: 'overlap-three-center', name: 'Центр + два акцента', cells: [{ x: 0.18, y: 0.12, width: 0.64, height: 0.76 }, { x: 0.02, y: 0.52, width: 0.42, height: 0.42 }, { x: 0.56, y: 0.06, width: 0.42, height: 0.42 }] },
+    { id: 'three-overlap', name: 'Три слоя', cells: [{ x: 0.02, y: 0.08, width: 0.62, height: 0.68 }, { x: 0.36, y: 0.04, width: 0.62, height: 0.68 }, { x: 0.2, y: 0.34, width: 0.62, height: 0.62 }],
   ]
   if (count === 4) return [
     { id: 'grid', name: 'Сетка 2 × 2', cells: makeGrid(4, 2) },
@@ -1036,7 +1040,7 @@ export default function App() {
         <div className="editor-workspace">
           <div className="canvas-area">
             <Canvas settings={story.canvas}>
-              {story.cells?.map((cell) => (
+              {(isOverlapLayout(story.layoutId) ? [] : story.cells ?? []).map((cell) => (
                 <div
                   key={cell.id}
                   className="canvas-layout-cell"
@@ -1084,9 +1088,7 @@ export default function App() {
                         const fitScale = image?.naturalWidth && image?.naturalHeight
                           ? (layer.fit === 'contain' ? Math.min(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight) : Math.max(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight))
                           : 0
-                        const isFreePositionLayout = story.layoutId?.startsWith('overlap-')
-                          || story.layoutId === 'three-overlap'
-                          || (story.layers.filter((item) => item.type === 'photo').length === 3 && story.layoutId === 'feature')
+                        const isFreePositionLayout = isOverlapLayout(story.layoutId)
                         const canvasBounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
                         const dragBounds = isFreePositionLayout && canvasBounds ? canvasBounds : bounds
                         dragState.current = {
@@ -1203,7 +1205,7 @@ export default function App() {
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX, panY } : item) }))
                     }}
                   >
-                    <div className="canvas-photo-viewport" style={{ background: FRAME_BACKGROUND, ...(linkedCell ? { borderRadius: linkedCell.shape === 'ellipse' ? '50%' : `${linkedCell.cornerRadius}px` } : {}) }}>
+                    <div className="canvas-photo-viewport" style={{ background: isOverlapLayout(story.layoutId) ? 'transparent' : FRAME_BACKGROUND, ...(linkedCell ? { borderRadius: linkedCell.shape === 'ellipse' ? '50%' : `${linkedCell.cornerRadius}px` } : {}) }}>
                     <img
                       className="canvas-photo"
                       src={url}
