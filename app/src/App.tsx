@@ -195,16 +195,20 @@ function filmLayoutOptions(count: number, canvasWidth = 9, canvasHeight = 16): P
     // Instant-print card proportions are calculated in physical canvas units,
     // not normalized coordinates, so the card keeps its recognizable shape
     // on portrait, square and landscape canvases.
-    const cardWidth = 0.72
-    const cardHeight = Math.min(0.82, cardWidth * canvasWidth / canvasHeight / 0.82)
-    const card = (width = cardWidth, height = cardHeight) => ({
-      x: (1 - width) / 2, y: (1 - height) / 2, width, height,
-    })
+    // Classic Polaroid 600 / i-Type outer format: 88 × 107 mm.
+    // Keep that physical ratio on every canvas shape and size each variant
+    // inside its own maximum bounds.
+    const outerRatio = 88 / 107
+    const card = (maxWidth = 0.72, maxHeight = 0.82) => {
+      const width = Math.min(maxWidth, maxHeight * outerRatio / (canvasWidth / canvasHeight))
+      const height = width * (canvasWidth / canvasHeight) / outerRatio
+      return { x: (1 - width) / 2, y: (1 - height) / 2, width, height }
+    }
     return [
       { id: 'polaroid-classic', name: 'Классический Polaroid', cells: [card()] },
       { id: 'polaroid-tilt', name: 'Polaroid с наклоном', cells: [card()] },
-      { id: 'polaroid-vintage', name: 'Винтажный отпечаток', cells: [card(0.76, Math.min(0.84, 0.76 * canvasWidth / canvasHeight / 0.82))] },
-      { id: 'polaroid-clean', name: 'Чистый отпечаток', cells: [card(0.68, Math.min(0.80, 0.68 * canvasWidth / canvasHeight / 0.82))] },
+      { id: 'polaroid-vintage', name: 'Винтажный отпечаток', cells: [card(0.76, 0.84)] },
+      { id: 'polaroid-clean', name: 'Чистый отпечаток', cells: [card(0.68, 0.80)] },
       { id: 'film-frame', name: 'Кадр плёнки', cells: [{ x: 0.10, y: 0.24, width: 0.80, height: 0.52 }] },
       { id: 'film-negative', name: 'Негатив', cells: [{ x: 0.10, y: 0.25, width: 0.80, height: 0.50 }] },
     ]
