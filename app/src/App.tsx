@@ -45,9 +45,9 @@ function geometryClipPath(shape?: string) {
     octagon: 'polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%)',
     trapezoid: 'polygon(18% 0, 82% 0, 100% 100%, 0 100%)',
     capsule: 'inset(0 round 50%)',
-    arch: 'path("M 0 100 L 0 42 A 50 42 0 0 1 100 42 L 100 100 Z")',
-    blob: 'path("M 50 2 C 72 0 84 15 94 32 C 108 57 88 78 70 91 C 48 108 22 91 8 72 C -7 52 10 24 28 10 C 35 5 42 3 50 2 Z")',
-    flower: 'path("M 50 0 C 62 0 64 18 75 13 C 88 7 96 17 87 30 C 81 40 100 43 100 55 C 100 68 82 68 87 80 C 92 94 78 101 67 90 C 57 80 51 100 40 100 C 27 100 29 82 18 87 C 4 93 -3 78 9 67 C 20 57 0 51 0 40 C 0 27 18 29 13 18 C 7 4 22 -3 33 9 C 43 20 39 0 50 0 Z")',
+    arch: 'inset(0 round 50% 50% 0 0)',
+    blob: 'polygon(50% 0%, 72% 5%, 90% 20%, 100% 43%, 94% 67%, 78% 88%, 55% 100%, 32% 94%, 10% 78%, 0% 54%, 8% 30%, 27% 10%)',
+    flower: 'polygon(50% 0%, 61% 16%, 76% 7%, 80% 25%, 98% 31%, 84% 47%, 100% 60%, 81% 69%, 87% 90%, 65% 83%, 50% 100%, 39% 82%, 17% 92%, 20% 70%, 0% 59%, 16% 43%, 4% 25%, 27% 20%, 34% 3%)',
   }
   if (shape === 'ellipse') return 'ellipse(50% 50% at 50% 50%)'
   if (shape === 'circle') return 'circle(50% at 50% 50%)'
@@ -668,6 +668,26 @@ export default function App() {
           const cell = cells[index]
           return { ...layer, cellId: cell.id, transform: { ...layer.transform, x: cell.x * current.canvas.width, y: cell.y * current.canvas.height, width: cell.width * current.canvas.width, height: cell.height * current.canvas.height } }
         }),
+      }
+    })
+  }
+
+  function updateGeometryFrame(axis: 'x' | 'y' | 'width' | 'height', value: number) {
+    setStory((current) => {
+      const photo = current.layers.find((layer): layer is PhotoLayer => layer.type === 'photo' && layer.id === selectedLayerId)
+      const cell = photo?.cellId ? current.cells?.find((item) => item.id === photo.cellId) : undefined
+      if (!photo || !cell || !current.layoutId?.startsWith('geo-')) return current
+      const nextValue = Math.max(0, Math.min(100, value)) / 100
+      const nextCell = { ...cell, [axis]: axis === 'x' || axis === 'y' ? nextValue : Math.max(0.2, nextValue) }
+      nextCell.x = Math.min(1 - nextCell.width, Math.max(0, nextCell.x))
+      nextCell.y = Math.min(1 - nextCell.height, Math.max(0, nextCell.y))
+      return {
+        ...current,
+        updatedAt: new Date().toISOString(),
+        cells: current.cells?.map((item) => item.id === cell.id ? nextCell : item),
+        layers: current.layers.map((item) => item.id === photo.id && item.type === 'photo'
+          ? { ...item, frameOverride: undefined, transform: { ...item.transform, x: nextCell.x * current.canvas.width, y: nextCell.y * current.canvas.height, width: nextCell.width * current.canvas.width, height: nextCell.height * current.canvas.height } }
+          : item),
       }
     })
   }
@@ -1562,6 +1582,20 @@ export default function App() {
                     </select>
                   </div>
                   {story.cells && story.cells.length > 1 && <div className="grid-edit-controls"><span>Перетаскивай разделители, чтобы изменить пропорции ячеек.</span></div>}
+                  {story.layoutId?.startsWith('geo-') && (() => {
+                    const selectedPhoto = story.layers.find((layer): layer is PhotoLayer => layer.type === 'photo' && layer.id === selectedLayerId)
+                    const frame = selectedPhoto?.cellId ? story.cells?.find((cell) => cell.id === selectedPhoto.cellId) : undefined
+                    if (!frame) return null
+                    return (
+                      <div className="geometry-frame-controls">
+                        <strong>Настройки геометрической рамки</strong>
+                        <label>Ширина <b>{Math.round(frame.width * 100)}%</b><input type="range" min="20" max="100" step="1" value={Math.round(frame.width * 100)} onChange={(event) => updateGeometryFrame('width', Number(event.target.value))} /></label>
+                        <label>Высота <b>{Math.round(frame.height * 100)}%</b><input type="range" min="20" max="100" step="1" value={Math.round(frame.height * 100)} onChange={(event) => updateGeometryFrame('height', Number(event.target.value))} /></label>
+                        <label>По горизонтали <b>{Math.round(frame.x * 100)}%</b><input type="range" min="0" max="100" step="1" value={Math.round(frame.x * 100)} onChange={(event) => updateGeometryFrame('x', Number(event.target.value))} /></label>
+                        <label>По вертикали <b>{Math.round(frame.y * 100)}%</b><input type="range" min="0" max="100" step="1" value={Math.round(frame.y * 100)} onChange={(event) => updateGeometryFrame('y', Number(event.target.value))} /></label>
+                      </div>
+                    )
+                  })()}
                   {story.layers.some((layer) => layer.type === 'photo') && (
                     <div className="layout-spacing-controls">
                       <label>Расстояние <strong>{layoutGap} px</strong><input type="range" min="0" max="48" step="2" value={layoutGap} onChange={(event) => updateLayoutSpacing(Number(event.target.value), layoutPadding, layoutRadius)} /></label>
