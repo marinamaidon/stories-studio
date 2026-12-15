@@ -3183,7 +3183,10 @@ button { -webkit-tap-highlight-color: transparent; }
   padding: 0;
   border: 0;
   background: transparent;
-  font: inherit;
+  font-family: 'Manrope', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -.04em;
   text-align: left;
   cursor: pointer;
 }
