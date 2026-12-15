@@ -3902,13 +3902,11 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .canvas-photo-frame.layout-film {
   box-sizing: border-box;
-  border-top: 12px solid #171717;
-  border-bottom: 12px solid #171717;
-  background: #171717;
+  background: transparent;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .22);
 }
 .canvas-photo-frame.layout-polaroid .canvas-photo-viewport { inset: 7px 7px 24px; }
-.canvas-photo-frame.layout-film .canvas-photo-viewport { inset: 12px 0; }
+.canvas-photo-frame.layout-film .canvas-photo-viewport { inset: 0; }
 .canvas-photo-frame.layout-film::before,
 .canvas-photo-frame.layout-film::after {
   content: "";
@@ -3916,12 +3914,12 @@ button { -webkit-tap-highlight-color: transparent; }
   z-index: 5;
   left: 0;
   right: 0;
-  height: 7px;
-  background: repeating-linear-gradient(90deg, #f3ead4 0 8px, transparent 8px 15px);
+  height: 12px;
+  background: #171717 repeating-linear-gradient(90deg, #f3ead4 0 8px, transparent 8px 15px);
   pointer-events: none;
 }
-.canvas-photo-frame.layout-film::before { top: -10px; }
-.canvas-photo-frame.layout-film::after { bottom: -10px; }
+.canvas-photo-frame.layout-film::before { top: 0; }
+.canvas-photo-frame.layout-film::after { bottom: 0; }
 
 /* Instant-film styling */
 .canvas-photo-frame.layout-polaroid .canvas-photo {
