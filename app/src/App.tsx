@@ -75,7 +75,7 @@ function photoLayouts(count: number) {
     { id: 'left-feature', name: 'Большое слева', cells: [{ x: 0, y: 0, width: 0.62, height: 1 }, { x: 0.62, y: 0, width: 0.38, height: 0.5 }, { x: 0.62, y: 0.5, width: 0.38, height: 0.5 }] },
     { id: 'right-feature', name: 'Большое справа', cells: [{ x: 0, y: 0, width: 0.38, height: 0.5 }, { x: 0, y: 0.5, width: 0.38, height: 0.5 }, { x: 0.38, y: 0, width: 0.62, height: 1 }] },
     { id: 'overlap-three-center', name: 'Центр + два акцента', cells: [{ x: 0.18, y: 0.12, width: 0.64, height: 0.76 }, { x: 0.02, y: 0.52, width: 0.42, height: 0.42 }, { x: 0.56, y: 0.06, width: 0.42, height: 0.42 }] },
-    { id: 'three-overlap', name: 'Три слоя', cells: [{ x: 0.02, y: 0.08, width: 0.62, height: 0.68 }, { x: 0.36, y: 0.04, width: 0.62, height: 0.68 }, { x: 0.2, y: 0.34, width: 0.62, height: 0.62 }],
+    { id: 'three-overlap', name: 'Три слоя', cells: [{ x: 0.02, y: 0.08, width: 0.62, height: 0.68 }, { x: 0.36, y: 0.04, width: 0.62, height: 0.68 }, { x: 0.2, y: 0.34, width: 0.62, height: 0.62 }] },
   ]
   if (count === 4) return [
     { id: 'grid', name: 'Сетка 2 × 2', cells: makeGrid(4, 2) },
