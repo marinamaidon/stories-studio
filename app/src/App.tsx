@@ -44,7 +44,7 @@ function geometryClipPath(shape?: string) {
     hexagon: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)',
     octagon: 'polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%)',
     trapezoid: 'polygon(18% 0, 82% 0, 100% 100%, 0 100%)',
-    capsule: 'inset(0 round 50%)',
+    capsule: 'inset(32% 0 round 999px)',
     arch: 'inset(0 round 50% 50% 0 0)',
     blob: 'polygon(50% 0%, 72% 5%, 90% 20%, 100% 43%, 94% 67%, 78% 88%, 55% 100%, 32% 94%, 10% 78%, 0% 54%, 8% 30%, 27% 10%)',
     flower: 'polygon(50% 0%, 61% 16%, 76% 7%, 80% 25%, 98% 31%, 84% 47%, 100% 60%, 81% 69%, 87% 90%, 65% 83%, 50% 100%, 39% 82%, 17% 92%, 20% 70%, 0% 59%, 16% 43%, 4% 25%, 27% 20%, 34% 3%)',
@@ -69,7 +69,8 @@ function traceCellShape(context: CanvasRenderingContext2D, shape: string | undef
   } else if (shape === 'arch') {
     context.moveTo(0, height); context.lineTo(0, height * .42); context.ellipse(width / 2, height * .42, width / 2, height * .42, 0, Math.PI, 0, true); context.lineTo(width, height); context.closePath()
   } else if (shape === 'capsule') {
-    context.roundRect(0, 0, width, height, Math.min(width, height) / 2)
+    const capsuleHeight = height * 0.36
+    context.roundRect(0, (height - capsuleHeight) / 2, width, capsuleHeight, capsuleHeight / 2)
   } else if (shape === 'blob' || shape === 'flower') {
     const points = shape === 'flower' ? 12 : 10
     const radius = Math.min(width, height) * (shape === 'flower' ? .48 : .46)
