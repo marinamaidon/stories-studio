@@ -379,6 +379,7 @@ export default function App() {
   const userSelectedPhotoId = useRef<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
+  const [layoutCategory, setLayoutCategory] = useState<'grids' | 'overlap' | 'geometry' | 'frames' | 'film' | 'decorative'>('grids')
   const [layoutGap, setLayoutGap] = useState(8)
   const [layoutPadding, setLayoutPadding] = useState(16)
   const [layoutRadius, setLayoutRadius] = useState(0)
@@ -1515,8 +1516,29 @@ export default function App() {
 
                   <strong>Макеты · {story.layers.filter((layer) => layer.type === 'photo').length} / 6 фото</strong>
                   <span>{layoutMessage}</span>
+                  <div className="layout-category-tabs" role="tablist" aria-label="Категории макетов">
+                    {([
+                      ['grids', 'Обычные сетки'],
+                      ['overlap', 'С наложением'],
+                      ['geometry', 'Геометрические рамки'],
+                      ['frames', 'Фотоободки'],
+                      ['film', 'Полароид и плёночные'],
+                      ['decorative', 'Декоративные и тематические'],
+                    ] as const).map(([id, label]) => (
+                      <button key={id} type="button" role="tab" aria-selected={layoutCategory === id} className={layoutCategory === id ? 'layout-category-tab active' : 'layout-category-tab'} onClick={() => setLayoutCategory(id)}>{label}</button>
+                    ))}
+                  </div>
+                  {(() => {
+                    const allLayouts = photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length)
+                    const categoryLayouts = allLayouts.filter((layout) => {
+                      if (layoutCategory === 'overlap') return isOverlapLayout(layout.id)
+                      if (layoutCategory === 'geometry') return layout.id.startsWith('geo-')
+                      if (layoutCategory === 'grids') return !isOverlapLayout(layout.id) && !layout.id.startsWith('geo-')
+                      return false
+                    })
+                    return categoryLayouts.length > 0 ? (
                   <div className="layout-options">
-                    {photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length).map((layout) => (
+                    {categoryLayouts.map((layout) => (
                       <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
                         <span className="layout-preview layout-dynamic">
                           {layout.cells.map((cell, index) => <i key={index} style={{ width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined) }} />)}
@@ -1525,6 +1547,13 @@ export default function App() {
                       </button>
                     ))}
                   </div>
+                    ) : (
+                      <div className="layout-category-empty">
+                        <strong>Категория готовится</strong>
+                        <span>{layoutCategory === 'frames' ? 'Здесь появятся декоративные фотоободки.' : layoutCategory === 'film' ? 'Здесь появятся полароидные карточки, плёнка, прищепки и скотч.' : layoutCategory === 'decorative' ? 'Здесь появятся тематические композиции и декоративные элементы.' : 'Для этого количества фотографий пока нет готовых вариантов.'}</span>
+                      </div>
+                    )
+                  })()}
                   <div className="canvas-format-control">
                     <label htmlFor="canvas-format">Формат холста</label>
                     <select id="canvas-format" value={story.canvas.format} onChange={(event) => changeCanvasFormat(event.target.value as CanvasFormat)}>
