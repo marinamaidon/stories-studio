@@ -3905,7 +3905,7 @@ button { -webkit-tap-highlight-color: transparent; }
   background: transparent;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .22);
 }
-.canvas-photo-frame.layout-polaroid .canvas-photo-viewport { inset: 7px 7px 24px; }
+.canvas-photo-frame.layout-polaroid .canvas-photo-viewport { inset: 0; }
 .canvas-photo-frame.layout-film .canvas-photo-viewport { inset: 0; }
 .canvas-photo-frame.layout-film::before,
 .canvas-photo-frame.layout-film::after {
