@@ -1598,7 +1598,7 @@ export default function App() {
                       {(gridFrameEnabled || story.canvas.background !== FRAME_BACKGROUND || (story.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND)) && (
                         <div className="grid-frame-palette">
                           <span className="grid-frame-palette-title">Цвет поля</span>
-                          {['#ffffff', '#e6e6e6', '#cccccc', '#aaaaaa', '#808080', '#555555', '#000000'].map((color) => (
+                          {['#ffffff', '#fff4cc', '#ffe08a', '#ffc58a', '#f5a3a3', '#e9b5d0', '#c9b8e8', '#a9c8ee', '#a9ddd0', '#808080', '#000000'].map((color) => (
                             <button key={color} type="button" aria-label={`Цвет рамки ${color}`} aria-pressed={gridFrameColor === color} className={gridFrameColor === color ? 'grid-frame-swatch selected' : 'grid-frame-swatch'} style={{ backgroundColor: color }} onClick={() => {
                               setGridFrameColor(color)
                               setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), canvas: { ...current.canvas, background: color }, cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })) }))
