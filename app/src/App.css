@@ -4054,3 +4054,65 @@ button { -webkit-tap-highlight-color: transparent; }
 .canvas-photo-frame.layout-polaroid-clean .canvas-photo-viewport::after {
   content: none;
 }
+
+
+/* Worn instant-print paper: aging stays on the paper border, not behind the card */
+.canvas-photo-frame.layout-polaroid:not(.layout-polaroid-clean)::before,
+.canvas-photo-frame.layout-polaroid-vintage::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  pointer-events: none;
+  opacity: .72;
+  background:
+    linear-gradient(90deg, rgba(113, 104, 88, .20), transparent 3%, transparent 96%, rgba(122, 108, 86, .16)),
+    linear-gradient(180deg, rgba(126, 116, 98, .16), transparent 5%, transparent 84%, rgba(130, 113, 87, .12)),
+    radial-gradient(ellipse at 0% 0%, rgba(111, 101, 83, .25), transparent 13%),
+    radial-gradient(ellipse at 100% 0%, rgba(139, 123, 94, .22), transparent 12%),
+    radial-gradient(ellipse at 0% 100%, rgba(119, 108, 89, .20), transparent 15%),
+    radial-gradient(ellipse at 100% 100%, rgba(110, 99, 82, .22), transparent 14%),
+    repeating-linear-gradient(7deg, rgba(255,255,255,.10) 0 1px, transparent 1px 5px);
+  mix-blend-mode: multiply;
+}
+
+.canvas-photo-frame.layout-polaroid:not(.layout-polaroid-clean)::after,
+.canvas-photo-frame.layout-polaroid-vintage::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  left: 7px;
+  right: 7px;
+  bottom: 0;
+  height: 24px;
+  pointer-events: none;
+  opacity: .58;
+  background:
+    linear-gradient(173deg, transparent 0 28%, rgba(125, 113, 92, .13) 29% 31%, transparent 33%),
+    radial-gradient(ellipse at 13% 70%, rgba(125, 112, 91, .20), transparent 18%),
+    radial-gradient(ellipse at 88% 38%, rgba(144, 126, 99, .16), transparent 21%),
+    linear-gradient(90deg, transparent 8%, rgba(255,255,255,.30) 18%, transparent 31%, transparent 72%, rgba(126,113,91,.10) 88%, transparent);
+  mix-blend-mode: multiply;
+}
+
+.canvas-photo-frame.layout-polaroid-vintage::before {
+  opacity: .95;
+  background:
+    linear-gradient(90deg, rgba(105, 94, 76, .25), transparent 5%, transparent 94%, rgba(105, 94, 76, .22)),
+    linear-gradient(180deg, rgba(105, 94, 76, .22), transparent 7%, transparent 82%, rgba(105, 94, 76, .18)),
+    radial-gradient(ellipse at 0% 0%, rgba(105, 94, 76, .30), transparent 17%),
+    radial-gradient(ellipse at 100% 0%, rgba(139, 119, 88, .27), transparent 16%),
+    radial-gradient(ellipse at 0% 100%, rgba(105, 94, 76, .26), transparent 18%),
+    radial-gradient(ellipse at 100% 100%, rgba(105, 94, 76, .28), transparent 17%),
+    repeating-linear-gradient(11deg, rgba(255,255,255,.12) 0 1px, transparent 1px 4px);
+}
+
+.canvas-photo-frame.layout-polaroid-vintage::after {
+  height: 30px;
+  opacity: .78;
+}
+
+.canvas-photo-frame.layout-polaroid-clean::before,
+.canvas-photo-frame.layout-polaroid-clean::after {
+  content: none;
+}
