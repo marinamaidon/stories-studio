@@ -3284,3 +3284,36 @@ button { -webkit-tap-highlight-color: transparent; }
     background: #b9aa98;
   }
 }
+
+
+/* Mobile home: keep the collage still and clear the install hint area. */
+@media (max-width: 700px) {
+  .home-moodboard {
+    animation: none !important;
+    transition: max-height .48s ease, margin .48s ease, opacity .3s ease, transform .48s ease;
+    overflow: hidden;
+    max-height: 194px;
+    opacity: 1;
+    transform: translateY(0) scale(.88);
+  }
+  .home-moodboard .moodboard-palette,
+  .home-moodboard .moodboard-photo-main,
+  .home-moodboard .moodboard-photo-small,
+  .home-moodboard .moodboard-tape {
+    animation: none !important;
+    transition: none !important;
+  }
+  .home-moodboard:hover .moodboard-palette { transform: rotate(-7deg); }
+  .home-moodboard:hover .moodboard-photo-main { transform: rotate(8deg); }
+  .home-moodboard:hover .moodboard-photo-small { transform: rotate(9deg); }
+  .home-moodboard:hover .moodboard-tape-one { transform: rotate(-13deg); }
+  .home-moodboard:hover .moodboard-tape-two { transform: rotate(24deg); }
+  .home--install-hint .home-moodboard {
+    max-height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    opacity: 0;
+    transform: translateY(-10px) scale(.88);
+    pointer-events: none;
+  }
+}
