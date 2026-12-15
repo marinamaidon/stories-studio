@@ -723,7 +723,8 @@ export default function App() {
     setLayoutPadding(padding)
     setLayoutRadius(radius)
     const photos = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
-    const layout = photoLayouts(photos.length).find((item) => item.id === selectedLayoutId) ?? photoLayouts(photos.length)[0]
+    const availableLayouts = [...photoLayouts(photos.length), ...filmLayoutOptions(photos.length)]
+    const layout = availableLayouts.find((item) => item.id === selectedLayoutId) ?? photoLayouts(photos.length)[0]
     if (!layout || photos.length === 0) return
     setStory((current) => {
       const cells = createSpacedCells(layout, current, gap, padding, radius)
