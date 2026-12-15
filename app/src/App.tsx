@@ -649,7 +649,7 @@ export default function App() {
       height: isGeometry ? 1 : Math.max(0.02, cell.height * (1 - 2 * padY) - gapY),
       shape: ('shape' in cell ? cell.shape : 'rectangle') as CanvasCell['shape'],
       cornerRadius: isGeometry ? 0 : radius,
-      background: (gridFrameEnabled || (current.cells ?? []).some((existingCell) => existingCell.background !== FRAME_BACKGROUND)) && !isGeometry && !isOverlapLayout(layout.id) ? gridFrameColor : FRAME_BACKGROUND,
+      background: (gridFrameEnabled || (current.cells ?? []).some((existingCell) => existingCell.background !== FRAME_BACKGROUND)) && !isOverlapLayout(layout.id) ? gridFrameColor : FRAME_BACKGROUND,
     }))
   }
 
@@ -1580,7 +1580,7 @@ export default function App() {
                       </div>
                     )
                   })()}
-                  {layoutCategory === 'grids' && (
+                  {(layoutCategory === 'grids' || layoutCategory === 'geometry') && (
                     <div className="grid-frame-control">
                       <label className="grid-frame-toggle">
                         <input type="checkbox" checked={gridFrameEnabled || (story.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND)} onChange={(event) => {
