@@ -4187,3 +4187,39 @@ button { -webkit-tap-highlight-color: transparent; }
   content: none !important;
   display: none !important;
 }
+
+
+/* Restore the Polaroid paper as a real overlay above the photo.
+   The viewport stays full-size, so the photograph itself is not resized. */
+.canvas-photo-frame.layout-polaroid::before,
+.canvas-photo-frame.layout-polaroid-tilt::before,
+.canvas-photo-frame.layout-polaroid-vintage::before,
+.canvas-photo-frame.layout-polaroid-clean::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 9px solid var(--instant-paper, #fff);
+  border-bottom-width: 30px;
+  background: transparent;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+.canvas-photo-frame.layout-polaroid-vintage {
+  --instant-paper: #f3eddf;
+}
+.canvas-photo-frame.layout-polaroid-clean::before {
+  border-width: 5px;
+  border-bottom-width: 16px;
+  --instant-paper: #fff;
+}
+.canvas-photo-frame.layout-polaroid::after,
+.canvas-photo-frame.layout-polaroid-tilt::after,
+.canvas-photo-frame.layout-polaroid-vintage::after,
+.canvas-photo-frame.layout-polaroid-clean::after {
+  content: none !important;
+  display: none !important;
+}
