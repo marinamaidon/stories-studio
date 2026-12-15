@@ -1286,11 +1286,12 @@ export default function App() {
                             // В сетке изменяем масштаб фотографии внутри ячейки, не геометрию самой ячейки.
                             layers: current.layers.map((item) => {
                               if (item.id !== layer.id || item.type !== 'photo') return item
-                              if (item.cellId) {
+                              if (item.cellId && !isOverlapLayout(story.layoutId)) {
                                 const scaleX = width / Math.max(1, start.width)
                                 const scaleY = height / Math.max(1, start.height)
                                 return { ...item, zoom: Math.max(0.1, resize.startZoom * Math.max(scaleX, scaleY)) }
                               }
+                              if (item.cellId) return { ...item, frameOverride: { ...start, x, y, width, height } }
                               return { ...item, transform: { ...start, x, y, width, height } }
                             }),
                           }))
