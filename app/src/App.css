@@ -4119,3 +4119,31 @@ button { -webkit-tap-highlight-color: transparent; }
 .canvas-photo-frame.layout-polaroid-clean::after {
   content: none;
 }
+
+
+/* Authentic Polaroid 600 / i-Type print geometry (88 × 107 mm).
+   The exposed image window is 79 × 77 mm, with the characteristic deep lower border. */
+.canvas-photo-frame.layout-polaroid {
+  border: 0 !important;
+  background: #fff;
+}
+.canvas-photo-frame.layout-polaroid-vintage {
+  border: 0 !important;
+  background: #f3eddf;
+}
+.canvas-photo-frame.layout-polaroid-clean {
+  border: 0 !important;
+  background: #fff;
+}
+.canvas-photo-frame.layout-polaroid .canvas-photo-viewport {
+  inset: 4.5% 5.1% 24.1% !important;
+}
+.canvas-photo-frame.layout-polaroid:not(.layout-polaroid-clean)::after,
+.canvas-photo-frame.layout-polaroid-vintage::after {
+  left: 5.1%;
+  right: 5.1%;
+  height: 23.8%;
+}
+.canvas-photo-frame.layout-polaroid-vintage::after {
+  height: 23.8%;
+}
