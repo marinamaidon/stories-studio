@@ -1609,8 +1609,8 @@ export default function App() {
                   <div className="layout-options">
                     {categoryLayouts.map((layout) => (
                       <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
-                        <span className="layout-preview layout-dynamic">
-                          {layout.cells.map((cell, index) => <i key={index} style={'shape' in cell && cell.shape === 'circle' ? { width: '100%', height: '76.47%', left: '0', top: '11.765%', transform: 'none', clipPath: 'circle(50% at 50% 50%)' } : { width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined), boxShadow: undefined }} />)}
+                        <span className="layout-preview layout-dynamic" style={layout.id === 'geo-circle' ? { width: '52px', height: '52px', margin: '8px auto' } : undefined}>
+                          {layout.cells.map((cell, index) => <i key={index} style={'shape' in cell && cell.shape === 'circle' ? { width: '100%', height: '100%', left: '0', top: '0', transform: 'none', clipPath: 'circle(50% at 50% 50%)', boxSizing: 'border-box' } : { width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined), boxShadow: undefined }} />)}
                         </span>
                         <span>{layout.name}</span>
                       </button>
@@ -1639,7 +1639,12 @@ export default function App() {
                           {['#ffffff', '#fff4cc', '#ffe08a', '#ffc58a', '#f5a3a3', '#e9b5d0', '#c9b8e8', '#a9c8ee', '#a9ddd0', '#808080', '#000000'].map((color) => (
                             <button key={color} type="button" aria-label={`Цвет рамки ${color}`} aria-pressed={gridFrameColor === color} className={gridFrameColor === color ? 'grid-frame-swatch selected' : 'grid-frame-swatch'} style={{ backgroundColor: color }} onClick={() => {
                               setGridFrameColor(color)
-                              setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), canvas: { ...current.canvas, background: color }, cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })) }))
+                              setStory((current) => ({
+                                ...current,
+                                updatedAt: new Date().toISOString(),
+                                canvas: { ...current.canvas, background: color },
+                                cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })),
+                              }))
                             }} />
                           ))}
                           <label className="grid-frame-custom"> <span>Свой</span><input aria-label="Выбрать собственный цвет" type="color" value={gridFrameColor} onChange={(event) => {
