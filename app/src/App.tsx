@@ -1516,17 +1516,16 @@ export default function App() {
 
                   <strong>Макеты · {story.layers.filter((layer) => layer.type === 'photo').length} / 6 фото</strong>
                   <span>{layoutMessage}</span>
-                  <div className="layout-category-tabs" role="tablist" aria-label="Категории макетов">
-                    {([
-                      ['grids', 'Обычные сетки'],
-                      ['overlap', 'С наложением'],
-                      ['geometry', 'Геометрические рамки'],
-                      ['frames', 'Фотоободки'],
-                      ['film', 'Полароид и плёночные'],
-                      ['decorative', 'Декоративные и тематические'],
-                    ] as const).map(([id, label]) => (
-                      <button key={id} type="button" role="tab" aria-selected={layoutCategory === id} className={layoutCategory === id ? 'layout-category-tab active' : 'layout-category-tab'} onClick={() => setLayoutCategory(id)}>{label}</button>
-                    ))}
+                  <div className="layout-category-picker">
+                    <label htmlFor="layout-category">Категория</label>
+                    <select id="layout-category" className="layout-category-select" value={layoutCategory} onChange={(event) => setLayoutCategory(event.target.value as typeof layoutCategory)}>
+                      <option value="grids">Обычные сетки</option>
+                      <option value="overlap">С наложением</option>
+                      <option value="geometry">Геометрические рамки</option>
+                      <option value="frames">Фотоободки</option>
+                      <option value="film">Полароид и плёночные</option>
+                      <option value="decorative">Декоративные и тематические</option>
+                    </select>
                   </div>
                   {(() => {
                     const allLayouts = photoLayouts(story.layers.filter((layer) => layer.type === 'photo').length)
