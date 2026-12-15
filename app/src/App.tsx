@@ -43,11 +43,18 @@ function photoLayouts(count: number) {
     { x: 0, y: 0, width: 0.64, height: 1 },
     ...Array.from({ length: small }, (_, i) => ({ x: 0.64, y: i / small, width: 0.36, height: 1 / small })),
   ]
-  if (count === 1) return [{ id: 'full', name: 'На весь холст', cells: [{ x: 0, y: 0, width: 1, height: 1 }] }]
+  if (count === 1) return [
+    { id: 'full', name: 'На весь холст', cells: [{ x: 0, y: 0, width: 1, height: 1 }] },
+    { id: 'single-card', name: 'Фото-карточка', cells: [{ x: 0.12, y: 0.12, width: 0.76, height: 0.76 }] },
+    { id: 'single-offset', name: 'Со смещением', cells: [{ x: 0.18, y: 0.08, width: 0.72, height: 0.84 }] },
+  ]
   if (count === 2) return [
     { id: 'columns', name: 'Две колонки', cells: makeGrid(2, 2) },
     { id: 'rows', name: 'Два ряда', cells: makeGrid(2, 1) },
     { id: 'feature', name: 'Большое + малое', cells: [{ x: 0, y: 0, width: 0.65, height: 1 }, { x: 0.65, y: 0.25, width: 0.35, height: 0.5 }] },
+    { id: 'overlap-diagonal', name: 'Наложение', cells: [{ x: 0.04, y: 0.08, width: 0.72, height: 0.72 }, { x: 0.28, y: 0.30, width: 0.68, height: 0.62 }] },
+    { id: 'overlap-vertical', name: 'Слои по диагонали', cells: [{ x: 0.12, y: 0.04, width: 0.76, height: 0.62 }, { x: 0.22, y: 0.36, width: 0.70, height: 0.58 }] },
+    { id: 'overlap-side', name: 'Смещение', cells: [{ x: 0.03, y: 0.18, width: 0.68, height: 0.68 }, { x: 0.34, y: 0.08, width: 0.62, height: 0.76 }] },
   ]
   if (count === 3) return [
     { id: 'feature', name: 'Большое + два', cells: feature(2) },
