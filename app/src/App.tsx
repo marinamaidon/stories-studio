@@ -1609,8 +1609,8 @@ export default function App() {
                   <div className="layout-options">
                     {categoryLayouts.map((layout) => (
                       <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
-                        <span className="layout-preview layout-dynamic" style={layout.id === 'geo-circle' ? { width: '52px', height: '52px', margin: '8px auto' } : undefined}>
-                          {layout.cells.map((cell, index) => <i key={index} style={'shape' in cell && cell.shape === 'circle' ? { width: '100%', height: '100%', left: '0', top: '0', transform: 'none', clipPath: 'circle(50% at 50% 50%)', boxSizing: 'border-box' } : { width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined), boxShadow: undefined }} />)}
+                        <span className="layout-preview layout-dynamic" style={layout.id.startsWith('geo-') && ['geo-circle', 'geo-oval'].includes(layout.id) ? { width: '52px', height: '52px', margin: '8px auto' } : undefined}>
+                          {layout.cells.map((cell, index) => <i key={index} style={'shape' in cell && cell.shape === 'circle' ? { width: '100%', height: '100%', left: '0', top: '0', transform: 'none', clipPath: 'circle(50% at 50% 50%)', boxSizing: 'border-box' } : 'shape' in cell && cell.shape === 'ellipse' ? { width: '90%', height: '58%', left: '5%', top: '21%', clipPath: 'ellipse(50% 50% at 50% 50%)', boxSizing: 'border-box' } : { width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined), boxShadow: undefined }} />)}
                         </span>
                         <span>{layout.name}</span>
                       </button>
