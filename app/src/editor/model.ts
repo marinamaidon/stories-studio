@@ -24,7 +24,7 @@ export interface CanvasCell {
   y: number
   width: number
   height: number
-  shape: 'rectangle' | 'ellipse'
+  shape: 'rectangle' | 'ellipse' | 'diamond' | 'hexagon' | 'octagon' | 'blob' | 'flower' | 'trapezoid' | 'capsule' | 'arch'
   cornerRadius: number
   background: string
 }
