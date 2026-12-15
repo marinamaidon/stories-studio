@@ -397,25 +397,29 @@ export default function App() {
   const resizeState = useRef<{ layerId: string; corner: 'nw' | 'ne' | 'sw' | 'se'; pointerX: number; pointerY: number; start: PhotoLayer['transform']; startZoom: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const pendingPhotoPatches = useRef(new Map<string, Partial<PhotoLayer>>())
   const photoUpdateFrame = useRef<number | null>(null)
+  function flushPhotoLayerPatches() {
+    if (photoUpdateFrame.current !== null) {
+      window.cancelAnimationFrame(photoUpdateFrame.current)
+      photoUpdateFrame.current = null
+    }
+    const patches = Array.from(pendingPhotoPatches.current.entries())
+    pendingPhotoPatches.current.clear()
+    if (patches.length === 0) return
+    setStory((current) => ({
+      ...current,
+      updatedAt: new Date().toISOString(),
+      layers: current.layers.map((item) => {
+        if (item.type !== 'photo') return item
+        const patchForLayer = patches.find(([id]) => id === item.id)?.[1]
+        return patchForLayer ? { ...item, ...patchForLayer } : item
+      }),
+    }))
+  }
   function schedulePhotoLayerPatch(layerId: string, patch: Partial<PhotoLayer>) {
     const pending = pendingPhotoPatches.current
     pending.set(layerId, { ...pending.get(layerId), ...patch })
     if (photoUpdateFrame.current !== null) return
-    photoUpdateFrame.current = window.requestAnimationFrame(() => {
-      photoUpdateFrame.current = null
-      const patches = Array.from(pending.entries())
-      pending.clear()
-      if (patches.length === 0) return
-      setStory((current) => ({
-        ...current,
-        updatedAt: new Date().toISOString(),
-        layers: current.layers.map((item) => {
-          if (item.type !== 'photo') return item
-          const patchForLayer = patches.find(([id]) => id === item.id)?.[1]
-          return patchForLayer ? { ...item, ...patchForLayer } : item
-        }),
-      }))
-    })
+    photoUpdateFrame.current = window.requestAnimationFrame(flushPhotoLayerPatches)
   }
   useEffect(() => () => {
     if (photoUpdateFrame.current !== null) window.cancelAnimationFrame(photoUpdateFrame.current)
@@ -1270,6 +1274,7 @@ export default function App() {
                       }
                     }}
                     onPointerUp={(event) => {
+                      flushPhotoLayerPatches()
                       activePointers.current.delete(event.pointerId)
                       if (pinchState.current?.pointerIds.includes(event.pointerId)) pinchState.current = null
                       const drag = dragState.current
@@ -1302,6 +1307,7 @@ export default function App() {
                       dragState.current = null
                     }}
                     onPointerCancel={(event) => {
+                      flushPhotoLayerPatches()
                       activePointers.current.delete(event.pointerId)
                       pinchState.current = null
                       dragState.current = null
