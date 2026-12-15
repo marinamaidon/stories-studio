@@ -2619,12 +2619,22 @@ button { -webkit-tap-highlight-color: transparent; }
 
 
 .layout-controls-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-end;
+  justify-content: stretch;
   gap: 10px;
   width: 100%;
+  min-width: 0;
   margin-top: 9px;
-  align-items: end;
+}
+.layout-controls-row > .layout-category-picker,
+.layout-controls-row > .canvas-format-control {
+  display: flex;
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
 }
 .layout-category-picker,
 .canvas-format-control {
