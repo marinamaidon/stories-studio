@@ -145,6 +145,7 @@ const storyCanvas: CanvasSettings = {
 export default function App() {
   const fileInput = useRef<HTMLInputElement>(null)
   const draftSessionRef = useRef(0)
+  const freshProjectStartedRef = useRef(false)
   const lastSavedStoryUpdatedAtRef = useRef<string | null>(null)
   const [editorOpen, setEditorOpen] = useState(() => window.location.pathname === '/create' || window.location.pathname === '/create/')
   const [installHint, setInstallHint] = useState<string | null>(null)
@@ -299,7 +300,7 @@ export default function App() {
       return Promise.all([loadDraft(), listProjects()])
     }).then(([draft, projects]) => {
       if (cancelled || session !== draftSessionRef.current) return
-      setDraftCandidate(draft)
+      setDraftCandidate(freshProjectStartedRef.current ? null : draft)
       setSavedProjects(projects)
       setStorageReady(true)
     }).catch((error: unknown) => {
@@ -331,6 +332,15 @@ export default function App() {
 
   function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
+    // Загрузка с главной означает создание нового проекта, а не восстановление старого черновика.
+    if (!editorOpen && files.length > 0) {
+      freshProjectStartedRef.current = true
+      setDraftCandidate(null)
+      void clearDraft().catch((error) => {
+        console.error('Не удалось очистить предыдущий черновик:', error)
+        setStorageError('Не удалось завершить предыдущий черновик.')
+      })
+    }
     const selectedPhoto = story.layers.find((layer): layer is PhotoLayer => layer.id === selectedLayerId && layer.type === 'photo')
     if (photoUploadMode.current === 'replace' && selectedPhoto && files.length === 1) {
       const { id: assetId } = registerPhotoAsset(files[0])
