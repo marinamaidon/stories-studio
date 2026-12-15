@@ -1219,6 +1219,7 @@ export default function App() {
                       })()}
                     />
                     </div>
+                    {layer.locked && <div className="canvas-photo-lock" aria-label="Слой заблокирован" title="Слой заблокирован"><EditorIcon name="lock" size={30} /></div>}
 
                     {selectedLayerId === layer.id && !layer.locked && (['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
                       <button
@@ -1463,7 +1464,7 @@ export default function App() {
               )}
               {activeTool === 'Текст' && <div><strong>Текст</strong><span>Добавление текстовых объектов появится на следующем этапе.</span></div>}
               {activeTool === 'Слои' && (
-                <div>
+                <div className="layers-panel-list">
                   <strong>Слои · {story.layers.length}</strong>
                   {story.layers.length === 0
                     ? <span>Пока нет объектов на холсте.</span>
