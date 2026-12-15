@@ -3922,3 +3922,29 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .canvas-photo-frame.layout-film::before { top: -10px; }
 .canvas-photo-frame.layout-film::after { bottom: -10px; }
+
+/* Instant-film styling */
+.canvas-photo-frame.layout-polaroid .canvas-photo {
+  filter: sepia(.20) saturate(.78) contrast(.96) brightness(1.035);
+}
+.canvas-photo-frame.layout-polaroid .canvas-photo-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 18% 16%, rgba(255, 239, 190, .22), transparent 58%),
+    linear-gradient(135deg, rgba(164, 116, 67, .08), transparent 48%, rgba(255, 247, 220, .12));
+  mix-blend-mode: soft-light;
+}
+.canvas-photo-frame.layout-film .canvas-photo {
+  filter: sepia(.13) saturate(.86) contrast(1.04) brightness(.98);
+}
+.canvas-photo-frame.layout-film .canvas-photo-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 224, 169, .10), transparent 24%, transparent 76%, rgba(35, 18, 8, .10));
+  mix-blend-mode: soft-light;
+}
