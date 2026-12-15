@@ -1382,7 +1382,7 @@ export default function App() {
   }
 
   return (
-    <main className="home">
+    <main className={`home${installHint && !installHintDismissed ? " home--install-hint" : ""}`}>
       {storageError && <div className="storage-error" role="status">{storageError}<button type="button" onClick={() => setStorageError(null)} aria-label="Закрыть сообщение">×</button></div>}
       <header className="topbar">
         <a className="brand" href="./" aria-label="Stories Studio">
