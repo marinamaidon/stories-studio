@@ -118,6 +118,14 @@ function photoLayouts(count: number) {
     { id: 'geo-flower', name: 'Цветок', cells: [{ x: 0.14, y: 0.16, width: 0.72, height: 0.68, shape: 'flower' }] },
     { id: 'geo-trapezoid', name: 'Трапеция', cells: [{ x: 0.12, y: 0.16, width: 0.76, height: 0.68, shape: 'trapezoid' }] },
     { id: 'geo-capsule', name: 'Капсула', cells: [{ x: 0.08, y: 0.32, width: 0.84, height: 0.36, shape: 'capsule' }] },
+    { id: 'frame-ivory', name: 'Молочная', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#f5eee2', borderWidth: 18 }] },
+    { id: 'frame-white', name: 'Белая тонкая', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#ffffff', borderWidth: 10 }] },
+    { id: 'frame-black', name: 'Графитовая', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#292725', borderWidth: 16 }] },
+    { id: 'frame-sand', name: 'Песочная', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#c9ad8d', borderWidth: 24 }] },
+    { id: 'frame-terracotta', name: 'Терракотовая', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#b8755d', borderWidth: 18 }] },
+    { id: 'frame-sage', name: 'Шалфейная', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#8b9880', borderWidth: 18 }] },
+    { id: 'frame-plum', name: 'Сливовая', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#77616f', borderWidth: 20 }] },
+    { id: 'frame-bold', name: 'Широкая белая', cells: [{ x: 0.06, y: 0.06, width: 0.88, height: 0.88, borderColor: '#ffffff', borderWidth: 38 }] },
   ]
   if (count === 2) return [
     { id: 'columns', name: 'Две колонки', cells: makeGrid(2, 2) },
@@ -648,6 +656,8 @@ export default function App() {
       shape: ('shape' in cell ? cell.shape : 'rectangle') as CanvasCell['shape'],
       cornerRadius: isGeometry ? 0 : radius,
       background: FRAME_BACKGROUND,
+      borderColor: 'borderColor' in cell ? cell.borderColor : undefined,
+      borderWidth: 'borderWidth' in cell ? cell.borderWidth : undefined,
     }))
   }
 
@@ -930,6 +940,18 @@ export default function App() {
         context.rotate(((layer.imageRotation ?? 0) * Math.PI) / 180)
         context.drawImage(image, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight)
         context.restore()
+        if (linkedCell?.borderColor && linkedCell.borderWidth) {
+          context.save()
+          context.translate(centerX, centerY)
+          context.rotate((frame.rotation * Math.PI) / 180)
+          const inset = linkedCell.borderWidth / 2
+          traceCellShape(context, linkedCell.shape, width - linkedCell.borderWidth, height - linkedCell.borderWidth)
+          context.translate(-width / 2 + inset, -height / 2 + inset)
+          context.lineWidth = linkedCell.borderWidth
+          context.strokeStyle = linkedCell.borderColor
+          context.stroke()
+          context.restore()
+        }
       }
 
       const blob = await new Promise<Blob>((resolve, reject) => {
@@ -1288,7 +1310,7 @@ export default function App() {
                       setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, zoom, panX, panY } : item) }))
                     }}
                   >
-                    <div className="canvas-photo-viewport" style={{ background: isOverlapLayout(story.layoutId) ? 'transparent' : FRAME_BACKGROUND, ...(linkedCell ? { borderRadius: `${linkedCell.cornerRadius}px`, clipPath: geometryClipPath(linkedCell.shape) } : {}) }}>
+                    <div className="canvas-photo-viewport" style={{ background: isOverlapLayout(story.layoutId) ? 'transparent' : FRAME_BACKGROUND, ...(linkedCell ? { borderRadius: `${linkedCell.cornerRadius}px`, clipPath: geometryClipPath(linkedCell.shape), boxShadow: linkedCell.borderColor && linkedCell.borderWidth ? `inset 0 0 0 ${linkedCell.borderWidth * frameTransform.width / story.canvas.width}px ${linkedCell.borderColor}` : undefined } : {}) }}>
                     <img
                       className="canvas-photo"
                       src={url}
@@ -1558,7 +1580,8 @@ export default function App() {
                     const categoryLayouts = allLayouts.filter((layout) => {
                       if (layoutCategory === 'overlap') return isOverlapLayout(layout.id)
                       if (layoutCategory === 'geometry') return layout.id.startsWith('geo-')
-                      if (layoutCategory === 'grids') return !isOverlapLayout(layout.id) && !layout.id.startsWith('geo-')
+                      if (layoutCategory === 'frames') return layout.id.startsWith('frame-')
+                      if (layoutCategory === 'grids') return !isOverlapLayout(layout.id) && !layout.id.startsWith('geo-') && !layout.id.startsWith('frame-')
                       return false
                     })
                     return categoryLayouts.length > 0 ? (
@@ -1566,7 +1589,7 @@ export default function App() {
                     {categoryLayouts.map((layout) => (
                       <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
                         <span className="layout-preview layout-dynamic">
-                          {layout.cells.map((cell, index) => <i key={index} style={{ width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined) }} />)}
+                          {layout.cells.map((cell, index) => <i key={index} style={{ width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined), boxShadow: 'borderColor' in cell && cell.borderColor ? 'inset 0 0 0 ' + Math.max(1, ((cell.borderWidth ?? 10) / 1080) * 52) + 'px ' + cell.borderColor : undefined }} />)}
                         </span>
                         <span>{layout.name}</span>
                       </button>
