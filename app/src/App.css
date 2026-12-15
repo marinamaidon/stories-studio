@@ -3853,3 +3853,41 @@ button { -webkit-tap-highlight-color: transparent; }
   display: block;
   flex: 0 0 22px;
 }
+
+
+/* Make the frame palette reliably usable with touch on iOS. */
+@media (max-width: 700px) {
+  .tool-panel.mobile-panel-open {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+  }
+  .grid-frame-control {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  .grid-frame-palette {
+    display: flex !important;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: scroll !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+    scrollbar-width: auto;
+    padding: 8px 5px 10px;
+  }
+  .grid-frame-palette > * {
+    flex-shrink: 0 !important;
+  }
+  .grid-frame-swatch {
+    min-width: 24px;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    touch-action: manipulation;
+  }
+}
