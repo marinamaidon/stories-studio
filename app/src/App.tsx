@@ -1222,10 +1222,10 @@ export default function App() {
                     width: `${cell.width * 100}%`,
                     height: `${cell.height * 100}%`,
                     boxSizing: 'border-box',
-                    border: '1px solid #b9aa98',
+                    border: story.layoutId?.startsWith('polaroid-') || story.layoutId?.startsWith('film-') ? 'none' : '1px solid #b9aa98',
                     borderRadius: `${cell.cornerRadius}px`,
                     clipPath: geometryClipPath(cell.shape),
-                    background: '#b9aa98',
+                    background: story.layoutId?.startsWith('polaroid-') || story.layoutId?.startsWith('film-') ? 'transparent' : '#b9aa98',
                     pointerEvents: 'none',
                   }}
                 />
