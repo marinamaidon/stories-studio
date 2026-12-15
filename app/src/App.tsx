@@ -1610,7 +1610,7 @@ export default function App() {
                     {categoryLayouts.map((layout) => (
                       <button type="button" aria-pressed={selectedLayoutId === layout.id} className={selectedLayoutId === layout.id ? "layout-option selected" : "layout-option"} key={layout.id} onClick={() => applyPhotoLayout(layout.id)}>
                         <span className="layout-preview layout-dynamic">
-                          {layout.cells.map((cell, index) => <i key={index} style={'shape' in cell && cell.shape === 'circle' ? { width: (cell.width * 100) + '%', height: 'auto', aspectRatio: '1 / 1', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', clipPath: geometryClipPath(cell.shape) } : { width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined), boxShadow: undefined }} />)}
+                          {layout.cells.map((cell, index) => <i key={index} style={'shape' in cell && cell.shape === 'circle' ? { width: '100%', height: '76.47%', left: '0', top: '11.765%', transform: 'none', clipPath: 'circle(50% at 50% 50%)' } : { width: (cell.width * 100) + '%', height: (cell.height * 100) + '%', left: (cell.x * 100) + '%', top: (cell.y * 100) + '%', clipPath: geometryClipPath('shape' in cell ? cell.shape : undefined), boxShadow: undefined }} />)}
                         </span>
                         <span>{layout.name}</span>
                       </button>
