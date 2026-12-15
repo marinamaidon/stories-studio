@@ -1233,8 +1233,12 @@ export default function App() {
                       } else {
                         const deltaX = (event.clientX - drag.pointerX) / drag.frameWidth * frameTransform.width
                         const deltaY = (event.clientY - drag.pointerY) / drag.frameHeight * frameTransform.height
-                        const panX = Math.max(-drag.maxPanX, Math.min(drag.maxPanX, drag.startPanX + deltaX))
-                        const panY = Math.max(-drag.maxPanY, Math.min(drag.maxPanY, drag.startPanY + deltaY))
+                        drag.pointerX = event.clientX
+                        drag.pointerY = event.clientY
+                        drag.startPanX = Math.max(-drag.maxPanX, Math.min(drag.maxPanX, drag.startPanX + deltaX))
+                        drag.startPanY = Math.max(-drag.maxPanY, Math.min(drag.maxPanY, drag.startPanY + deltaY))
+                        const panX = drag.startPanX
+                        const panY = drag.startPanY
                         setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'photo' ? { ...item, panX, panY } : item) }))
                       }
                     }}
@@ -1278,7 +1282,8 @@ export default function App() {
                     onWheel={(event) => {
                       if (layer.locked) return
                       const currentZoom = layer.zoom ?? 1
-                      const zoom = currentZoom * Math.exp(-event.deltaY * 0.00065)
+                      event.preventDefault()
+                      const zoom = Math.max(0.25, Math.min(8, currentZoom * Math.exp(-event.deltaY * 0.00035)))
                       const bounds = event.currentTarget.getBoundingClientRect()
                       const cursorX = (event.clientX - bounds.left - bounds.width / 2) / bounds.width * frameTransform.width
                       const cursorY = (event.clientY - bounds.top - bounds.height / 2) / bounds.height * frameTransform.height
