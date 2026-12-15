@@ -665,7 +665,7 @@ export default function App() {
       }
     })
     setSelectedLayoutId(layout.id)
-    setLayoutMessage('Применён макет «' + layout.name + '». Фотографии остаются отдельными слоями.')
+    setLayoutMessage('Применён макет «' + layout.name + '».')
   }
 
   function removeSelectedPhoto() {
@@ -1437,11 +1437,13 @@ export default function App() {
                         <button className="layer-name" onClick={() => { setSelectedLayerId(layer.id); userSelectedPhotoId.current = layer.type === 'photo' ? layer.id : null }} type="button">
                           {layer.name}{layer.locked ? ' · 🔒' : ''}
                         </button>
-                        <button className="layer-control" type="button" aria-label={layer.visible ? 'Скрыть слой' : 'Показать слой'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, visible: !item.visible } : item) }))}>{<EditorIcon name={layer.visible ? 'eye' : 'eye-off'} size={16} />}</button>
-                        <button className="layer-control" type="button" aria-label="Переместить слой выше" title="Выше" disabled={index === story.layers.length - 1} onClick={() => moveLayer(layer.id, 'up')}><EditorIcon name="chevron-up" size={16} /></button>
-                        <button className="layer-control" type="button" aria-label="Переместить слой ниже" title="Ниже" disabled={index === 0} onClick={() => moveLayer(layer.id, 'down')}><EditorIcon name="chevron-down" size={16} /></button>
-                        <button className="layer-control" type="button" aria-label={layer.locked ? 'Разблокировать слой' : 'Заблокировать слой'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, locked: !item.locked } : item) }))}>{<EditorIcon name={layer.locked ? 'lock' : 'unlock'} size={16} />}</button>
-                        <button className="layer-control delete" type="button" aria-label="Удалить слой" onClick={() => { if (layer.type === 'photo') setPendingPhotoDeleteId(layer.id); else { setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((item) => item.id !== layer.id) })); if (selectedLayerId === layer.id) setSelectedLayerId(null) } }}><EditorIcon name="trash" size={16} /></button>
+                        <div className="layer-actions">
+                          <button className="layer-control" type="button" aria-label={layer.visible ? 'Скрыть слой' : 'Показать слой'} title={layer.visible ? 'Скрыть' : 'Показать'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, visible: !item.visible } : item) }))}>{<EditorIcon name={layer.visible ? 'eye' : 'eye-off'} size={16} />}</button>
+                          <button className="layer-control" type="button" aria-label="Переместить слой выше" title="Выше" disabled={index === story.layers.length - 1} onClick={() => moveLayer(layer.id, 'up')}><EditorIcon name="chevron-up" size={16} /></button>
+                          <button className="layer-control" type="button" aria-label="Переместить слой ниже" title="Ниже" disabled={index === 0} onClick={() => moveLayer(layer.id, 'down')}><EditorIcon name="chevron-down" size={16} /></button>
+                          <button className="layer-control" type="button" aria-label={layer.locked ? 'Разблокировать слой' : 'Заблокировать слой'} title={layer.locked ? 'Разблокировать' : 'Заблокировать'} onClick={() => setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id ? { ...item, locked: !item.locked } : item) }))}>{<EditorIcon name={layer.locked ? 'lock' : 'unlock'} size={16} />}</button>
+                          <button className="layer-control delete" type="button" aria-label="Удалить слой" title="Удалить" onClick={() => { if (layer.type === 'photo') setPendingPhotoDeleteId(layer.id); else { setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((item) => item.id !== layer.id) })); if (selectedLayerId === layer.id) setSelectedLayerId(null) } }}><EditorIcon name="trash" size={16} /></button>
+                        </div>
                       </div>
                     ))}
                 </div>
