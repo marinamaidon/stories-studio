@@ -632,19 +632,20 @@ export default function App() {
   }
 
   function createSpacedCells(layout: ReturnType<typeof photoLayouts>[number], current: StoryDocument, gap: number, padding: number, radius: number) {
-    const padX = padding / current.canvas.width
-    const padY = padding / current.canvas.height
-    const gapX = gap / current.canvas.width
-    const gapY = gap / current.canvas.height
+    const isGeometry = layout.id.startsWith('geo-')
+    const padX = isGeometry ? 0 : padding / current.canvas.width
+    const padY = isGeometry ? 0 : padding / current.canvas.height
+    const gapX = isGeometry ? 0 : gap / current.canvas.width
+    const gapY = isGeometry ? 0 : gap / current.canvas.height
     return layout.cells.map((cell, index) => ({
       id: createId(),
       name: `Ячейка ${index + 1}`,
-      x: padX + cell.x * (1 - 2 * padX) + gapX / 2,
-      y: padY + cell.y * (1 - 2 * padY) + gapY / 2,
-      width: Math.max(0.02, cell.width * (1 - 2 * padX) - gapX),
-      height: Math.max(0.02, cell.height * (1 - 2 * padY) - gapY),
+      x: isGeometry ? 0 : padX + cell.x * (1 - 2 * padX) + gapX / 2,
+      y: isGeometry ? 0 : padY + cell.y * (1 - 2 * padY) + gapY / 2,
+      width: isGeometry ? 1 : Math.max(0.02, cell.width * (1 - 2 * padX) - gapX),
+      height: isGeometry ? 1 : Math.max(0.02, cell.height * (1 - 2 * padY) - gapY),
       shape: ('shape' in cell ? cell.shape : 'rectangle') as CanvasCell['shape'],
-      cornerRadius: radius,
+      cornerRadius: isGeometry ? 0 : radius,
       background: FRAME_BACKGROUND,
     }))
   }
@@ -1600,7 +1601,7 @@ export default function App() {
                       </div>
                     )
                   })()}
-                  {story.layers.some((layer) => layer.type === 'photo') && (
+                  {!story.layoutId?.startsWith('geo-') && story.layers.some((layer) => layer.type === 'photo') && (
                     <div className="layout-spacing-controls">
                       <label>Расстояние <strong>{layoutGap} px</strong><input type="range" min="0" max="48" step="2" value={layoutGap} onChange={(event) => updateLayoutSpacing(Number(event.target.value), layoutPadding, layoutRadius)} /></label>
                       <label>Внешние отступы <strong>{layoutPadding} px</strong><input type="range" min="0" max="80" step="4" value={layoutPadding} onChange={(event) => updateLayoutSpacing(layoutGap, Number(event.target.value), layoutRadius)} /></label>
