@@ -429,7 +429,7 @@ export default function App() {
   const userSelectedPhotoId = useRef<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
-  const [layoutCategory, setLayoutCategory] = useState<'grids' | 'overlap' | 'geometry' | 'film' | 'decorative'>('grids')
+  const [layoutCategory, setLayoutCategory] = useState<'grids' | 'overlap' | 'geometry' | 'decorative'>('grids')
   const [layoutGap, setLayoutGap] = useState(8)
   const [layoutPadding, setLayoutPadding] = useState(16)
   const [layoutRadius, setLayoutRadius] = useState(0)
@@ -1672,7 +1672,6 @@ export default function App() {
                       <option value="grids">Обычные сетки</option>
                       <option value="overlap">С наложением</option>
                       <option value="geometry">Геометрические рамки</option>
-                      <option value="film">Полароид и плёночные</option>
                       <option value="decorative">Декоративные и тематические</option>
                     </select>
                   </div>
@@ -1681,7 +1680,6 @@ export default function App() {
                     const categoryLayouts = [...allLayouts, ...filmLayoutOptions(story.layers.filter((layer) => layer.type === 'photo').length, story.canvas.width, story.canvas.height)].filter((layout) => {
                       if (layoutCategory === 'overlap') return isOverlapLayout(layout.id)
                       if (layoutCategory === 'geometry') return layout.id.startsWith('geo-')
-                      if (layoutCategory === 'film') return layout.id.startsWith('polaroid-') || layout.id.startsWith('film-')
                       if (layoutCategory === 'grids') return !isOverlapLayout(layout.id) && !layout.id.startsWith('geo-') && !layout.id.startsWith('polaroid-') && !layout.id.startsWith('film-')
                       return false
                     })
@@ -1699,7 +1697,7 @@ export default function App() {
                     ) : (
                       <div className="layout-category-empty">
                         <strong>Категория готовится</strong>
-                        <span>{layoutCategory === 'film' ? 'Здесь появятся полароидные карточки, плёнка, прищепки и скотч.' : layoutCategory === 'decorative' ? 'Здесь появятся тематические композиции и декоративные элементы.' : 'Для этого количества фотографий пока нет готовых вариантов.'}</span>
+                        <span>{layoutCategory === 'decorative' ? 'Здесь появятся тематические композиции и декоративные элементы.' : 'Для этого количества фотографий пока нет готовых вариантов.'}</span>
                       </div>
                     )
                   })()}
