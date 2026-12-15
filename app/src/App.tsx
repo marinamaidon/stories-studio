@@ -91,7 +91,9 @@ function isOverlapLayout(layoutId?: string) {
   return Boolean(layoutId && (layoutId.startsWith('overlap-') || layoutId === 'three-overlap'))
 }
 
-function photoLayouts(count: number) {
+type PhotoLayoutOption = { id: string; name: string; cells: Array<{ x: number; y: number; width: number; height: number; shape?: string }> }
+
+function photoLayouts(count: number): PhotoLayoutOption[] {
   const feature = (small: number) => [
     { x: 0, y: 0, width: 2 / 3, height: 2 / 3 },
     { x: 2 / 3, y: 0, width: 1 / 3, height: 1 / 3 },
@@ -173,7 +175,7 @@ function photoLayouts(count: number) {
 }
 
 
-function filmLayoutOptions(count: number): ReturnType<typeof photoLayouts> {
+function filmLayoutOptions(count: number): PhotoLayoutOption[] {
   const horizontal = Array.from({ length: count }, (_, index) => ({
     x: index / count, y: 0.14, width: 1 / count, height: 0.72,
   }))
