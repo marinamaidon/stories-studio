@@ -1086,8 +1086,8 @@ export default function App() {
           const letterSpacing = layer.letterSpacing ?? 0
           const measure = (value: string) => context.measureText(value).width + Math.max(0, value.length - 1) * letterSpacing
           const lines: string[] = []
-          for (const paragraph of layer.text.split('\\n')) {
-            const words = paragraph.split(/\\s+/)
+          for (const paragraph of layer.text.split('\n')) {
+            const words = paragraph.split(/\s+/)
             let line = ''
             for (const word of words) {
               const candidate = line ? line + ' ' + word : word
@@ -1685,7 +1685,7 @@ export default function App() {
                     lineHeight: layer.lineHeight,
                     letterSpacing: `${layer.letterSpacing / story.canvas.width * 100}cqw`,
                     backgroundColor: layer.background ? colorWithOpacity(layer.background, layer.backgroundOpacity ?? 1) : 'transparent',
-                    padding: `${(layer.padding ?? 8) / story.canvas.width * 100}cqw`,
+                    padding: `${(layer.background ? (layer.padding ?? 8) : 0) / story.canvas.width * 100}cqw`,
                     WebkitTextStroke: (layer.strokeWidth ?? 0) > 0 ? `${layer.strokeWidth! / story.canvas.width * 100}cqw ${layer.strokeColor || '#ffffff'}` : undefined,
                     textShadow: (layer.shadowBlur ?? 0) > 0 ? `${(layer.shadowX ?? 0) / story.canvas.width * 100}cqw ${(layer.shadowY ?? 0) / story.canvas.width * 100}cqw ${(layer.shadowBlur ?? 0) / story.canvas.width * 100}cqw ${layer.shadowColor || '#000000'}` : undefined,
                   }}
