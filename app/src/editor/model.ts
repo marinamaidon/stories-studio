@@ -72,6 +72,17 @@ export interface TextLayer extends BaseLayer {
   lineHeight: number
   letterSpacing: number
   background: string | null
+  backgroundOpacity?: number
+  padding?: number
+  fontWeight?: number
+  italic?: boolean
+  underline?: boolean
+  strokeColor?: string
+  strokeWidth?: number
+  shadowColor?: string
+  shadowBlur?: number
+  shadowX?: number
+  shadowY?: number
 }
 
 export interface StickerLayer extends BaseLayer {
