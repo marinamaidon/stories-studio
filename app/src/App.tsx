@@ -4,7 +4,7 @@ import Canvas from './editor/Canvas'
 import { createEmptyStoryDocument, createId, FRAME_BACKGROUND } from './editor/model'
 import { getPhotoAssetUrl, registerPhotoAsset, restorePhotoAssets, waitForPhotoAssets } from './editor/photoAssets'
 import { clearDraft, clearLegacyProjectsOnce, deleteProject, listProjects, loadDraft, loadProject, saveDraft, saveProject as persistProject } from './editor/projectStorage'
-import type { CanvasCell, CanvasFormat, CanvasSettings, PhotoLayer, StoryDocument } from './editor/model'
+import type { CanvasCell, CanvasFormat, CanvasSettings, PhotoLayer, StoryDocument, TextLayer } from './editor/model'
 import './App.css'
 
 const tools = ['Макеты', 'Фото', 'Текст', 'Слои', 'Фон']
@@ -426,6 +426,8 @@ export default function App() {
   }, [mobilePanelOpen, activeTool, story.layers.length, story.cells?.length])
   const gridDragState = useRef<{ boundary: GridBoundary; firstIds: string[]; secondIds: string[]; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
+  const selectedTextLayer = story.layers.find((layer): layer is TextLayer => layer.id === selectedLayerId && layer.type === 'text')
+  const textDragState = useRef<{ layerId: string; mode: 'move' | 'resize'; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number; transform: TextLayer['transform'] } | null>(null)
   const userSelectedPhotoId = useRef<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
@@ -965,6 +967,62 @@ export default function App() {
     })
   }
 
+
+  function addTextLayer() {
+    const id = createId()
+    const layer: TextLayer = {
+      id,
+      type: 'text',
+      name: 'Новый текст',
+      text: 'Твой текст',
+      fontFamily: 'Manrope',
+      fontSize: 76,
+      color: '#292521',
+      align: 'center',
+      lineHeight: 1.2,
+      letterSpacing: 0,
+      background: null,
+      backgroundOpacity: 1,
+      padding: 12,
+      fontWeight: 600,
+      visible: true,
+      locked: false,
+      transform: {
+        x: story.canvas.width * 0.1,
+        y: story.canvas.height * 0.38,
+        width: story.canvas.width * 0.8,
+        height: story.canvas.height * 0.24,
+        rotation: 0,
+        opacity: 1,
+      },
+    }
+    setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: [...current.layers, layer] }))
+    setSelectedLayerId(id)
+    setActiveTool('Текст')
+    setMobilePanelOpen(true)
+  }
+
+  function updateSelectedText(patch: Partial<TextLayer>) {
+    if (!selectedTextLayer) return
+    setStory((current) => ({
+      ...current,
+      updatedAt: new Date().toISOString(),
+      layers: current.layers.map((layer) => layer.id === selectedTextLayer.id && layer.type === 'text' ? { ...layer, ...patch } : layer),
+    }))
+  }
+
+  function duplicateSelectedText() {
+    if (!selectedTextLayer) return
+    const copy: TextLayer = {
+      ...selectedTextLayer,
+      id: createId(),
+      name: selectedTextLayer.name + ' · копия',
+      transform: { ...selectedTextLayer.transform, x: selectedTextLayer.transform.x + 24, y: selectedTextLayer.transform.y + 24 },
+    }
+    setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: [...current.layers, copy] }))
+    setSelectedLayerId(copy.id)
+  }
+
   async function downloadStory() {
     try {
       await waitForPhotoAssets()
@@ -991,7 +1049,72 @@ export default function App() {
       }
 
       for (const layer of story.layers) {
-        if (layer.type !== 'photo' || !layer.visible) continue
+        if (!layer.visible) continue
+        if (layer.type === 'text') {
+          const { x, y, width, height, rotation, opacity } = layer.transform
+          const padding = layer.padding ?? 8
+          context.save()
+          context.globalAlpha = opacity
+          context.translate(x + width / 2, y + height / 2)
+          context.rotate(rotation * Math.PI / 180)
+          context.beginPath()
+          context.rect(-width / 2, -height / 2, width, height)
+          context.clip()
+          if (layer.background) {
+            context.save()
+            context.globalAlpha = opacity * (layer.backgroundOpacity ?? 1)
+            context.fillStyle = layer.background
+            context.fillRect(-width / 2, -height / 2, width, height)
+            context.restore()
+          }
+          context.font = `${layer.italic ? 'italic ' : ''}${layer.fontWeight ?? 400} ${layer.fontSize}px "${layer.fontFamily}"`
+          context.textBaseline = 'top'
+          context.textAlign = layer.align
+          context.lineJoin = 'round'
+          context.shadowColor = layer.shadowColor || 'transparent'
+          context.shadowBlur = layer.shadowBlur ?? 0
+          context.shadowOffsetX = layer.shadowX ?? 0
+          context.shadowOffsetY = layer.shadowY ?? 0
+          const maxWidth = Math.max(1, width - padding * 2)
+          const letterSpacing = layer.letterSpacing ?? 0
+          const measure = (value: string) => context.measureText(value).width + Math.max(0, value.length - 1) * letterSpacing
+          const lines: string[] = []
+          for (const paragraph of layer.text.split('\\n')) {
+            const words = paragraph.split(/\\s+/)
+            let line = ''
+            for (const word of words) {
+              const candidate = line ? line + ' ' + word : word
+              if (line && measure(candidate) > maxWidth) { lines.push(line); line = word }
+              else line = candidate
+            }
+            lines.push(line)
+          }
+          const lineHeight = layer.fontSize * (layer.lineHeight || 1.2)
+          let textY = -height / 2 + padding
+          for (const line of lines) {
+            const textX = layer.align === 'left' ? -width / 2 + padding : layer.align === 'right' ? width / 2 - padding : 0
+            if ((layer.strokeWidth ?? 0) > 0) {
+              context.strokeStyle = layer.strokeColor || '#ffffff'
+              context.lineWidth = layer.strokeWidth ?? 0
+              context.strokeText(line, textX, textY, maxWidth)
+            }
+            context.fillStyle = layer.color
+            if (letterSpacing === 0) context.fillText(line, textX, textY, maxWidth)
+            else {
+              const chars = Array.from(line)
+              const totalWidth = chars.reduce((sum, char) => sum + context.measureText(char).width, 0) + Math.max(0, chars.length - 1) * letterSpacing
+              let charX = layer.align === 'left' ? -width / 2 + padding : layer.align === 'right' ? width / 2 - padding - totalWidth : -totalWidth / 2
+              for (const char of chars) {
+                context.fillText(char, charX, textY)
+                charX += context.measureText(char).width + letterSpacing
+              }
+            }
+            textY += lineHeight
+          }
+          context.restore()
+          continue
+        }
+        if (layer.type !== 'photo') continue
         const url = getPhotoAssetUrl(layer.assetId)
         if (!url) continue
         const image = new Image()
@@ -1528,6 +1651,91 @@ export default function App() {
                 </button>
               )}
 
+
+              {story.layers.filter((layer): layer is TextLayer => layer.type === 'text' && layer.visible).map((layer) => (
+                <div
+                  key={layer.id}
+                  className={selectedLayerId === layer.id ? 'canvas-text-layer selected' : 'canvas-text-layer'}
+                  style={{
+                    left: `${layer.transform.x / story.canvas.width * 100}%`,
+                    top: `${layer.transform.y / story.canvas.height * 100}%`,
+                    width: `${layer.transform.width / story.canvas.width * 100}%`,
+                    height: `${layer.transform.height / story.canvas.height * 100}%`,
+                    opacity: layer.transform.opacity,
+                    transform: `rotate(${layer.transform.rotation}deg)`,
+                    fontFamily: layer.fontFamily,
+                    fontSize: `${layer.fontSize / story.canvas.width * 100}cqw`,
+                    fontWeight: layer.fontWeight ?? 400,
+                    fontStyle: layer.italic ? 'italic' : 'normal',
+                    textDecoration: layer.underline ? 'underline' : 'none',
+                    color: layer.color,
+                    textAlign: layer.align,
+                    lineHeight: layer.lineHeight,
+                    letterSpacing: `${layer.letterSpacing / story.canvas.width * 100}cqw`,
+                    backgroundColor: layer.background || 'transparent',
+                    padding: `${(layer.padding ?? 8) / story.canvas.width * 100}cqw`,
+                    WebkitTextStroke: (layer.strokeWidth ?? 0) > 0 ? `${layer.strokeWidth! / story.canvas.width * 100}cqw ${layer.strokeColor || '#ffffff'}` : undefined,
+                    textShadow: (layer.shadowBlur ?? 0) > 0 ? `${layer.shadowX ?? 0}px ${layer.shadowY ?? 0}px ${layer.shadowBlur}px ${layer.shadowColor || '#000000'}` : undefined,
+                  }}
+                  onPointerDown={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    setSelectedLayerId(layer.id)
+                    if (layer.locked) return
+                    const canvasBounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
+                    if (!canvasBounds) return
+                    textDragState.current = { layerId: layer.id, mode: 'move', pointerX: event.clientX, pointerY: event.clientY, canvasWidth: canvasBounds.width, canvasHeight: canvasBounds.height, transform: { ...layer.transform } }
+                    event.currentTarget.setPointerCapture(event.pointerId)
+                  }}
+                  onPointerMove={(event) => {
+                    const drag = textDragState.current
+                    if (!drag || drag.layerId !== layer.id || drag.mode !== 'move') return
+                    const dx = (event.clientX - drag.pointerX) / drag.canvasWidth * story.canvas.width
+                    const dy = (event.clientY - drag.pointerY) / drag.canvasHeight * story.canvas.height
+                    drag.pointerX = event.clientX
+                    drag.pointerY = event.clientY
+                    drag.transform = {
+                      ...drag.transform,
+                      x: Math.max(-drag.transform.width + 12, Math.min(story.canvas.width - 12, drag.transform.x + dx)),
+                      y: Math.max(-drag.transform.height + 12, Math.min(story.canvas.height - 12, drag.transform.y + dy)),
+                    }
+                    const transform = drag.transform
+                    setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'text' ? { ...item, transform } : item) }))
+                  }}
+                  onPointerUp={() => { textDragState.current = null }}
+                  onPointerCancel={() => { textDragState.current = null }}
+                >
+                  {layer.text}
+                  {selectedLayerId === layer.id && !layer.locked && (
+                    <button
+                      type="button"
+                      className="text-resize-handle"
+                      aria-label="Изменить размер текстового блока"
+                      onPointerDown={(event) => {
+                        event.preventDefault()
+                        event.stopPropagation()
+                        const bounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
+                        if (!bounds) return
+                        textDragState.current = { layerId: layer.id, mode: 'resize', pointerX: event.clientX, pointerY: event.clientY, canvasWidth: bounds.width, canvasHeight: bounds.height, transform: { ...layer.transform } }
+                        event.currentTarget.setPointerCapture(event.pointerId)
+                      }}
+                      onPointerMove={(event) => {
+                        const drag = textDragState.current
+                        if (!drag || drag.layerId !== layer.id || drag.mode !== 'resize') return
+                        const dx = (event.clientX - drag.pointerX) / drag.canvasWidth * story.canvas.width
+                        const dy = (event.clientY - drag.pointerY) / drag.canvasHeight * story.canvas.height
+                        drag.pointerX = event.clientX
+                        drag.pointerY = event.clientY
+                        drag.transform = { ...drag.transform, width: Math.max(story.canvas.width * 0.12, drag.transform.width + dx), height: Math.max(story.canvas.height * 0.04, drag.transform.height + dy) }
+                        const transform = drag.transform
+                        setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'text' ? { ...item, transform } : item) }))
+                      }}
+                      onPointerUp={() => { textDragState.current = null }}
+                      onPointerCancel={() => { textDragState.current = null }}
+                    />
+                  )}
+                </div>
+              ))}
               {story.cells && story.cells.length > 1 && getGridBoundaries(story.cells).map((boundary) => (
                 <button
                   key={boundary.id}
@@ -1770,7 +1978,49 @@ export default function App() {
                   )}
                 </div>
               )}
-              {activeTool === 'Текст' && <div><strong>Текст</strong><span>Добавление текстовых объектов появится на следующем этапе.</span></div>}
+              {activeTool === 'Текст' && (
+                <div className="text-panel">
+                  <div className="text-panel-heading"><strong>Текст</strong><button type="button" className="panel-action" onClick={addTextLayer}><EditorIcon name="plus" size={15} />Добавить текст</button></div>
+                  {selectedTextLayer ? (
+                    <>
+                      <label className="text-control text-control-wide">Содержимое<textarea rows={3} value={selectedTextLayer.text} onChange={(event) => updateSelectedText({ text: event.target.value })} /></label>
+                      <label className="text-control text-control-wide">Название слоя<input value={selectedTextLayer.name} onChange={(event) => updateSelectedText({ name: event.target.value })} /></label>
+                      <div className="text-control-grid">
+                        <label className="text-control">Шрифт<select value={selectedTextLayer.fontFamily} onChange={(event) => updateSelectedText({ fontFamily: event.target.value })}>
+                          <option value="Manrope">Manrope</option><option value="Georgia">Georgia</option><option value="Arial">Arial</option><option value="Verdana">Verdana</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option><option value="Playfair Display">Playfair Display</option>
+                        </select></label>
+                        <label className="text-control">Размер · px<input type="number" min="8" max="500" value={selectedTextLayer.fontSize} onChange={(event) => updateSelectedText({ fontSize: Math.max(8, Math.min(500, Number(event.target.value) || 8)) })} /></label>
+                      </div>
+                      <div className="text-control-grid">
+                        <label className="text-control">Цвет<input type="color" value={selectedTextLayer.color} onChange={(event) => updateSelectedText({ color: event.target.value })} /></label>
+                        <label className="text-control">Начертание<select value={selectedTextLayer.fontWeight ?? 400} onChange={(event) => updateSelectedText({ fontWeight: Number(event.target.value) })}><option value="400">Обычный</option><option value="500">Средний</option><option value="600">Полужирный</option><option value="700">Жирный</option><option value="800">Очень жирный</option></select></label>
+                      </div>
+                      <div className="text-control-buttons">
+                        <button type="button" className={selectedTextLayer.italic ? 'text-toggle active' : 'text-toggle'} onClick={() => updateSelectedText({ italic: !selectedTextLayer.italic })}>Курсив</button>
+                        <button type="button" className={selectedTextLayer.underline ? 'text-toggle active' : 'text-toggle'} onClick={() => updateSelectedText({ underline: !selectedTextLayer.underline })}>Подчёркивание</button>
+                        {(['left', 'center', 'right'] as const).map((align) => <button key={align} type="button" className={selectedTextLayer.align === align ? 'text-toggle active' : 'text-toggle'} onClick={() => updateSelectedText({ align })}>{align === 'left' ? 'Слева' : align === 'center' ? 'Центр' : 'Справа'}</button>)}
+                      </div>
+                      <label className="text-control text-control-wide">Межстрочный интервал · {selectedTextLayer.lineHeight.toFixed(2)}<input type="range" min="0.8" max="2.4" step="0.05" value={selectedTextLayer.lineHeight} onChange={(event) => updateSelectedText({ lineHeight: Number(event.target.value) })} /></label>
+                      <label className="text-control text-control-wide">Расстояние между буквами · {selectedTextLayer.letterSpacing} px<input type="range" min="-4" max="20" step="0.5" value={selectedTextLayer.letterSpacing} onChange={(event) => updateSelectedText({ letterSpacing: Number(event.target.value) })} /></label>
+                      <div className="text-control-grid">
+                        <label className="text-control">Поворот · °<input type="number" min="-180" max="180" value={Math.round(selectedTextLayer.transform.rotation)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, rotation: Math.max(-180, Math.min(180, Number(event.target.value) || 0)) } })} /></label>
+                        <label className="text-control">Прозрачность · %<input type="range" min="0" max="100" value={Math.round(selectedTextLayer.transform.opacity * 100)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, opacity: Number(event.target.value) / 100 } })} /></label>
+                      </div>
+                      <label className="text-check"><input type="checkbox" checked={Boolean(selectedTextLayer.background)} onChange={(event) => updateSelectedText({ background: event.target.checked ? '#fff4e8' : null })} />Подложка</label>
+                      {selectedTextLayer.background && <div className="text-control-grid"><label className="text-control">Цвет подложки<input type="color" value={selectedTextLayer.background} onChange={(event) => updateSelectedText({ background: event.target.value })} /></label><label className="text-control">Прозрачность · %<input type="range" min="0" max="100" value={Math.round((selectedTextLayer.backgroundOpacity ?? 1) * 100)} onChange={(event) => updateSelectedText({ backgroundOpacity: Number(event.target.value) / 100 })} /></label></div>}
+                      <div className="text-control-grid">
+                        <label className="text-control">Цвет обводки<input type="color" value={selectedTextLayer.strokeColor || '#ffffff'} onChange={(event) => updateSelectedText({ strokeColor: event.target.value })} /></label>
+                        <label className="text-control">Толщина · px<input type="number" min="0" max="20" value={selectedTextLayer.strokeWidth ?? 0} onChange={(event) => updateSelectedText({ strokeWidth: Math.max(0, Math.min(20, Number(event.target.value) || 0)) })} /></label>
+                      </div>
+                      <div className="text-control-grid">
+                        <label className="text-control">Цвет тени<input type="color" value={selectedTextLayer.shadowColor || '#000000'} onChange={(event) => updateSelectedText({ shadowColor: event.target.value })} /></label>
+                        <label className="text-control">Размытие · px<input type="number" min="0" max="80" value={selectedTextLayer.shadowBlur ?? 0} onChange={(event) => updateSelectedText({ shadowBlur: Math.max(0, Math.min(80, Number(event.target.value) || 0)) })} /></label>
+                      </div>
+                      <div className="text-control-buttons"><button type="button" className="text-toggle" onClick={duplicateSelectedText}>Дублировать</button><button type="button" className="text-toggle danger" onClick={() => { setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((layer) => layer.id !== selectedTextLayer.id) })); setSelectedLayerId(null) }}>Удалить текст</button></div>
+                    </>
+                  ) : <p className="text-panel-empty">Добавь текст или выбери текстовый слой на холсте либо во вкладке «Слои».</p>}
+                </div>
+              )}
               {activeTool === 'Слои' && (
                 <div className="layers-panel-list">
                   <strong>Слои · {story.layers.length}</strong>
