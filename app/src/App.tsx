@@ -1119,7 +1119,9 @@ export default function App() {
             if (layer.underline || layer.strikethrough) {
               const decorationWidth = Math.min(maxWidth, measure(line))
               const decorationX = layer.align === 'left' ? -width / 2 + padding : layer.align === 'right' ? width / 2 - padding - decorationWidth : -decorationWidth / 2
-              context.fillRect(decorationX, textY + (layer.underline ? layer.fontSize * 1.06 : layer.fontSize * 0.55), decorationWidth, Math.max(1, layer.fontSize * 0.045))
+              const decorationHeight = Math.max(1, layer.fontSize * 0.045)
+              if (layer.underline) context.fillRect(decorationX, textY + layer.fontSize * 1.06, decorationWidth, decorationHeight)
+              if (layer.strikethrough) context.fillRect(decorationX, textY + layer.fontSize * 0.55, decorationWidth, decorationHeight)
             }
             textY += lineHeight
           }
@@ -1397,7 +1399,7 @@ export default function App() {
                   return url && layer.visible ? <div
                     key={layer.id}
                     className={[ "canvas-photo-frame", selectedLayerId === layer.id ? "selected" : "", story.layoutId?.startsWith("polaroid-") ? "layout-polaroid" : "", story.layoutId?.startsWith("film-") ? "layout-film" : "", story.layoutId ? `layout-${story.layoutId}` : "" ].filter(Boolean).join(" ")}
-                    style={{ position: 'absolute', left: `${frameTransform.x / story.canvas.width * 100}%`, top: `${frameTransform.y / story.canvas.height * 100}%`, width: `${frameTransform.width / story.canvas.width * 100}%`, height: `${frameTransform.height / story.canvas.height * 100}%`, opacity: frameTransform.opacity, transform: `rotate(${frameTransform.rotation}deg)` }}
+                    style={{ position: 'absolute', left: `${frameTransform.x / story.canvas.width * 100}%`, top: `${frameTransform.y / story.canvas.height * 100}%`, width: `${frameTransform.width / story.canvas.width * 100}%`, height: `${frameTransform.height / story.canvas.height * 100}%`, opacity: frameTransform.opacity, zIndex: story.layers.findIndex((item) => item.id === layer.id) + 1, transform: `rotate(${frameTransform.rotation}deg)` }}
                     onPointerDown={(event) => {
                       if (layer.locked) return
                       event.preventDefault()
@@ -1674,6 +1676,7 @@ export default function App() {
                     width: `${layer.transform.width / story.canvas.width * 100}%`,
                     height: `${layer.transform.height / story.canvas.height * 100}%`,
                     opacity: layer.transform.opacity,
+                    zIndex: story.layers.findIndex((item) => item.id === layer.id) + 1,
                     transform: `rotate(${layer.transform.rotation}deg)`,
                     fontFamily: layer.fontFamily,
                     fontSize: `${layer.fontSize / story.canvas.width * 100}cqw`,
