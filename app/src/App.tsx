@@ -1116,7 +1116,16 @@ export default function App() {
             if ((layer.strokeWidth ?? 0) > 0) {
               context.strokeStyle = layer.strokeColor || '#ffffff'
               context.lineWidth = layer.strokeWidth ?? 0
-              context.strokeText(line, textX, textY, maxWidth)
+              if (letterSpacing === 0) context.strokeText(line, textX, textY, maxWidth)
+              else {
+                const chars = Array.from(line)
+                const totalWidth = chars.reduce((sum, char) => sum + context.measureText(char).width, 0) + Math.max(0, chars.length - 1) * letterSpacing
+                let charX = layer.align === 'left' ? -width / 2 + padding : layer.align === 'right' ? width / 2 - padding - totalWidth : -totalWidth / 2
+                for (const char of chars) {
+                  context.strokeText(char, charX, textY)
+                  charX += context.measureText(char).width + letterSpacing
+                }
+              }
             }
             context.fillStyle = layer.color
             if (letterSpacing === 0) context.fillText(line, textX, textY, maxWidth)
@@ -2023,26 +2032,22 @@ export default function App() {
                   {selectedTextLayer ? (
                     <>
                       <label className="text-control text-control-wide">Текст<textarea rows={2} placeholder="Введите текст" value={selectedTextLayer.text} onChange={(event) => updateSelectedText({ text: event.target.value })} /></label>
-                      <label className="text-control text-control-wide">Название слоя<input value={selectedTextLayer.name} onChange={(event) => updateSelectedText({ name: event.target.value })} /></label>
+                      
                       <div className="text-control-grid">
                         <label className="text-control">Шрифт<select value={selectedTextLayer.fontFamily} onChange={(event) => updateSelectedText({ fontFamily: event.target.value })}>
                           <option value="Manrope" style={{ fontFamily: 'Manrope' }}>Manrope</option><option value="Playfair Display" style={{ fontFamily: 'Playfair Display' }}>Playfair Display</option><option value="Cormorant Garamond" style={{ fontFamily: 'Cormorant Garamond' }}>Cormorant Garamond</option><option value="Lora" style={{ fontFamily: 'Lora' }}>Lora</option><option value="Prata" style={{ fontFamily: 'Prata' }}>Prata</option><option value="Bad Script" style={{ fontFamily: 'Bad Script' }}>Bad Script</option><option value="Caveat" style={{ fontFamily: 'Caveat' }}>Caveat</option><option value="Comfortaa" style={{ fontFamily: 'Comfortaa' }}>Comfortaa</option><option value="DM Sans" style={{ fontFamily: 'DM Sans' }}>DM Sans</option><option value="Montserrat" style={{ fontFamily: 'Montserrat' }}>Montserrat</option><option value="Oswald" style={{ fontFamily: 'Oswald' }}>Oswald</option><option value="Unbounded" style={{ fontFamily: 'Unbounded' }}>Unbounded</option><option value="Georgia" style={{ fontFamily: 'Georgia' }}>Georgia</option><option value="Arial" style={{ fontFamily: 'Arial' }}>Arial</option><option value="Courier New" style={{ fontFamily: 'Courier New' }}>Courier New</option>
                         </select></label>
                         <label className="text-control">Размер · px<input type="range" min="8" max="320" step="1" value={Math.min(320, selectedTextLayer.fontSize)} onChange={(event) => updateSelectedText({ fontSize: Number(event.target.value) })} /></label>
-                        <label className="text-control">Точное значение<input type="number" min="8" max="500" value={selectedTextLayer.fontSize} onChange={(event) => updateSelectedText({ fontSize: Math.max(8, Math.min(500, Number(event.target.value) || 8)) })} /></label>
+                        
                       </div>
-                      <div className="text-control-buttons">
-                        <button type="button" className="text-toggle" onClick={() => updateSelectedText({ fontSize: Math.max(8, selectedTextLayer.fontSize - 2) })}>− Уменьшить</button>
-                        <button type="button" className="text-toggle" onClick={() => updateSelectedText({ fontSize: Math.min(500, selectedTextLayer.fontSize + 2) })}>+ Увеличить</button>
-                      </div>
+                      
                       <div className="text-control-grid">
                         <label className="text-control">Цвет<input type="color" value={selectedTextLayer.color} onChange={(event) => updateSelectedText({ color: event.target.value })} /></label>
                         <label className="text-control">Начертание<select value={selectedTextLayer.fontWeight ?? 400} onChange={(event) => updateSelectedText({ fontWeight: Number(event.target.value) })}><option value="400">Обычный</option><option value="500">Средний</option><option value="600">Полужирный</option><option value="700">Жирный</option><option value="800">Очень жирный</option></select></label>
                       </div>
                       <div className="text-control-buttons">
                         <button type="button" className={selectedTextLayer.italic ? 'text-toggle active' : 'text-toggle'} onClick={() => updateSelectedText({ italic: !selectedTextLayer.italic })}>Курсив</button>
-                        <button type="button" className={selectedTextLayer.underline ? 'text-toggle active' : 'text-toggle'} onClick={() => updateSelectedText({ underline: !selectedTextLayer.underline })}>Подчёркивание</button>
-                        <button type="button" className={selectedTextLayer.strikethrough ? 'text-toggle active' : 'text-toggle'} onClick={() => updateSelectedText({ strikethrough: !selectedTextLayer.strikethrough })}>Зачёркивание</button>
+                        
                         {(['left', 'center', 'right'] as const).map((align) => <button key={align} type="button" className={selectedTextLayer.align === align ? 'text-toggle active' : 'text-toggle'} onClick={() => updateSelectedText({ align })}>{align === 'left' ? 'Слева' : align === 'center' ? 'Центр' : 'Справа'}</button>)}
                       </div>
                       <label className="text-control text-control-wide">Межстрочный интервал · {selectedTextLayer.lineHeight.toFixed(2)}<input type="range" min="0.8" max="2.4" step="0.05" value={selectedTextLayer.lineHeight} onChange={(event) => updateSelectedText({ lineHeight: Number(event.target.value) })} /></label>
