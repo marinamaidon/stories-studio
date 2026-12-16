@@ -830,6 +830,18 @@ export default function App() {
         // Геометрические круги сохраняют реальные квадратные пропорции при смене формата.
         // Масштабируем абсолютные рамки фотографий.
         layers: current.layers.map((layer) => {
+          if (layer.type === 'text') {
+            return {
+              ...layer,
+              transform: {
+                ...layer.transform,
+                x: layer.transform.x * scaleX,
+                y: layer.transform.y * scaleY,
+                width: layer.transform.width * scaleX,
+                height: layer.transform.height * scaleY,
+              },
+            }
+          }
           if (layer.type !== 'photo') return layer
           const cell = current.cells?.find((item) => item.id === layer.cellId)
           const scaleFrame = (frame: PhotoLayer['frameOverride']) => frame ? {
@@ -2002,9 +2014,10 @@ export default function App() {
                       <label className="text-control text-control-wide">Название слоя<input value={selectedTextLayer.name} onChange={(event) => updateSelectedText({ name: event.target.value })} /></label>
                       <div className="text-control-grid">
                         <label className="text-control">Шрифт<select value={selectedTextLayer.fontFamily} onChange={(event) => updateSelectedText({ fontFamily: event.target.value })}>
-                          <option value="Manrope">Manrope</option><option value="Georgia">Georgia</option><option value="Arial">Arial</option><option value="Verdana">Verdana</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option><option value="Playfair Display">Playfair Display</option>
+                          <option value="Manrope" style={{ fontFamily: 'Manrope' }}>Manrope</option><option value="Playfair Display" style={{ fontFamily: 'Playfair Display' }}>Playfair Display</option><option value="Cormorant Garamond" style={{ fontFamily: 'Cormorant Garamond' }}>Cormorant Garamond</option><option value="Lora" style={{ fontFamily: 'Lora' }}>Lora</option><option value="Prata" style={{ fontFamily: 'Prata' }}>Prata</option><option value="Bad Script" style={{ fontFamily: 'Bad Script' }}>Bad Script</option><option value="Caveat" style={{ fontFamily: 'Caveat' }}>Caveat</option><option value="Comfortaa" style={{ fontFamily: 'Comfortaa' }}>Comfortaa</option><option value="DM Sans" style={{ fontFamily: 'DM Sans' }}>DM Sans</option><option value="Montserrat" style={{ fontFamily: 'Montserrat' }}>Montserrat</option><option value="Oswald" style={{ fontFamily: 'Oswald' }}>Oswald</option><option value="Unbounded" style={{ fontFamily: 'Unbounded' }}>Unbounded</option><option value="Georgia" style={{ fontFamily: 'Georgia' }}>Georgia</option><option value="Arial" style={{ fontFamily: 'Arial' }}>Arial</option><option value="Courier New" style={{ fontFamily: 'Courier New' }}>Courier New</option>
                         </select></label>
-                        <label className="text-control">Размер · px<input type="number" min="8" max="500" value={selectedTextLayer.fontSize} onChange={(event) => updateSelectedText({ fontSize: Math.max(8, Math.min(500, Number(event.target.value) || 8)) })} /></label>
+                        <label className="text-control">Размер · px<input type="range" min="8" max="320" step="1" value={Math.min(320, selectedTextLayer.fontSize)} onChange={(event) => updateSelectedText({ fontSize: Number(event.target.value) })} /></label>
+                        <label className="text-control">Точное значение<input type="number" min="8" max="500" value={selectedTextLayer.fontSize} onChange={(event) => updateSelectedText({ fontSize: Math.max(8, Math.min(500, Number(event.target.value) || 8)) })} /></label>
                       </div>
                       <div className="text-control-grid">
                         <label className="text-control">Цвет<input type="color" value={selectedTextLayer.color} onChange={(event) => updateSelectedText({ color: event.target.value })} /></label>
