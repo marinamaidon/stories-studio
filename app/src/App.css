@@ -4338,8 +4338,9 @@ button { -webkit-tap-highlight-color: transparent; }
   display: flex !important;
   flex-direction: row !important;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: flex-start;
+  width: 100%;
+  margin-bottom: -4px;
 }
 .text-panel-heading .panel-action {
   display: inline-flex;
@@ -4442,9 +4443,12 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 
-/* Text tool actions reuse the photo panel button styling. */
-.text-panel-heading { margin-bottom: 2px; }
-.text-panel-actions .panel-action:disabled { opacity: .38; cursor: not-allowed; }
+/* Text tool uses the same heading and button appearance as the Photo tool. */
+.text-panel .photo-actions { display: flex !important; flex-direction: row !important; flex-wrap: nowrap; width: 100%; gap: 8px; }
+.text-panel .photo-actions .panel-action { flex: 1 1 0; min-height: 36px; border-radius: 2px; background: #39332e; color: #fffdfa; border: 0; font-size: 10px; font-weight: 700; }
+.text-panel .photo-actions .panel-action:hover:not(:disabled) { background: #514840; }
+.text-panel .photo-actions .panel-action:disabled { opacity: .38; cursor: not-allowed; }
+.text-panel .photo-actions .text-delete-action { background: #39332e; color: #fffdfa; }
 .canvas-text-layer.selected {
   outline: 2px dashed #a66d43 !important;
   outline-offset: 2px;
