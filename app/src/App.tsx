@@ -1059,7 +1059,7 @@ export default function App() {
         if (!layer.visible) continue
         if (layer.type === 'text') {
           const { x, y, width, height, rotation, opacity } = layer.transform
-          const padding = layer.padding ?? 8
+          const padding = layer.background ? (layer.padding ?? 8) : 0
           context.save()
           context.globalAlpha = opacity
           context.translate(x + width / 2, y + height / 2)
@@ -1687,7 +1687,7 @@ export default function App() {
                     backgroundColor: layer.background ? colorWithOpacity(layer.background, layer.backgroundOpacity ?? 1) : 'transparent',
                     padding: `${(layer.padding ?? 8) / story.canvas.width * 100}cqw`,
                     WebkitTextStroke: (layer.strokeWidth ?? 0) > 0 ? `${layer.strokeWidth! / story.canvas.width * 100}cqw ${layer.strokeColor || '#ffffff'}` : undefined,
-                    textShadow: (layer.shadowBlur ?? 0) > 0 ? `${layer.shadowX ?? 0}px ${layer.shadowY ?? 0}px ${layer.shadowBlur}px ${layer.shadowColor || '#000000'}` : undefined,
+                    textShadow: (layer.shadowBlur ?? 0) > 0 ? `${(layer.shadowX ?? 0) / story.canvas.width * 100}cqw ${(layer.shadowY ?? 0) / story.canvas.width * 100}cqw ${(layer.shadowBlur ?? 0) / story.canvas.width * 100}cqw ${layer.shadowColor || '#000000'}` : undefined,
                   }}
                   onPointerDown={(event) => {
                     event.preventDefault()
