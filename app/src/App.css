@@ -4442,25 +4442,9 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 
-/* Text tool: compact actions and clearly visible selection */
+/* Text tool actions reuse the photo panel button styling. */
 .text-panel-heading { margin-bottom: 2px; }
-.text-panel-actions { display: flex !important; flex-direction: row !important; flex-wrap: nowrap; gap: 8px !important; }
-.text-panel-actions .panel-action {
-  flex: 1 1 0;
-  min-height: 36px;
-  justify-content: center;
-  border: 1px solid #d8c8b9;
-  border-radius: 4px;
-  background: #f7f1eb;
-  color: #514338;
-  font-size: 11px;
-}
-.text-panel-actions .text-delete-action {
-  border-color: #e2c7c3;
-  background: #fbf2f1;
-  color: #984b45;
-}
-.text-panel-actions .panel-action:disabled { opacity: .42; cursor: not-allowed; }
+.text-panel-actions .panel-action:disabled { opacity: .38; cursor: not-allowed; }
 .canvas-text-layer.selected {
   outline: 2px dashed #a66d43 !important;
   outline-offset: 2px;
