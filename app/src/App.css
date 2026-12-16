@@ -4443,12 +4443,9 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 
-/* Text tool uses the same heading and button appearance as the Photo tool. */
-.text-panel .photo-actions { display: flex !important; flex-direction: row !important; flex-wrap: nowrap; width: 100%; gap: 8px; }
-.text-panel .photo-actions .panel-action { flex: 1 1 0; min-height: 36px; border-radius: 2px; background: #39332e; color: #fffdfa; border: 0; font-size: 10px; font-weight: 700; }
-.text-panel .photo-actions .panel-action:hover:not(:disabled) { background: #514840; }
-.text-panel .photo-actions .panel-action:disabled { opacity: .38; cursor: not-allowed; }
-.text-panel .photo-actions .text-delete-action { background: #39332e; color: #fffdfa; }
+/* Text actions use the exact Photo action button styles; only the two-column layout differs. */
+.text-panel .photo-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.text-panel .photo-actions .panel-action { min-width: 0; }
 .canvas-text-layer.selected {
   outline: 2px dashed #a66d43 !important;
   outline-offset: 2px;
