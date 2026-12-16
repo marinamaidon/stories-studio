@@ -4384,7 +4384,7 @@ button { -webkit-tap-highlight-color: transparent; }
   border: 1px solid #ded5cb;
   background: #fffdfa;
 }
-.text-control input[type="range] {
+.text-control input[type="range"] {
   width: 100%;
   accent-color: #9a6f50;
 }
