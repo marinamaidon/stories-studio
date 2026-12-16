@@ -1116,6 +1116,11 @@ export default function App() {
                 charX += context.measureText(char).width + letterSpacing
               }
             }
+            if (layer.underline || layer.strikethrough) {
+              const decorationWidth = Math.min(maxWidth, measure(line))
+              const decorationX = layer.align === 'left' ? -width / 2 + padding : layer.align === 'right' ? width / 2 - padding - decorationWidth : -decorationWidth / 2
+              context.fillRect(decorationX, textY + (layer.underline ? layer.fontSize * 1.06 : layer.fontSize * 0.55), decorationWidth, Math.max(1, layer.fontSize * 0.045))
+            }
             textY += lineHeight
           }
           context.restore()
@@ -1674,7 +1679,7 @@ export default function App() {
                     fontSize: `${layer.fontSize / story.canvas.width * 100}cqw`,
                     fontWeight: layer.fontWeight ?? 400,
                     fontStyle: layer.italic ? 'italic' : 'normal',
-                    textDecoration: layer.underline ? 'underline' : 'none',
+                    textDecoration: [layer.underline ? 'underline' : '', layer.strikethrough ? 'line-through' : ''].filter(Boolean).join(' ') || 'none',
                     color: layer.color,
                     textAlign: layer.align,
                     lineHeight: layer.lineHeight,
@@ -2005,6 +2010,7 @@ export default function App() {
                       <div className="text-control-buttons">
                         <button type="button" className={selectedTextLayer.italic ? 'text-toggle active' : 'text-toggle'} onClick={() => updateSelectedText({ italic: !selectedTextLayer.italic })}>Курсив</button>
                         <button type="button" className={selectedTextLayer.underline ? 'text-toggle active' : 'text-toggle'} onClick={() => updateSelectedText({ underline: !selectedTextLayer.underline })}>Подчёркивание</button>
+                        <button type="button" className={selectedTextLayer.strikethrough ? 'text-toggle active' : 'text-toggle'} onClick={() => updateSelectedText({ strikethrough: !selectedTextLayer.strikethrough })}>Зачёркивание</button>
                         {(['left', 'center', 'right'] as const).map((align) => <button key={align} type="button" className={selectedTextLayer.align === align ? 'text-toggle active' : 'text-toggle'} onClick={() => updateSelectedText({ align })}>{align === 'left' ? 'Слева' : align === 'center' ? 'Центр' : 'Справа'}</button>)}
                       </div>
                       <label className="text-control text-control-wide">Межстрочный интервал · {selectedTextLayer.lineHeight.toFixed(2)}<input type="range" min="0.8" max="2.4" step="0.05" value={selectedTextLayer.lineHeight} onChange={(event) => updateSelectedText({ lineHeight: Number(event.target.value) })} /></label>
@@ -2013,8 +2019,17 @@ export default function App() {
                         <label className="text-control">Поворот · °<input type="number" min="-180" max="180" value={Math.round(selectedTextLayer.transform.rotation)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, rotation: Math.max(-180, Math.min(180, Number(event.target.value) || 0)) } })} /></label>
                         <label className="text-control">Прозрачность · %<input type="range" min="0" max="100" value={Math.round(selectedTextLayer.transform.opacity * 100)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, opacity: Number(event.target.value) / 100 } })} /></label>
                       </div>
+                      <div className="text-control-grid">
+                        <label className="text-control">Положение X · px<input type="number" value={Math.round(selectedTextLayer.transform.x)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, x: Number(event.target.value) || 0 } })} /></label>
+                        <label className="text-control">Положение Y · px<input type="number" value={Math.round(selectedTextLayer.transform.y)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, y: Number(event.target.value) || 0 } })} /></label>
+                        <label className="text-control">Ширина · px<input type="number" min="20" value={Math.round(selectedTextLayer.transform.width)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, width: Math.max(20, Number(event.target.value) || 20) } })} /></label>
+                        <label className="text-control">Высота · px<input type="number" min="20" value={Math.round(selectedTextLayer.transform.height)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, height: Math.max(20, Number(event.target.value) || 20) } })} /></label>
+                      </div>
                       <label className="text-check"><input type="checkbox" checked={Boolean(selectedTextLayer.background)} onChange={(event) => updateSelectedText({ background: event.target.checked ? '#fff4e8' : null })} />Подложка</label>
-                      {selectedTextLayer.background && <div className="text-control-grid"><label className="text-control">Цвет подложки<input type="color" value={selectedTextLayer.background} onChange={(event) => updateSelectedText({ background: event.target.value })} /></label><label className="text-control">Прозрачность · %<input type="range" min="0" max="100" value={Math.round((selectedTextLayer.backgroundOpacity ?? 1) * 100)} onChange={(event) => updateSelectedText({ backgroundOpacity: Number(event.target.value) / 100 })} /></label></div>}
+                      {selectedTextLayer.background && <>
+                        <div className="text-control-grid"><label className="text-control">Цвет подложки<input type="color" value={selectedTextLayer.background} onChange={(event) => updateSelectedText({ background: event.target.value })} /></label><label className="text-control">Прозрачность · %<input type="range" min="0" max="100" value={Math.round((selectedTextLayer.backgroundOpacity ?? 1) * 100)} onChange={(event) => updateSelectedText({ backgroundOpacity: Number(event.target.value) / 100 })} /></label></div>
+                        <label className="text-control text-control-wide">Внутренний отступ · {selectedTextLayer.padding ?? 8} px<input type="range" min="0" max="80" value={selectedTextLayer.padding ?? 8} onChange={(event) => updateSelectedText({ padding: Number(event.target.value) })} /></label>
+                      </>}
                       <div className="text-control-grid">
                         <label className="text-control">Цвет обводки<input type="color" value={selectedTextLayer.strokeColor || '#ffffff'} onChange={(event) => updateSelectedText({ strokeColor: event.target.value })} /></label>
                         <label className="text-control">Толщина · px<input type="number" min="0" max="20" value={selectedTextLayer.strokeWidth ?? 0} onChange={(event) => updateSelectedText({ strokeWidth: Math.max(0, Math.min(20, Number(event.target.value) || 0)) })} /></label>
@@ -2022,6 +2037,8 @@ export default function App() {
                       <div className="text-control-grid">
                         <label className="text-control">Цвет тени<input type="color" value={selectedTextLayer.shadowColor || '#000000'} onChange={(event) => updateSelectedText({ shadowColor: event.target.value })} /></label>
                         <label className="text-control">Размытие · px<input type="number" min="0" max="80" value={selectedTextLayer.shadowBlur ?? 0} onChange={(event) => updateSelectedText({ shadowBlur: Math.max(0, Math.min(80, Number(event.target.value) || 0)) })} /></label>
+                        <label className="text-control">Смещение X<input type="number" min="-100" max="100" value={selectedTextLayer.shadowX ?? 0} onChange={(event) => updateSelectedText({ shadowX: Number(event.target.value) || 0 })} /></label>
+                        <label className="text-control">Смещение Y<input type="number" min="-100" max="100" value={selectedTextLayer.shadowY ?? 0} onChange={(event) => updateSelectedText({ shadowY: Number(event.target.value) || 0 })} /></label>
                       </div>
                       <div className="text-control-buttons"><button type="button" className="text-toggle" onClick={duplicateSelectedText}>Дублировать</button><button type="button" className="text-toggle danger" onClick={() => { setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((layer) => layer.id !== selectedTextLayer.id) })); setSelectedLayerId(null) }}>Удалить текст</button></div>
                     </>
