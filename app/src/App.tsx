@@ -1045,6 +1045,7 @@ export default function App() {
   async function downloadStory() {
     try {
       await waitForPhotoAssets()
+      await document.fonts.ready
       const output = document.createElement('canvas')
       output.width = story.canvas.width
       output.height = story.canvas.height
@@ -1090,7 +1091,7 @@ export default function App() {
           context.textBaseline = 'top'
           context.textAlign = layer.align
           context.lineJoin = 'round'
-          context.shadowColor = layer.shadowColor || 'transparent'
+          context.shadowColor = colorWithOpacity(layer.shadowColor || '#000000', layer.shadowOpacity ?? 1)
           context.shadowBlur = layer.shadowBlur ?? 0
           context.shadowOffsetX = layer.shadowX ?? 0
           context.shadowOffsetY = layer.shadowY ?? 0
@@ -1702,7 +1703,7 @@ export default function App() {
                     backgroundColor: layer.background ? colorWithOpacity(layer.background, layer.backgroundOpacity ?? 1) : 'transparent',
                     padding: `${(layer.background ? (layer.padding ?? 8) : 0) / story.canvas.width * 100}cqw`,
                     WebkitTextStroke: (layer.strokeWidth ?? 0) > 0 ? `${layer.strokeWidth! / story.canvas.width * 100}cqw ${layer.strokeColor || '#ffffff'}` : undefined,
-                    textShadow: (layer.shadowBlur ?? 0) > 0 ? `${(layer.shadowX ?? 0) / story.canvas.width * 100}cqw ${(layer.shadowY ?? 0) / story.canvas.width * 100}cqw ${(layer.shadowBlur ?? 0) / story.canvas.width * 100}cqw ${layer.shadowColor || '#000000'}` : undefined,
+                    textShadow: (layer.shadowBlur ?? 0) > 0 ? `${(layer.shadowX ?? 0) / story.canvas.width * 100}cqw ${(layer.shadowY ?? 0) / story.canvas.width * 100}cqw ${(layer.shadowBlur ?? 0) / story.canvas.width * 100}cqw ${colorWithOpacity(layer.shadowColor || '#000000', layer.shadowOpacity ?? 1)}` : undefined,
                   }}
                   onPointerDown={(event) => {
                     event.preventDefault()
@@ -2019,6 +2020,10 @@ export default function App() {
                         <label className="text-control">Размер · px<input type="range" min="8" max="320" step="1" value={Math.min(320, selectedTextLayer.fontSize)} onChange={(event) => updateSelectedText({ fontSize: Number(event.target.value) })} /></label>
                         <label className="text-control">Точное значение<input type="number" min="8" max="500" value={selectedTextLayer.fontSize} onChange={(event) => updateSelectedText({ fontSize: Math.max(8, Math.min(500, Number(event.target.value) || 8)) })} /></label>
                       </div>
+                      <div className="text-control-buttons">
+                        <button type="button" className="text-toggle" onClick={() => updateSelectedText({ fontSize: Math.max(8, selectedTextLayer.fontSize - 2) })}>− Уменьшить</button>
+                        <button type="button" className="text-toggle" onClick={() => updateSelectedText({ fontSize: Math.min(500, selectedTextLayer.fontSize + 2) })}>+ Увеличить</button>
+                      </div>
                       <div className="text-control-grid">
                         <label className="text-control">Цвет<input type="color" value={selectedTextLayer.color} onChange={(event) => updateSelectedText({ color: event.target.value })} /></label>
                         <label className="text-control">Начертание<select value={selectedTextLayer.fontWeight ?? 400} onChange={(event) => updateSelectedText({ fontWeight: Number(event.target.value) })}><option value="400">Обычный</option><option value="500">Средний</option><option value="600">Полужирный</option><option value="700">Жирный</option><option value="800">Очень жирный</option></select></label>
@@ -2053,6 +2058,7 @@ export default function App() {
                       <div className="text-control-grid">
                         <label className="text-control">Цвет тени<input type="color" value={selectedTextLayer.shadowColor || '#000000'} onChange={(event) => updateSelectedText({ shadowColor: event.target.value })} /></label>
                         <label className="text-control">Размытие · px<input type="number" min="0" max="80" value={selectedTextLayer.shadowBlur ?? 0} onChange={(event) => updateSelectedText({ shadowBlur: Math.max(0, Math.min(80, Number(event.target.value) || 0)) })} /></label>
+                        <label className="text-control">Прозрачность тени · %<input type="range" min="0" max="100" value={Math.round((selectedTextLayer.shadowOpacity ?? 1) * 100)} onChange={(event) => updateSelectedText({ shadowOpacity: Number(event.target.value) / 100 })} /></label>
                         <label className="text-control">Смещение X<input type="number" min="-100" max="100" value={selectedTextLayer.shadowX ?? 0} onChange={(event) => updateSelectedText({ shadowX: Number(event.target.value) || 0 })} /></label>
                         <label className="text-control">Смещение Y<input type="number" min="-100" max="100" value={selectedTextLayer.shadowY ?? 0} onChange={(event) => updateSelectedText({ shadowY: Number(event.target.value) || 0 })} /></label>
                       </div>
