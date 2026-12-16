@@ -77,6 +77,7 @@ export interface TextLayer extends BaseLayer {
   fontWeight?: number
   italic?: boolean
   underline?: boolean
+  strikethrough?: boolean
   strokeColor?: string
   strokeWidth?: number
   shadowColor?: string
