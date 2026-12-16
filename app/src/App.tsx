@@ -87,6 +87,13 @@ function traceCellShape(context: CanvasRenderingContext2D, shape: string | undef
   }
 }
 
+function colorWithOpacity(color: string, opacity: number) {
+  const match = /^#([0-9a-f]{6})$/i.exec(color)
+  if (!match) return color
+  const value = Number.parseInt(match[1], 16)
+  return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${Math.max(0, Math.min(1, opacity))})`
+}
+
 function isOverlapLayout(layoutId?: string) {
   return Boolean(layoutId && (layoutId.startsWith('overlap-') || layoutId === 'three-overlap'))
 }
@@ -1672,7 +1679,7 @@ export default function App() {
                     textAlign: layer.align,
                     lineHeight: layer.lineHeight,
                     letterSpacing: `${layer.letterSpacing / story.canvas.width * 100}cqw`,
-                    backgroundColor: layer.background || 'transparent',
+                    backgroundColor: layer.background ? colorWithOpacity(layer.background, layer.backgroundOpacity ?? 1) : 'transparent',
                     padding: `${(layer.padding ?? 8) / story.canvas.width * 100}cqw`,
                     WebkitTextStroke: (layer.strokeWidth ?? 0) > 0 ? `${layer.strokeWidth! / story.canvas.width * 100}cqw ${layer.strokeColor || '#ffffff'}` : undefined,
                     textShadow: (layer.shadowBlur ?? 0) > 0 ? `${layer.shadowX ?? 0}px ${layer.shadowY ?? 0}px ${layer.shadowBlur}px ${layer.shadowColor || '#000000'}` : undefined,
