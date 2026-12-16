@@ -81,6 +81,7 @@ export interface TextLayer extends BaseLayer {
   strokeColor?: string
   strokeWidth?: number
   shadowColor?: string
+  shadowOpacity?: number
   shadowBlur?: number
   shadowX?: number
   shadowY?: number
