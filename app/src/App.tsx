@@ -1030,17 +1030,6 @@ export default function App() {
     }))
   }
 
-  function duplicateSelectedText() {
-    if (!selectedTextLayer) return
-    const copy: TextLayer = {
-      ...selectedTextLayer,
-      id: createId(),
-      name: selectedTextLayer.name + ' · копия',
-      transform: { ...selectedTextLayer.transform, x: selectedTextLayer.transform.x + 24, y: selectedTextLayer.transform.y + 24 },
-    }
-    setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: [...current.layers, copy] }))
-    setSelectedLayerId(copy.id)
-  }
 
   async function downloadStory() {
     try {
