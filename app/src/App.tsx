@@ -1732,7 +1732,7 @@ export default function App() {
                   onPointerUp={() => { textDragState.current = null }}
                   onPointerCancel={() => { textDragState.current = null }}
                 >
-                  {layer.text}
+                  {layer.text.replace(/^(Твой текст|Мой текст)/, '')}
                   {selectedLayerId === layer.id && !layer.locked && (
                     <button
                       type="button"
@@ -2008,7 +2008,7 @@ export default function App() {
               )}
               {activeTool === 'Текст' && (
                 <div className="text-panel">
-                  <div className="text-panel-heading"><strong>Текст</strong></div>
+                  <div className="photos-panel-heading text-panel-heading"><div><strong>Текст</strong></div></div>
                   <div className="text-control-buttons photo-actions text-panel-actions">
                     <button type="button" className="panel-action" onClick={addTextLayer}><EditorIcon name="plus" size={15} />Добавить текст</button>
                     <button type="button" className="panel-action text-delete-action" disabled={!selectedTextLayer} onClick={() => {
@@ -2020,7 +2020,7 @@ export default function App() {
                   </div>
                   {selectedTextLayer ? (
                     <>
-                      <label className="text-control text-control-wide">Текст<textarea rows={2} placeholder="Введите текст" value={selectedTextLayer.text} onChange={(event) => { const value = event.target.value; const legacyPrefix = ["Твой текст", "Мой текст"].find((prefix) => value.startsWith(prefix)); updateSelectedText({ text: legacyPrefix ? value.slice(legacyPrefix.length) : value }) }} /></label>
+                      <label className="text-control text-control-wide">Текст<textarea rows={2} placeholder="Введите текст" value={selectedTextLayer.text.replace(/^(Твой текст|Мой текст)/, '')} onChange={(event) => updateSelectedText({ text: event.target.value.replace(/^(Твой текст|Мой текст)/, '') })} /></label>
                       
                       <div className="text-control-grid">
                         <label className="text-control">Шрифт<select value={selectedTextLayer.fontFamily} onChange={(event) => updateSelectedText({ fontFamily: event.target.value })}>
