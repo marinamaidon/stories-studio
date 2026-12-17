@@ -46,6 +46,15 @@ export interface BaseLayer {
   transform: LayerTransform
 }
 
+export interface PhotoFilterSettings {
+  brightness: number
+  contrast: number
+  saturation: number
+  temperature: number
+  sepia: number
+  grayscale: number
+}
+
 export interface PhotoLayer extends BaseLayer {
   type: 'photo'
   assetId: string
@@ -56,6 +65,7 @@ export interface PhotoLayer extends BaseLayer {
   panX?: number
   panY?: number
   imageRotation?: number
+  filters?: PhotoFilterSettings
   // Независимый размер рамки фотографии внутри сетки.
   frameOverride?: LayerTransform
   // Не задано — фотография свободно размещена на холсте.
