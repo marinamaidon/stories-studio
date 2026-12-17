@@ -4388,6 +4388,17 @@ button { -webkit-tap-highlight-color: transparent; }
   resize: vertical;
   line-height: 1.4;
 }
+/* Desktop text input starts compact and grows with its content. */
+@media (min-width: 701px) {
+  .text-panel .text-control.text-control-wide textarea {
+    box-sizing: border-box;
+    min-height: 40px;
+    max-height: 140px;
+    field-sizing: content;
+    overflow-y: auto;
+    resize: none;
+  }
+}
 .text-control input[type="color"] {
   width: 100%;
   height: 34px;
