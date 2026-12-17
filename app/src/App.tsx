@@ -1420,15 +1420,6 @@ export default function App() {
                     key={layer.id}
                     className={[ "canvas-photo-frame", selectedLayerId === layer.id ? "selected" : "", story.layoutId?.startsWith("polaroid-") ? "layout-polaroid" : "", story.layoutId?.startsWith("film-") ? "layout-film" : "", story.layoutId ? `layout-${story.layoutId}` : "" ].filter(Boolean).join(" ")}
                     style={{ position: 'absolute', left: `${frameTransform.x / story.canvas.width * 100}%`, top: `${frameTransform.y / story.canvas.height * 100}%`, width: `${frameTransform.width / story.canvas.width * 100}%`, height: `${frameTransform.height / story.canvas.height * 100}%`, opacity: frameTransform.opacity, zIndex: story.layers.findIndex((item) => item.id === layer.id) + 1, transform: `rotate(${frameTransform.rotation}deg)` }}
-                    onWheel={(event) => {
-                    event.preventDefault()
-                    event.stopPropagation()
-                    if (layer.locked) return
-                    const factor = event.deltaY < 0 ? 1.08 : 1 / 1.08
-                    const fontSize = Math.max(8, Math.min(500, layer.fontSize * factor))
-                    const scale = fontSize / layer.fontSize
-                    setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'text' ? { ...item, fontSize, letterSpacing: item.letterSpacing * scale, transform: { ...item.transform, width: item.transform.width * scale, height: item.transform.height * scale } } : item) }))
-                  }}
                   onPointerDown={(event) => {
                       if (layer.locked) return
                       event.preventDefault()
@@ -1724,6 +1715,15 @@ export default function App() {
                     WebkitTextStrokeWidth: (layer.strokeWidth ?? 0) > 0 ? `${layer.strokeWidth! / story.canvas.width * 100}cqw` : '0px',
                     WebkitTextStrokeColor: layer.strokeColor || '#ffffff',
                     textShadow: (layer.shadowBlur ?? 0) > 0 ? `${(layer.shadowX ?? 0) / story.canvas.width * 100}cqw ${(layer.shadowY ?? 0) / story.canvas.width * 100}cqw ${(layer.shadowBlur ?? 0) / story.canvas.width * 100}cqw ${colorWithOpacity(layer.shadowColor || '#000000', layer.shadowOpacity ?? 1)}` : undefined,
+                  }}
+                  onWheel={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    if (layer.locked || !layer.fontSize) return
+                    const factor = event.deltaY < 0 ? 1.08 : 1 / 1.08
+                    const fontSize = Math.max(8, Math.min(500, layer.fontSize * factor))
+                    const scale = fontSize / layer.fontSize
+                    setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'text' ? { ...item, fontSize, letterSpacing: item.letterSpacing * scale, transform: { ...item.transform, width: item.transform.width * scale, height: item.transform.height * scale } } : item) }))
                   }}
                   onPointerDown={(event) => {
                     event.preventDefault()
