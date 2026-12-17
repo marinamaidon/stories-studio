@@ -4641,27 +4641,31 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .filters-panel-heading {
   display: flex;
-  flex-flow: row nowrap;
+  flex-flow: row wrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 4px 8px;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
 }
 .filters-panel-heading strong {
   flex: 0 0 auto;
   white-space: nowrap;
 }
 .filters-panel-heading span {
-  display: block;
-  flex: 1 1 auto;
+  display: inline;
+  flex: 0 1 auto;
   width: auto;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.layers-help {
+  margin: 0 0 4px;
+  color: #81766d;
+  font-size: 11px;
+  line-height: 1.45;
 }
 .filters-panel-heading strong { color: #39332e; }
 .filters-panel-heading span,
