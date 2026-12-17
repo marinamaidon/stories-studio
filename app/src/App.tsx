@@ -1020,7 +1020,7 @@ export default function App() {
       fontSize: 76,
       color: '#292521',
       align: 'center',
-      lineHeight: 0,
+      lineHeight: 1.2,
       letterSpacing: 0,
       background: null,
       backgroundOpacity: 1,
@@ -1120,7 +1120,7 @@ export default function App() {
             }
             lines.push(line)
           }
-          const lineHeight = layer.fontSize * (layer.lineHeight || 1.2)
+          const lineHeight = layer.fontSize * (layer.lineHeight > 0 ? Math.max(1, layer.lineHeight) : 1.2)
           let textY = -height / 2 + padding
           for (const line of lines) {
             const textX = layer.align === 'left' ? -width / 2 + padding : layer.align === 'right' ? width / 2 - padding : 0
@@ -1721,7 +1721,7 @@ export default function App() {
                     textDecoration: [layer.underline ? 'underline' : '', layer.strikethrough ? 'line-through' : ''].filter(Boolean).join(' ') || 'none',
                     color: layer.color,
                     textAlign: layer.align,
-                    lineHeight: layer.lineHeight > 0 ? layer.lineHeight : 1,
+                    lineHeight: layer.lineHeight > 0 ? Math.max(1, layer.lineHeight) : 1.2,
                     letterSpacing: `${layer.letterSpacing / story.canvas.width * 100}cqw`,
                     backgroundColor: layer.background ? colorWithOpacity(layer.background, layer.backgroundOpacity ?? 1) : 'transparent',
                     padding: `${(layer.background ? (layer.padding ?? 8) : 0) / story.canvas.width * 100}cqw`,
@@ -2076,7 +2076,7 @@ export default function App() {
                         <button type="button" className={selectedTextLayer.underline ? 'text-toggle active' : 'text-toggle'} aria-pressed={Boolean(selectedTextLayer.underline)} onClick={() => updateSelectedText({ underline: !selectedTextLayer.underline })}><u>Подчёркивание</u></button>
                         <button type="button" className={selectedTextLayer.strikethrough ? 'text-toggle active' : 'text-toggle'} aria-pressed={Boolean(selectedTextLayer.strikethrough)} onClick={() => updateSelectedText({ strikethrough: !selectedTextLayer.strikethrough })}><s>Зачёркивание</s></button>
                       </div>
-                      <label className="text-control text-control-wide">Межстрочный интервал · {selectedTextLayer.lineHeight.toFixed(2)}<input type="range" min="0" max="1.6" step="0.05" value={selectedTextLayer.lineHeight} onChange={(event) => updateSelectedText({ lineHeight: Number(event.target.value) })} /></label>
+                      <label className="text-control text-control-wide">Межстрочный интервал · {(selectedTextLayer.lineHeight > 0 ? Math.max(1, selectedTextLayer.lineHeight) : 1.2).toFixed(2)}<input type="range" min="1" max="2.2" step="0.05" value={selectedTextLayer.lineHeight > 0 ? Math.max(1, selectedTextLayer.lineHeight) : 1.2} onChange={(event) => updateSelectedText({ lineHeight: Number(event.target.value) })} /></label>
                       <label className="text-control text-control-wide">Расстояние между буквами · {selectedTextLayer.letterSpacing} px<input type="range" min="-4" max="20" step="0.5" value={selectedTextLayer.letterSpacing} onChange={(event) => updateSelectedText({ letterSpacing: Number(event.target.value) })} /></label>
                       <div className="text-control-grid">
                         <label className="text-control">Поворот · °<input type="number" min="-180" max="180" value={Math.round(selectedTextLayer.transform.rotation)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, rotation: Math.max(-180, Math.min(180, Number(event.target.value) || 0)) } })} /></label>
