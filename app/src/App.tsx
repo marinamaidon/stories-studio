@@ -1184,7 +1184,7 @@ export default function App() {
           for (const line of lines) {
             const textX = layer.align === 'left' ? -width / 2 + padding : layer.align === 'right' ? width / 2 - padding : 0
             if ((layer.strokeWidth ?? 0) > 0) {
-              context.strokeStyle = layer.strokeColor || '#ffffff'
+              context.strokeStyle = colorWithOpacity(layer.strokeColor || '#ffffff', layer.strokeOpacity ?? 1)
               context.lineWidth = layer.strokeWidth ?? 0
               if (letterSpacing === 0) context.strokeText(line, textX, textY, maxWidth)
               else {
@@ -2108,12 +2108,13 @@ export default function App() {
                         
                       </div>
                       
-                      <div className="text-control-grid">
+                      <div className="text-control-grid text-color-row">
                         <label className="text-control">Цвет<input type="color" value={selectedTextLayer.color} onChange={(event) => updateSelectedText({ color: event.target.value })} /></label>
-                        <span className="text-control">Начертание</span>
+                        <label className="text-control">Прозрачность · %<input type="range" min="0" max="100" value={Math.round((selectedTextLayer.transform.opacity ?? 1) * 100)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, opacity: Number(event.target.value) / 100 } })} /></label>
                       </div>
-                      <div className="text-control-buttons" role="group" aria-label="Начертание текста">
-                        <button type="button" className={((selectedTextLayer.fontWeight ?? 400) >= 600 ? 'text-toggle active' : 'text-toggle')} aria-pressed={(selectedTextLayer.fontWeight ?? 400) >= 600} onClick={() => updateSelectedText({ fontWeight: (selectedTextLayer.fontWeight ?? 400) >= 600 ? 400 : 700 })}><strong>Жирный</strong></button>
+                      <div className="text-style-heading">Начертание</div>
+                      <div className="text-control-buttons text-style-buttons" role="group" aria-label="Начертание текста">
+                        <button type="button" className={((selectedTextLayer.fontWeight ?? 400) >= 600 ? 'text-toggle active' : 'text-toggle')} aria-pressed={(selectedTextLayer.fontWeight ?? 400) >= 600} disabled={!["Caveat", "Comfortaa", "Cormorant Garamond", "DM Sans", "Lora", "Manrope", "Montserrat", "Oswald", "Unbounded", "Georgia", "Arial", "Courier New"].includes(selectedTextLayer.fontFamily)} title={["Caveat", "Comfortaa", "Cormorant Garamond", "DM Sans", "Lora", "Manrope", "Montserrat", "Oswald", "Unbounded", "Georgia", "Arial", "Courier New"].includes(selectedTextLayer.fontFamily) ? "Жирное начертание доступно" : "Этот шрифт не поддерживает жирное начертание"} onClick={() => updateSelectedText({ fontWeight: (selectedTextLayer.fontWeight ?? 400) >= 600 ? 400 : 700 })}><strong>Жирный</strong></button>
                         <button type="button" className={selectedTextLayer.italic ? 'text-toggle active' : 'text-toggle'} aria-pressed={Boolean(selectedTextLayer.italic)} disabled={!["Georgia", "Arial", "Courier New"].includes(selectedTextLayer.fontFamily)} title={["Georgia", "Arial", "Courier New"].includes(selectedTextLayer.fontFamily) ? "Курсив доступен" : "Для этого шрифта курсив недоступен"} onClick={() => updateSelectedText({ italic: !selectedTextLayer.italic })}><em>Курсив</em></button>
                         <button type="button" className={selectedTextLayer.underline ? 'text-toggle active' : 'text-toggle'} aria-pressed={Boolean(selectedTextLayer.underline)} onClick={() => updateSelectedText({ underline: !selectedTextLayer.underline })}><u>Подчёркивание</u></button>
                         <button type="button" className={selectedTextLayer.strikethrough ? 'text-toggle active' : 'text-toggle'} aria-pressed={Boolean(selectedTextLayer.strikethrough)} onClick={() => updateSelectedText({ strikethrough: !selectedTextLayer.strikethrough })}><s>Зачёркивание</s></button>
@@ -2135,12 +2136,17 @@ export default function App() {
                       </>}
                       <div className="text-control-grid">
                         <label className="text-control">Цвет обводки<input type="color" value={selectedTextLayer.strokeColor || '#ffffff'} onChange={(event) => updateSelectedText({ strokeColor: event.target.value })} /></label>
-                        <label className="text-control">Толщина · px<input type="number" min="0" max="20" value={selectedTextLayer.strokeWidth ?? 0} onChange={(event) => updateSelectedText({ strokeWidth: Math.max(0, Math.min(20, Number(event.target.value) || 0)) })} /></label>
+                        <label className="text-control">Прозрачность обводки · %<input type="range" min="0" max="100" value={Math.round((selectedTextLayer.strokeOpacity ?? 1) * 100)} onChange={(event) => updateSelectedText({ strokeOpacity: Number(event.target.value) / 100 })} /></label>
+                      </div>
+                      <div className="text-control-grid">
+                        <label className="text-control">Толщина обводки · px<input type="number" min="0" max="20" value={selectedTextLayer.strokeWidth ?? 0} onChange={(event) => updateSelectedText({ strokeWidth: Math.max(0, Math.min(20, Number(event.target.value) || 0)) })} /></label>
                       </div>
                       <div className="text-control-grid">
                         <label className="text-control">Цвет тени<input type="color" value={selectedTextLayer.shadowColor || '#000000'} onChange={(event) => updateSelectedText({ shadowColor: event.target.value })} /></label>
-                        <label className="text-control">Размытие · px<input type="number" min="0" max="80" value={selectedTextLayer.shadowBlur ?? 0} onChange={(event) => updateSelectedText({ shadowBlur: Math.max(0, Math.min(80, Number(event.target.value) || 0)) })} /></label>
                         <label className="text-control">Прозрачность тени · %<input type="range" min="0" max="100" value={Math.round((selectedTextLayer.shadowOpacity ?? 1) * 100)} onChange={(event) => updateSelectedText({ shadowOpacity: Number(event.target.value) / 100 })} /></label>
+                      </div>
+                      <div className="text-control-grid">
+                        <label className="text-control">Размытие · px<input type="number" min="0" max="80" value={selectedTextLayer.shadowBlur ?? 0} onChange={(event) => updateSelectedText({ shadowBlur: Math.max(0, Math.min(80, Number(event.target.value) || 0)) })} /></label>
                         <label className="text-control">Смещение X<input type="number" min="-100" max="100" value={selectedTextLayer.shadowX ?? 0} onChange={(event) => updateSelectedText({ shadowX: Number(event.target.value) || 0 })} /></label>
                         <label className="text-control">Смещение Y<input type="number" min="-100" max="100" value={selectedTextLayer.shadowY ?? 0} onChange={(event) => updateSelectedText({ shadowY: Number(event.target.value) || 0 })} /></label>
                       </div>
