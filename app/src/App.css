@@ -4446,10 +4446,25 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 700px) {
   .tool-panel.mobile-panel-open:has(.text-panel) {
-    max-height: min(52dvh, 430px);
+    max-height: min(32dvh, 230px);
+    overflow-x: hidden;
+    overflow-y: auto;
   }
-  .text-panel { gap: 9px !important; }
+  .text-panel {
+    gap: 9px !important;
+    min-width: 0;
+    max-width: 100%;
+  }
   .text-control-grid { gap: 8px !important; }
+  /* Prevent iOS Safari from zooming the whole page when a text field gets focus. */
+  .text-control input:not([type="range"]):not([type="color"]),
+  .text-control select,
+  .text-control textarea {
+    box-sizing: border-box;
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .text-control textarea { resize: none; }
 }
 
 
