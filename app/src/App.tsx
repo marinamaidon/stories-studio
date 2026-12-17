@@ -2045,6 +2045,7 @@ export default function App() {
               {activeTool === 'Текст' && (
                 <div className="text-panel">
                   <div className="photos-panel-heading text-panel-heading"><div><strong>Текст</strong></div></div>
+                  {!selectedTextLayer && <p className="text-panel-empty">Добавь текст или выбери текстовый слой на холсте либо во вкладке «Слои».</p>}
                   <div className="text-control-buttons photo-actions text-panel-actions">
                     <button type="button" className="panel-action" onClick={addTextLayer}><EditorIcon name="plus" size={15} />Добавить текст</button>
                     <button type="button" className="panel-action text-delete-action" disabled={!selectedTextLayer} onClick={() => {
@@ -2106,7 +2107,7 @@ export default function App() {
                       </div>
                       
                     </>
-                  ) : <p className="text-panel-empty">Добавь текст или выбери текстовый слой на холсте либо во вкладке «Слои».</p>}
+                  ) : null}
                 </div>
               )}
               {activeTool === 'Слои' && (
