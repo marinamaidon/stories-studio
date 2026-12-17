@@ -2065,8 +2065,6 @@ export default function App() {
                       <div className="text-control-grid">
                         <label className="text-control">Положение X · px<input type="number" value={Math.round(selectedTextLayer.transform.x)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, x: Number(event.target.value) || 0 } })} /></label>
                         <label className="text-control">Положение Y · px<input type="number" value={Math.round(selectedTextLayer.transform.y)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, y: Number(event.target.value) || 0 } })} /></label>
-                        <label className="text-control">Ширина · px<input type="number" min="20" value={Math.round(selectedTextLayer.transform.width)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, width: Math.max(20, Number(event.target.value) || 20) } })} /></label>
-                        <label className="text-control">Высота · px<input type="number" min="20" value={Math.round(selectedTextLayer.transform.height)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, height: Math.max(20, Number(event.target.value) || 20) } })} /></label>
                       </div>
                       <label className="text-check"><input type="checkbox" checked={Boolean(selectedTextLayer.background)} onChange={(event) => updateSelectedText({ background: event.target.checked ? '#fff4e8' : null })} />Подложка</label>
                       {selectedTextLayer.background && <>
