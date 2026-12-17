@@ -4437,6 +4437,10 @@ button { -webkit-tap-highlight-color: transparent; }
   background: #eee5dc;
   color: #39332e;
 }
+.text-toggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 .text-toggle.danger {
   color: #9b4540;
 }
