@@ -4538,3 +4538,79 @@ button { -webkit-tap-highlight-color: transparent; }
   background: transparent;
   cursor: pointer;
 }
+
+
+/* Text editor: compact circular color controls and consistent button alignment. */
+.text-panel .text-control input[type="color"] {
+  box-sizing: border-box;
+  width: 34px;
+  min-width: 34px;
+  max-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 3px;
+  border: 1px solid #ded5cb;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: 0 0 34px;
+  aspect-ratio: 1;
+  cursor: pointer;
+}
+.text-panel .text-control:has(input[type="color"]) {
+  align-items: flex-start;
+}
+.text-panel .text-control-buttons {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  width: 100%;
+  gap: 8px !important;
+}
+.text-panel .text-control-buttons .text-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 8px;
+  text-align: center;
+  white-space: normal;
+}
+.text-panel .text-panel-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px !important;
+}
+.text-panel .text-panel-actions > * {
+  min-width: 0;
+  justify-content: center;
+}
+@media (max-width: 700px) {
+  .text-panel .text-control-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px !important;
+  }
+  .text-panel .text-control-buttons .text-toggle {
+    min-height: 38px;
+    padding: 7px 6px;
+    font-size: 11px;
+  }
+  .text-panel .text-panel-actions {
+    gap: 7px !important;
+  }
+  .text-panel .text-panel-actions > * {
+    min-height: 36px;
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+  .text-panel .text-control-grid {
+    align-items: end;
+    column-gap: 10px !important;
+    row-gap: 9px !important;
+  }
+  .text-panel .text-control:has(input[type="color"]) {
+    justify-content: flex-end;
+    min-height: 54px;
+  }
+}
