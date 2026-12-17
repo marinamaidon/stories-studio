@@ -479,7 +479,7 @@ export default function App() {
   const [selectedFilterPreset, setSelectedFilterPreset] = useState('')
   const selectedPhotoLayer = story.layers.find((layer): layer is PhotoLayer => layer.id === selectedLayerId && layer.type === 'photo')
   const photoLayers = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
-  const activePhotoFilters = selectedPhotoLayer?.filters ?? photoLayers[0]?.filters ?? DEFAULT_PHOTO_FILTERS
+  const activePhotoFilters = { ...DEFAULT_PHOTO_FILTERS, ...(selectedPhotoLayer?.filters ?? photoLayers[0]?.filters) }
   function updatePhotoFilters(patch: Partial<PhotoFilterSettings>, replace = false) {
     if (!applyFiltersToAll && !selectedPhotoLayer) return
     setStory((current) => ({
