@@ -60,6 +60,8 @@ export interface PhotoFilterSettings {
   clarity: number
   fade: number
   blur: number
+  invert: number
+  opacity: number
 }
 
 export interface PhotoLayer extends BaseLayer {
