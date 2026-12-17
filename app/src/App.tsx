@@ -32,7 +32,22 @@ function EditorIcon({ name, size = 20 }: { name: EditorIconName; size?: number }
   return <svg className="editor-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
 
-const DEFAULT_PHOTO_FILTERS: PhotoFilterSettings = { brightness: 100, contrast: 100, saturation: 100, temperature: 0, sepia: 0, grayscale: 0 }
+const DEFAULT_PHOTO_FILTERS: PhotoFilterSettings = { brightness: 100, contrast: 100, saturation: 100, temperature: 0, sepia: 0, grayscale: 0, exposure: 0, hue: 0, highlights: 0, shadows: 0, clarity: 0, fade: 0, blur: 0 }
+
+const PHOTO_FILTER_PRESETS: Record<string, Partial<PhotoFilterSettings>> = {
+  original: DEFAULT_PHOTO_FILTERS,
+  soft: { brightness: 104, contrast: 96, saturation: 86, temperature: 12, sepia: 5, grayscale: 0, exposure: 2, hue: 0, highlights: -8, shadows: 12, clarity: -8, fade: 8, blur: 0 },
+  warm: { brightness: 104, contrast: 102, saturation: 108, temperature: 42, sepia: 12, grayscale: 0, exposure: 3, hue: -4, highlights: 4, shadows: 5, clarity: 4, fade: 0, blur: 0 },
+  cool: { brightness: 102, contrast: 104, saturation: 96, temperature: -35, sepia: 0, grayscale: 0, exposure: 1, hue: 8, highlights: 0, shadows: 4, clarity: 5, fade: 0, blur: 0 },
+  vintage: { brightness: 105, contrast: 90, saturation: 72, temperature: 55, sepia: 28, grayscale: 0, exposure: 3, hue: -8, highlights: -12, shadows: 14, clarity: -10, fade: 28, blur: 0 },
+  film: { brightness: 101, contrast: 108, saturation: 88, temperature: 18, sepia: 8, grayscale: 0, exposure: 0, hue: -3, highlights: -14, shadows: 10, clarity: 12, fade: 12, blur: 0 },
+  pastel: { brightness: 108, contrast: 88, saturation: 82, temperature: 15, sepia: 4, grayscale: 0, exposure: 5, hue: 0, highlights: -10, shadows: 18, clarity: -12, fade: 18, blur: 0 },
+  matte: { brightness: 104, contrast: 86, saturation: 90, temperature: 8, sepia: 0, grayscale: 0, exposure: 2, hue: 0, highlights: -12, shadows: 20, clarity: -6, fade: 34, blur: 0 },
+  cinematic: { brightness: 94, contrast: 124, saturation: 92, temperature: -8, sepia: 0, grayscale: 0, exposure: -5, hue: 4, highlights: -18, shadows: -8, clarity: 18, fade: 0, blur: 0 },
+  bw: { brightness: 103, contrast: 112, saturation: 0, temperature: 0, sepia: 0, grayscale: 100, exposure: 2, hue: 0, highlights: -5, shadows: 8, clarity: 10, fade: 0, blur: 0 },
+  sepia: { brightness: 102, contrast: 96, saturation: 70, temperature: 30, sepia: 72, grayscale: 0, exposure: 1, hue: 0, highlights: -5, shadows: 10, clarity: -4, fade: 16, blur: 0 },
+  vivid: { brightness: 102, contrast: 116, saturation: 138, temperature: 0, sepia: 0, grayscale: 0, exposure: 1, hue: 0, highlights: 0, shadows: 4, clarity: 16, fade: 0, blur: 0 },
+}
 
 function photoFilterCss(filters?: PhotoFilterSettings, layoutId?: string) {
   const values = { ...DEFAULT_PHOTO_FILTERS, ...filters }
@@ -44,13 +59,18 @@ function photoFilterCss(filters?: PhotoFilterSettings, layoutId?: string) {
   else if (layoutId === 'film-frame') layoutFilters.push('saturate(.94) contrast(1.04)')
   else if (layoutId?.startsWith('film-')) layoutFilters.push('sepia(.13) saturate(.86) contrast(1.04) brightness(.98)')
   const warmth = values.temperature
+  const exposure = Math.pow(2, values.exposure / 100)
+  const tonalLift = (values.shadows * 0.0015) + (values.highlights * 0.0004)
+  const contrast = Math.max(0.25, values.contrast / 100 + values.clarity / 200 - values.fade / 250)
+  const brightness = Math.max(0.2, values.brightness / 100 * exposure * (1 + tonalLift + values.fade / 500))
   return [...layoutFilters,
-    `brightness(${values.brightness / 100})`,
-    `contrast(${values.contrast / 100})`,
+    `brightness(${brightness})`,
+    `contrast(${contrast})`,
     `saturate(${values.saturation / 100})`,
     `sepia(${Math.min(1, values.sepia / 100 + Math.max(0, warmth) / 100 * .28)})`,
     `grayscale(${values.grayscale / 100})`,
-    ...(warmth < 0 ? [`hue-rotate(${warmth * .08}deg)`] : []),
+    `hue-rotate(${values.hue + (warmth < 0 ? warmth * .08 : 0)}deg)`,
+    ...(values.blur > 0 ? [`blur(${values.blur / 10}px)`] : []),
   ].join(' ')
 }
 
@@ -456,6 +476,7 @@ export default function App() {
   const gridDragState = useRef<{ boundary: GridBoundary; firstIds: string[]; secondIds: string[]; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const [applyFiltersToAll, setApplyFiltersToAll] = useState(true)
+  const [selectedFilterPreset, setSelectedFilterPreset] = useState('')
   const selectedPhotoLayer = story.layers.find((layer): layer is PhotoLayer => layer.id === selectedLayerId && layer.type === 'photo')
   const photoLayers = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
   const activePhotoFilters = selectedPhotoLayer?.filters ?? photoLayers[0]?.filters ?? DEFAULT_PHOTO_FILTERS
@@ -2164,35 +2185,73 @@ export default function App() {
                         <span>Применить ко всем фото</span>
                       </label>
                       {!applyFiltersToAll && !selectedPhotoLayer && <p className="filters-hint">Выбери фотографию на холсте или в разделе «Слои».</p>}
-                      <div className="filters-presets" aria-label="Готовые фильтры">
-                        <button type="button" className="filter-preset" disabled={!applyFiltersToAll && !selectedPhotoLayer} onClick={() => updatePhotoFilters(DEFAULT_PHOTO_FILTERS, true)}>Оригинал</button>
-                        <button type="button" className="filter-preset" disabled={!applyFiltersToAll && !selectedPhotoLayer} onClick={() => updatePhotoFilters({ brightness: 104, contrast: 96, saturation: 86, temperature: 12, sepia: 5, grayscale: 0 }, true)}>Мягкий</button>
-                        <button type="button" className="filter-preset" disabled={!applyFiltersToAll && !selectedPhotoLayer} onClick={() => updatePhotoFilters({ brightness: 104, contrast: 102, saturation: 108, temperature: 42, sepia: 12, grayscale: 0 }, true)}>Тёплый</button>
-                        <button type="button" className="filter-preset" disabled={!applyFiltersToAll && !selectedPhotoLayer} onClick={() => updatePhotoFilters({ brightness: 105, contrast: 90, saturation: 72, temperature: 55, sepia: 28, grayscale: 0 }, true)}>Винтаж</button>
-                        <button type="button" className="filter-preset" disabled={!applyFiltersToAll && !selectedPhotoLayer} onClick={() => updatePhotoFilters({ brightness: 103, contrast: 112, saturation: 0, temperature: 0, sepia: 0, grayscale: 100 }, true)}>Ч/Б</button>
-                        <button type="button" className="filter-preset" disabled={!applyFiltersToAll && !selectedPhotoLayer} onClick={() => updatePhotoFilters({ brightness: 102, contrast: 112, saturation: 128, temperature: -8, sepia: 0, grayscale: 0 }, true)}>Яркий</button>
-                      </div>
+                      <label className="filter-control filter-preset-select">Готовый фильтр
+                        <select
+                          value={selectedFilterPreset}
+                          disabled={!applyFiltersToAll && !selectedPhotoLayer}
+                          onChange={(event) => {
+                            const preset = event.target.value
+                            setSelectedFilterPreset(preset)
+                            if (preset && PHOTO_FILTER_PRESETS[preset]) updatePhotoFilters(PHOTO_FILTER_PRESETS[preset], true)
+                          }}
+                        >
+                          <option value="">Выбрать фильтр…</option>
+                          <option value="original">Оригинал</option>
+                          <option value="soft">Мягкий</option>
+                          <option value="warm">Тёплый</option>
+                          <option value="cool">Холодный</option>
+                          <option value="vintage">Винтаж</option>
+                          <option value="film">Плёночный</option>
+                          <option value="pastel">Пастельный</option>
+                          <option value="matte">Матовый</option>
+                          <option value="cinematic">Кинематографичный</option>
+                          <option value="bw">Чёрно-белый</option>
+                          <option value="sepia">Сепия</option>
+                          <option value="vivid">Яркий</option>
+                        </select>
+                      </label>
                       <div className="filters-controls">
                         <label className="filter-control">Яркость · {activePhotoFilters.brightness}%
-                          <input type="range" min="50" max="150" value={activePhotoFilters.brightness} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => updatePhotoFilters({ brightness: Number(event.target.value) })} />
+                          <input type="range" min="50" max="150" value={activePhotoFilters.brightness} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ brightness: Number(event.target.value) }) }} />
+                        </label>
+                        <label className="filter-control">Экспозиция · {activePhotoFilters.exposure > 0 ? '+' : ''}{activePhotoFilters.exposure}
+                          <input type="range" min="-100" max="100" value={activePhotoFilters.exposure} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ exposure: Number(event.target.value) }) }} />
                         </label>
                         <label className="filter-control">Контраст · {activePhotoFilters.contrast}%
-                          <input type="range" min="50" max="150" value={activePhotoFilters.contrast} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => updatePhotoFilters({ contrast: Number(event.target.value) })} />
+                          <input type="range" min="50" max="150" value={activePhotoFilters.contrast} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ contrast: Number(event.target.value) }) }} />
+                        </label>
+                        <label className="filter-control">Светлые участки · {activePhotoFilters.highlights > 0 ? '+' : ''}{activePhotoFilters.highlights}
+                          <input type="range" min="-100" max="100" value={activePhotoFilters.highlights} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ highlights: Number(event.target.value) }) }} />
+                        </label>
+                        <label className="filter-control">Тени · {activePhotoFilters.shadows > 0 ? '+' : ''}{activePhotoFilters.shadows}
+                          <input type="range" min="-100" max="100" value={activePhotoFilters.shadows} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ shadows: Number(event.target.value) }) }} />
                         </label>
                         <label className="filter-control">Насыщенность · {activePhotoFilters.saturation}%
-                          <input type="range" min="0" max="180" value={activePhotoFilters.saturation} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => updatePhotoFilters({ saturation: Number(event.target.value) })} />
+                          <input type="range" min="0" max="180" value={activePhotoFilters.saturation} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ saturation: Number(event.target.value) }) }} />
                         </label>
                         <label className="filter-control">Температура · {activePhotoFilters.temperature > 0 ? '+' : ''}{activePhotoFilters.temperature}
-                          <input type="range" min="-100" max="100" value={activePhotoFilters.temperature} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => updatePhotoFilters({ temperature: Number(event.target.value) })} />
+                          <input type="range" min="-100" max="100" value={activePhotoFilters.temperature} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ temperature: Number(event.target.value) }) }} />
+                        </label>
+                        <label className="filter-control">Оттенок · {activePhotoFilters.hue}°
+                          <input type="range" min="-180" max="180" value={activePhotoFilters.hue} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ hue: Number(event.target.value) }) }} />
                         </label>
                         <label className="filter-control">Сепия · {activePhotoFilters.sepia}%
-                          <input type="range" min="0" max="100" value={activePhotoFilters.sepia} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => updatePhotoFilters({ sepia: Number(event.target.value) })} />
+                          <input type="range" min="0" max="100" value={activePhotoFilters.sepia} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ sepia: Number(event.target.value) }) }} />
                         </label>
                         <label className="filter-control">Чёрно-белый · {activePhotoFilters.grayscale}%
-                          <input type="range" min="0" max="100" value={activePhotoFilters.grayscale} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => updatePhotoFilters({ grayscale: Number(event.target.value) })} />
+                          <input type="range" min="0" max="100" value={activePhotoFilters.grayscale} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ grayscale: Number(event.target.value) }) }} />
+                        </label>
+                        <label className="filter-control">Чёткость · {activePhotoFilters.clarity > 0 ? '+' : ''}{activePhotoFilters.clarity}
+                          <input type="range" min="-100" max="100" value={activePhotoFilters.clarity} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ clarity: Number(event.target.value) }) }} />
+                        </label>
+                        <label className="filter-control">Выцветание · {activePhotoFilters.fade}%
+                          <input type="range" min="0" max="100" value={activePhotoFilters.fade} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ fade: Number(event.target.value) }) }} />
+                        </label>
+                        <label className="filter-control">Мягкость · {activePhotoFilters.blur.toFixed(1)}
+                          <input type="range" min="0" max="30" value={activePhotoFilters.blur} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ blur: Number(event.target.value) }) }} />
                         </label>
                       </div>
-                      <button type="button" className="panel-action filters-reset" disabled={!applyFiltersToAll && !selectedPhotoLayer} onClick={() => updatePhotoFilters(DEFAULT_PHOTO_FILTERS, true)}>Сбросить коррекцию</button>
+                      <button type="button" className="panel-action filters-reset" disabled={!applyFiltersToAll && !selectedPhotoLayer} onClick={() => { setSelectedFilterPreset('original'); updatePhotoFilters(DEFAULT_PHOTO_FILTERS, true) }}>Сбросить коррекцию</button>
                     </>
                   )}
                 </div>
