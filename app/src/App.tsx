@@ -2233,51 +2233,66 @@ export default function App() {
                         </select>
                       </label>
                       <div className="filters-controls">
-                        <label className="filter-control">Яркость · {activePhotoFilters.brightness}%
+                        <section className="filter-group">
+                          <strong className="filter-group-title">Свет и тон</strong>
+                          <div className="filter-group-controls">
+<label className="filter-control">Яркость · {activePhotoFilters.brightness}%
                           <input type="range" min="50" max="150" value={activePhotoFilters.brightness} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ brightness: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Экспозиция · {activePhotoFilters.exposure > 0 ? '+' : ''}{activePhotoFilters.exposure}
-                          <input type="range" min="-100" max="100" value={activePhotoFilters.exposure} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ exposure: Number(event.target.value) }) }} />
+<label className="filter-control">Экспозиция · {activePhotoFilters.exposure > 0 ? '+' : ''}{activePhotoFilters.exposure}
+                          <input type="range" min="-100" max="100" value={activePhotoFilters.exposure} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ exposure: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Контраст · {activePhotoFilters.contrast}%
-                          <input type="range" min="50" max="150" value={activePhotoFilters.contrast} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ contrast: Number(event.target.value) }) }} />
+<label className="filter-control">Контраст · {activePhotoFilters.contrast}%
+                          <input type="range" min="50" max="150" value={activePhotoFilters.contrast} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ contrast: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Светлые участки · {activePhotoFilters.highlights > 0 ? '+' : ''}{activePhotoFilters.highlights}
-                          <input type="range" min="-100" max="100" value={activePhotoFilters.highlights} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ highlights: Number(event.target.value) }) }} />
+<label className="filter-control">Светлые участки · {activePhotoFilters.highlights > 0 ? '+' : ''}{activePhotoFilters.highlights}
+                          <input type="range" min="-100" max="100" value={activePhotoFilters.highlights} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ highlights: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Тени · {activePhotoFilters.shadows > 0 ? '+' : ''}{activePhotoFilters.shadows}
-                          <input type="range" min="-100" max="100" value={activePhotoFilters.shadows} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ shadows: Number(event.target.value) }) }} />
+<label className="filter-control">Тени · {activePhotoFilters.shadows > 0 ? '+' : ''}{activePhotoFilters.shadows}
+                          <input type="range" min="-100" max="100" value={activePhotoFilters.shadows} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ shadows: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Насыщенность · {activePhotoFilters.saturation}%
-                          <input type="range" min="0" max="180" value={activePhotoFilters.saturation} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ saturation: Number(event.target.value) }) }} />
+                          </div>
+                        </section>
+                        <section className="filter-group">
+                          <strong className="filter-group-title">Цвет</strong>
+                          <div className="filter-group-controls">
+<label className="filter-control">Насыщенность · {activePhotoFilters.saturation}%
+                          <input type="range" min="0" max="180" value={activePhotoFilters.saturation} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ saturation: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Температура · {activePhotoFilters.temperature > 0 ? '+' : ''}{activePhotoFilters.temperature}
-                          <input type="range" min="-100" max="100" value={activePhotoFilters.temperature} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ temperature: Number(event.target.value) }) }} />
+<label className="filter-control">Температура · {activePhotoFilters.temperature > 0 ? '+' : ''}{activePhotoFilters.temperature}
+                          <input type="range" min="-100" max="100" value={activePhotoFilters.temperature} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ temperature: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Оттенок · {activePhotoFilters.hue}°
-                          <input type="range" min="-180" max="180" value={activePhotoFilters.hue} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ hue: Number(event.target.value) }) }} />
+<label className="filter-control">Оттенок · {activePhotoFilters.hue}°
+                          <input type="range" min="-180" max="180" value={activePhotoFilters.hue} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ hue: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Сепия · {activePhotoFilters.sepia}%
-                          <input type="range" min="0" max="100" value={activePhotoFilters.sepia} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ sepia: Number(event.target.value) }) }} />
+<label className="filter-control">Сепия · {activePhotoFilters.sepia}%
+                          <input type="range" min="0" max="100" value={activePhotoFilters.sepia} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ sepia: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Чёрно-белый · {activePhotoFilters.grayscale}%
-                          <input type="range" min="0" max="100" value={activePhotoFilters.grayscale} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ grayscale: Number(event.target.value) }) }} />
+<label className="filter-control">Чёрно-белый · {activePhotoFilters.grayscale}%
+                          <input type="range" min="0" max="100" value={activePhotoFilters.grayscale} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ grayscale: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Чёткость · {activePhotoFilters.clarity > 0 ? '+' : ''}{activePhotoFilters.clarity}
-                          <input type="range" min="-100" max="100" value={activePhotoFilters.clarity} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ clarity: Number(event.target.value) }) }} />
+                          </div>
+                        </section>
+                        <section className="filter-group">
+                          <strong className="filter-group-title">Детали и эффекты</strong>
+                          <div className="filter-group-controls">
+<label className="filter-control">Чёткость · {activePhotoFilters.clarity > 0 ? '+' : ''}{activePhotoFilters.clarity}
+                          <input type="range" min="-100" max="100" value={activePhotoFilters.clarity} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ clarity: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Выцветание · {activePhotoFilters.fade}%
-                          <input type="range" min="0" max="100" value={activePhotoFilters.fade} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ fade: Number(event.target.value) }) }} />
+<label className="filter-control">Выцветание · {activePhotoFilters.fade}%
+                          <input type="range" min="0" max="100" value={activePhotoFilters.fade} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ fade: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Мягкость · {activePhotoFilters.blur.toFixed(1)}
-                          <input type="range" min="0" max="30" value={activePhotoFilters.blur} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ blur: Number(event.target.value) }) }} />
+<label className="filter-control">Мягкость · {activePhotoFilters.blur.toFixed(1)}
+                          <input type="range" min="0" max="30" value={activePhotoFilters.blur} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ blur: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Негатив · {activePhotoFilters.invert}%
-                          <input type="range" min="0" max="100" value={activePhotoFilters.invert} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ invert: Number(event.target.value) }) }} />
+<label className="filter-control">Негатив · {activePhotoFilters.invert}%
+                          <input type="range" min="0" max="100" value={activePhotoFilters.invert} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ invert: Number(event.target.value) }) }} />
                         </label>
-                        <label className="filter-control">Непрозрачность фото · {activePhotoFilters.opacity}%
-                          <input type="range" min="10" max="100" value={activePhotoFilters.opacity} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ opacity: Number(event.target.value) }) }} />
+<label className="filter-control">Непрозрачность фото · {activePhotoFilters.opacity}%
+                          <input type="range" min="10" max="100" value={activePhotoFilters.opacity} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ opacity: Number(event.target.value) }) }} />
                         </label>
+                          </div>
+                        </section>
                       </div>
                       <button type="button" className="panel-action filters-reset" disabled={!applyFiltersToAll && !selectedPhotoLayer} onClick={() => { setSelectedFilterPreset('original'); updatePhotoFilters(DEFAULT_PHOTO_FILTERS, true) }}>Сбросить коррекцию</button>
                     </>
