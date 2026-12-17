@@ -443,7 +443,7 @@ export default function App() {
     })
     return () => window.cancelAnimationFrame(frame)
   }, [selectedLayerId, activeTool])
-  const textDragState = useRef<{ layerId: string; mode: 'move' | 'resize'; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number; transform: TextLayer['transform']; fontSize: number } | null>(null)
+  const textDragState = useRef<{ layerId: string; mode: 'move' | 'resize'; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number; transform: TextLayer['transform']; fontSize: number; baseWidth: number; letterSpacing: number } | null>(null)
   const userSelectedPhotoId = useRef<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
   const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null)
@@ -1732,7 +1732,7 @@ export default function App() {
                     if (layer.locked) return
                     const canvasBounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
                     if (!canvasBounds) return
-                    textDragState.current = { layerId: layer.id, mode: 'move', pointerX: event.clientX, pointerY: event.clientY, canvasWidth: canvasBounds.width, canvasHeight: canvasBounds.height, transform: { ...layer.transform }, fontSize: layer.fontSize }
+                    textDragState.current = { layerId: layer.id, mode: 'move', pointerX: event.clientX, pointerY: event.clientY, canvasWidth: canvasBounds.width, canvasHeight: canvasBounds.height, transform: { ...layer.transform }, fontSize: layer.fontSize, baseWidth: layer.transform.width, letterSpacing: layer.letterSpacing }
                     event.currentTarget.setPointerCapture(event.pointerId)
                   }}
                   onPointerMove={(event) => {
@@ -1776,8 +1776,10 @@ export default function App() {
                         drag.pointerY = event.clientY
                         drag.transform = { ...drag.transform, width: Math.max(story.canvas.width * 0.12, drag.transform.width + dx), height: Math.max(story.canvas.height * 0.04, drag.transform.height + dy) }
                         const transform = drag.transform
-                        const fontSize = Math.max(8, Math.min(500, drag.fontSize * (transform.width / Math.max(1, layer.transform.width))))
-                        setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'text' ? { ...item, transform, fontSize } : item) }))
+                        const scale = transform.width / Math.max(1, drag.baseWidth)
+                        const fontSize = Math.max(8, Math.min(500, drag.fontSize * scale))
+                        const letterSpacing = drag.letterSpacing * scale
+                        setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'text' ? { ...item, transform, fontSize, letterSpacing } : item) }))
                       }}
                       onPointerUp={() => { textDragState.current = null }}
                       onPointerCancel={() => { textDragState.current = null }}
