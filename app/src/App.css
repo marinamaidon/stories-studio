@@ -4656,8 +4656,8 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .filters-panel-heading span {
   display: block;
-  flex: 1 1 0%;
-  width: 0;
+  flex: 1 1 auto;
+  width: auto;
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
