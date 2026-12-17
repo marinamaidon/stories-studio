@@ -4444,6 +4444,9 @@ button { -webkit-tap-highlight-color: transparent; }
   font-size: 11px;
   line-height: 1.5;
 }
+.canvas-text-content {
+  display: inline;
+}
 @media (max-width: 700px) {
   .tool-panel.mobile-panel-open:has(.text-panel) {
     max-height: min(32dvh, 230px);
@@ -4464,7 +4467,28 @@ button { -webkit-tap-highlight-color: transparent; }
     max-width: 100%;
     font-size: 16px;
   }
-  .text-control textarea { resize: none; }
+  .text-control.text-control-wide textarea {
+    width: 88%;
+    min-height: 40px;
+    max-height: 120px;
+    field-sizing: content;
+    overflow-y: auto;
+    resize: none;
+  }
+  /* Keep every color picker compact and circular on mobile. */
+  .tool-panel input[type="color"] {
+    box-sizing: border-box;
+    width: 34px !important;
+    min-width: 34px;
+    max-width: 34px;
+    height: 34px !important;
+    min-height: 34px;
+    padding: 3px !important;
+    border-radius: 50% !important;
+    overflow: hidden;
+    flex: 0 0 34px;
+    aspect-ratio: 1;
+  }
 }
 
 
