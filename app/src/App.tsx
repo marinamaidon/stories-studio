@@ -476,7 +476,7 @@ export default function App() {
   const gridDragState = useRef<{ boundary: GridBoundary; firstIds: string[]; secondIds: string[]; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const [applyFiltersToAll, setApplyFiltersToAll] = useState(true)
-  const [selectedFilterPreset, setSelectedFilterPreset] = useState('')
+  const [selectedFilterPreset, setSelectedFilterPreset] = useState('original')
   const selectedPhotoLayer = story.layers.find((layer): layer is PhotoLayer => layer.id === selectedLayerId && layer.type === 'photo')
   const photoLayers = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
   const activePhotoFilters = { ...DEFAULT_PHOTO_FILTERS, ...(selectedPhotoLayer?.filters ?? photoLayers[0]?.filters) }
@@ -2201,7 +2201,7 @@ export default function App() {
                             if (preset && PHOTO_FILTER_PRESETS[preset]) updatePhotoFilters(PHOTO_FILTER_PRESETS[preset], true)
                           }}
                         >
-                          <option value="">Выбрать фильтр…</option>
+                          <option value="custom" disabled>Свои настройки</option>
                           <option value="original">Оригинал</option>
                           <option value="soft">Мягкий</option>
                           <option value="warm">Тёплый</option>
@@ -2218,7 +2218,7 @@ export default function App() {
                       </label>
                       <div className="filters-controls">
                         <label className="filter-control">Яркость · {activePhotoFilters.brightness}%
-                          <input type="range" min="50" max="150" value={activePhotoFilters.brightness} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ brightness: Number(event.target.value) }) }} />
+                          <input type="range" min="50" max="150" value={activePhotoFilters.brightness} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset('custom'); updatePhotoFilters({ brightness: Number(event.target.value) }) }} />
                         </label>
                         <label className="filter-control">Экспозиция · {activePhotoFilters.exposure > 0 ? '+' : ''}{activePhotoFilters.exposure}
                           <input type="range" min="-100" max="100" value={activePhotoFilters.exposure} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ exposure: Number(event.target.value) }) }} />
