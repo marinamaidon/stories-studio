@@ -4510,3 +4510,31 @@ button { -webkit-tap-highlight-color: transparent; }
   box-shadow: 0 0 0 2px #fff, 0 1px 5px rgba(0,0,0,.25);
 }
 .text-panel .text-control-buttons:not(.text-panel-actions) { gap: 5px !important; }
+
+
+/* Layout frame color picker matches the compact text color control. */
+.grid-frame-palette {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.grid-frame-custom {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+.grid-frame-custom input {
+  width: 34px;
+  min-width: 34px;
+  max-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 3px;
+  border: 1px solid #d5c9bc;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: 0 0 34px;
+  aspect-ratio: 1;
+  background: transparent;
+  cursor: pointer;
+}
