@@ -434,6 +434,15 @@ export default function App() {
   const gridDragState = useRef<{ boundary: GridBoundary; firstIds: string[]; secondIds: string[]; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number } | null>(null)
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
   const selectedTextLayer = story.layers.find((layer): layer is TextLayer => layer.id === selectedLayerId && layer.type === 'text')
+  const textInputRef = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (activeTool !== 'Текст' || !selectedTextLayer) return
+    const frame = window.requestAnimationFrame(() => {
+      textInputRef.current?.focus()
+      textInputRef.current?.setSelectionRange(textInputRef.current.value.length, textInputRef.current.value.length)
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [selectedLayerId, activeTool])
   const textDragState = useRef<{ layerId: string; mode: 'move' | 'resize'; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number; transform: TextLayer['transform']; fontSize: number } | null>(null)
   const userSelectedPhotoId = useRef<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
@@ -998,7 +1007,7 @@ export default function App() {
       fontSize: 76,
       color: '#292521',
       align: 'center',
-      lineHeight: 1.2,
+      lineHeight: 0,
       letterSpacing: 0,
       background: null,
       backgroundOpacity: 1,
@@ -1411,7 +1420,16 @@ export default function App() {
                     key={layer.id}
                     className={[ "canvas-photo-frame", selectedLayerId === layer.id ? "selected" : "", story.layoutId?.startsWith("polaroid-") ? "layout-polaroid" : "", story.layoutId?.startsWith("film-") ? "layout-film" : "", story.layoutId ? `layout-${story.layoutId}` : "" ].filter(Boolean).join(" ")}
                     style={{ position: 'absolute', left: `${frameTransform.x / story.canvas.width * 100}%`, top: `${frameTransform.y / story.canvas.height * 100}%`, width: `${frameTransform.width / story.canvas.width * 100}%`, height: `${frameTransform.height / story.canvas.height * 100}%`, opacity: frameTransform.opacity, zIndex: story.layers.findIndex((item) => item.id === layer.id) + 1, transform: `rotate(${frameTransform.rotation}deg)` }}
-                    onPointerDown={(event) => {
+                    onWheel={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    if (layer.locked) return
+                    const factor = event.deltaY < 0 ? 1.08 : 1 / 1.08
+                    const fontSize = Math.max(8, Math.min(500, layer.fontSize * factor))
+                    const scale = fontSize / layer.fontSize
+                    setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.map((item) => item.id === layer.id && item.type === 'text' ? { ...item, fontSize, letterSpacing: item.letterSpacing * scale, transform: { ...item.transform, width: item.transform.width * scale, height: item.transform.height * scale } } : item) }))
+                  }}
+                  onPointerDown={(event) => {
                       if (layer.locked) return
                       event.preventDefault()
                       event.stopPropagation()
@@ -1684,8 +1702,11 @@ export default function App() {
                   style={{
                     left: `${layer.transform.x / story.canvas.width * 100}%`,
                     top: `${layer.transform.y / story.canvas.height * 100}%`,
-                    width: `${layer.transform.width / story.canvas.width * 100}%`,
-                    height: `${layer.transform.height / story.canvas.height * 100}%`,
+                    width: 'max-content',
+                    height: 'auto',
+                    maxWidth: '100%',
+                    minWidth: '1px',
+                    minHeight: '1em',
                     opacity: layer.transform.opacity,
                     zIndex: story.layers.findIndex((item) => item.id === layer.id) + 1,
                     transform: `rotate(${layer.transform.rotation}deg)`,
@@ -1696,7 +1717,7 @@ export default function App() {
                     textDecoration: [layer.underline ? 'underline' : '', layer.strikethrough ? 'line-through' : ''].filter(Boolean).join(' ') || 'none',
                     color: layer.color,
                     textAlign: layer.align,
-                    lineHeight: layer.lineHeight,
+                    lineHeight: layer.lineHeight > 0 ? layer.lineHeight : 1,
                     letterSpacing: `${layer.letterSpacing / story.canvas.width * 100}cqw`,
                     backgroundColor: layer.background ? colorWithOpacity(layer.background, layer.backgroundOpacity ?? 1) : 'transparent',
                     padding: `${(layer.background ? (layer.padding ?? 8) : 0) / story.canvas.width * 100}cqw`,
@@ -2020,7 +2041,7 @@ export default function App() {
                   </div>
                   {selectedTextLayer ? (
                     <>
-                      <label className="text-control text-control-wide">Текст<textarea rows={2} placeholder="Введите текст" value={selectedTextLayer.text.replace(/^(Твой текст|Мой текст)/, '')} onChange={(event) => updateSelectedText({ text: event.target.value.replace(/^(Твой текст|Мой текст)/, '') })} /></label>
+                      <label className="text-control text-control-wide">Текст<textarea ref={textInputRef} rows={2} placeholder="Введите текст" value={selectedTextLayer.text.replace(/^(Твой текст|Мой текст)/, '')} onChange={(event) => updateSelectedText({ text: event.target.value.replace(/^(Твой текст|Мой текст)/, '') })} /></label>
                       
                       <div className="text-control-grid">
                         <label className="text-control">Шрифт<select value={selectedTextLayer.fontFamily} onChange={(event) => updateSelectedText({ fontFamily: event.target.value })}>
@@ -2039,11 +2060,11 @@ export default function App() {
                         
                         {(['left', 'center', 'right'] as const).map((align) => <button key={align} type="button" className={selectedTextLayer.align === align ? 'text-toggle active' : 'text-toggle'} onClick={() => updateSelectedText({ align })}>{align === 'left' ? 'Слева' : align === 'center' ? 'Центр' : 'Справа'}</button>)}
                       </div>
-                      <label className="text-control text-control-wide">Межстрочный интервал · {selectedTextLayer.lineHeight.toFixed(2)}<input type="range" min="0.8" max="2.4" step="0.05" value={selectedTextLayer.lineHeight} onChange={(event) => updateSelectedText({ lineHeight: Number(event.target.value) })} /></label>
+                      <label className="text-control text-control-wide">Межстрочный интервал · {selectedTextLayer.lineHeight.toFixed(2)}<input type="range" min="0" max="1.6" step="0.05" value={selectedTextLayer.lineHeight} onChange={(event) => updateSelectedText({ lineHeight: Number(event.target.value) })} /></label>
                       <label className="text-control text-control-wide">Расстояние между буквами · {selectedTextLayer.letterSpacing} px<input type="range" min="-4" max="20" step="0.5" value={selectedTextLayer.letterSpacing} onChange={(event) => updateSelectedText({ letterSpacing: Number(event.target.value) })} /></label>
                       <div className="text-control-grid">
                         <label className="text-control">Поворот · °<input type="number" min="-180" max="180" value={Math.round(selectedTextLayer.transform.rotation)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, rotation: Math.max(-180, Math.min(180, Number(event.target.value) || 0)) } })} /></label>
-                        <label className="text-control">Прозрачность · %<input type="range" min="0" max="100" value={Math.round(selectedTextLayer.transform.opacity * 100)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, opacity: Number(event.target.value) / 100 } })} /></label>
+                        <label className="text-control">Прозрачность · %<input type="range" min="0" max="100" value={Math.round((1 - selectedTextLayer.transform.opacity) * 100)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, opacity: 1 - Number(event.target.value) / 100 } })} /></label>
                       </div>
                       <div className="text-control-grid">
                         <label className="text-control">Положение X · px<input type="number" value={Math.round(selectedTextLayer.transform.x)} onChange={(event) => updateSelectedText({ transform: { ...selectedTextLayer.transform, x: Number(event.target.value) || 0 } })} /></label>
