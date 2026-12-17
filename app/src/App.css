@@ -4342,7 +4342,7 @@ button { -webkit-tap-highlight-color: transparent; }
   align-items: stretch;
   width: 100%;
   min-width: 0;
-  gap: 12px !important;
+  gap: 8px !important;
 }
 .text-panel-heading {
   display: flex !important;
@@ -4363,7 +4363,7 @@ button { -webkit-tap-highlight-color: transparent; }
   flex-direction: column;
   align-items: stretch;
   min-width: 0;
-  gap: 5px !important;
+  gap: 3px !important;
   color: #71665d;
   font-size: 10px;
   font-weight: 700;
@@ -4414,7 +4414,7 @@ button { -webkit-tap-highlight-color: transparent; }
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
-  gap: 10px !important;
+  gap: 8px !important;
 }
 .text-control-buttons {
   display: flex !important;
