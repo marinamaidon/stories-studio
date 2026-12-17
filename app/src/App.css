@@ -4274,6 +4274,11 @@ button { -webkit-tap-highlight-color: transparent; }
     min-width: 0;
   }
 
+  .tool-panel .layers-panel-list > .layer-row:only-of-type {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
   .tool-panel .layers-panel-list .layer-name {
     white-space: normal;
     overflow: visible;
