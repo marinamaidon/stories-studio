@@ -2068,7 +2068,13 @@ export default function App() {
                       
                       <div className="text-control-grid">
                         <label className="text-control">Цвет<input type="color" value={selectedTextLayer.color} onChange={(event) => updateSelectedText({ color: event.target.value })} /></label>
-                        <label className="text-control">Начертание<select value={selectedTextLayer.fontWeight ?? 400} onChange={(event) => updateSelectedText({ fontWeight: Number(event.target.value) })}><option value="400">Обычный</option><option value="500">Средний</option><option value="600">Полужирный</option><option value="700">Жирный</option><option value="800">Очень жирный</option></select></label>
+                        <span className="text-control">Начертание</span>
+                      </div>
+                      <div className="text-control-buttons" role="group" aria-label="Начертание текста">
+                        <button type="button" className={((selectedTextLayer.fontWeight ?? 400) >= 600 ? 'text-toggle active' : 'text-toggle')} aria-pressed={(selectedTextLayer.fontWeight ?? 400) >= 600} onClick={() => updateSelectedText({ fontWeight: (selectedTextLayer.fontWeight ?? 400) >= 600 ? 400 : 700 })}><strong>Жирный</strong></button>
+                        <button type="button" className={selectedTextLayer.italic ? 'text-toggle active' : 'text-toggle'} aria-pressed={Boolean(selectedTextLayer.italic)} onClick={() => updateSelectedText({ italic: !selectedTextLayer.italic })}><em>Курсив</em></button>
+                        <button type="button" className={selectedTextLayer.underline ? 'text-toggle active' : 'text-toggle'} aria-pressed={Boolean(selectedTextLayer.underline)} onClick={() => updateSelectedText({ underline: !selectedTextLayer.underline })}><u>Подчёркивание</u></button>
+                        <button type="button" className={selectedTextLayer.strikethrough ? 'text-toggle active' : 'text-toggle'} aria-pressed={Boolean(selectedTextLayer.strikethrough)} onClick={() => updateSelectedText({ strikethrough: !selectedTextLayer.strikethrough })}><s>Зачёркивание</s></button>
                       </div>
                       <label className="text-control text-control-wide">Межстрочный интервал · {selectedTextLayer.lineHeight.toFixed(2)}<input type="range" min="0" max="1.6" step="0.05" value={selectedTextLayer.lineHeight} onChange={(event) => updateSelectedText({ lineHeight: Number(event.target.value) })} /></label>
                       <label className="text-control text-control-wide">Расстояние между буквами · {selectedTextLayer.letterSpacing} px<input type="range" min="-4" max="20" step="0.5" value={selectedTextLayer.letterSpacing} onChange={(event) => updateSelectedText({ letterSpacing: Number(event.target.value) })} /></label>
