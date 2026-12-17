@@ -1986,24 +1986,15 @@ export default function App() {
                   })()}
                   {((story.layers.filter((layer) => layer.type === 'photo').length === 1 && layoutCategory === 'overlap' ? 'grids' : layoutCategory) === 'grids' || layoutCategory === 'geometry') && (
                     <div className="grid-frame-control">
-                      <label className="grid-frame-toggle">
-                        <input type="checkbox" checked={gridFrameEnabled || story.canvas.background !== FRAME_BACKGROUND || (story.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND)} onChange={(event) => {
-                          const enabled = event.target.checked
-                          setGridFrameEnabled(enabled)
-                          setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), canvas: { ...current.canvas, background: enabled ? gridFrameColor : FRAME_BACKGROUND }, cells: (current.cells ?? []).map((cell) => ({ ...cell, background: enabled ? gridFrameColor : FRAME_BACKGROUND })) }))
-                        }} />
-                        <span>Изменить цвет белого поля рамки</span>
-                      </label>
-                      {(gridFrameEnabled || story.canvas.background !== FRAME_BACKGROUND || (story.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND)) && (
-                        <div className="grid-frame-palette">
-                          <span className="grid-frame-palette-title">Цвет поля</span>
-                          <label className="grid-frame-custom"><input aria-label="Выбрать цвет поля рамки" type="color" value={gridFrameColor} onChange={(event) => {
-                            const color = event.target.value
-                            setGridFrameColor(color)
-                            setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), canvas: { ...current.canvas, background: color }, cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })) }))
-                          }} /></label>
-                        </div>
-                      )}
+                      <div className="grid-frame-palette">
+                        <span className="grid-frame-palette-title">Цвет рамки</span>
+                        <label className="grid-frame-custom"><input aria-label="Выбрать цвет рамки" type="color" value={gridFrameColor} onChange={(event) => {
+                          const color = event.target.value
+                          setGridFrameColor(color)
+                          setGridFrameEnabled(true)
+                          setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), canvas: { ...current.canvas, background: color }, cells: (current.cells ?? []).map((cell) => ({ ...cell, background: color })) }))
+                        }} /></label>
+                      </div>
                     </div>
                   )}
                   {story.cells && story.cells.length > 1 && <div className="grid-edit-controls"><span>Перетаскивай разделители, чтобы изменить пропорции ячеек.</span></div>}
