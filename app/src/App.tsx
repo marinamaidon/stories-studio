@@ -443,6 +443,19 @@ export default function App() {
     })
     return () => window.cancelAnimationFrame(frame)
   }, [selectedLayerId, activeTool])
+  useEffect(() => {
+    const handleDeleteSelectedText = (event: KeyboardEvent) => {
+      if (event.key !== 'Delete' || !selectedTextLayer) return
+      const target = event.target
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"]'))) return
+      event.preventDefault()
+      const id = selectedTextLayer.id
+      setStory((current) => ({ ...current, updatedAt: new Date().toISOString(), layers: current.layers.filter((layer) => layer.id !== id) }))
+      setSelectedLayerId(null)
+    }
+    window.addEventListener('keydown', handleDeleteSelectedText)
+    return () => window.removeEventListener('keydown', handleDeleteSelectedText)
+  }, [selectedTextLayer?.id, setStory])
   const textDragState = useRef<{ layerId: string; mode: 'move' | 'resize'; pointerX: number; pointerY: number; canvasWidth: number; canvasHeight: number; transform: TextLayer['transform']; fontSize: number; baseWidth: number; letterSpacing: number } | null>(null)
   const userSelectedPhotoId = useRef<string | null>(null)
   const [layoutMessage, setLayoutMessage] = useState('Выбери макет для фотографий.')
