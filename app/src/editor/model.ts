@@ -53,6 +53,13 @@ export interface PhotoFilterSettings {
   temperature: number
   sepia: number
   grayscale: number
+  exposure: number
+  hue: number
+  highlights: number
+  shadows: number
+  clarity: number
+  fade: number
+  blur: number
 }
 
 export interface PhotoLayer extends BaseLayer {
