@@ -4291,9 +4291,14 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .canvas-text-layer {
   position: absolute;
-  display: block;
+  display: inline-block;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: visible;
+  width: max-content;
+  max-width: 100%;
+  min-width: 1px;
+  min-height: 1em;
+  padding: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: normal;
@@ -4302,7 +4307,7 @@ button { -webkit-tap-highlight-color: transparent; }
   touch-action: none;
   cursor: move;
   transform-origin: center;
-  line-height: 1.2;
+  line-height: 1;
 }
 .canvas-text-layer.selected {
   outline: 1px dashed #9a6f50;
