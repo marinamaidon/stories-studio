@@ -1764,7 +1764,7 @@ export default function App() {
                         event.stopPropagation()
                         const bounds = event.currentTarget.closest('.story-canvas')?.getBoundingClientRect()
                         if (!bounds) return
-                        textDragState.current = { layerId: layer.id, mode: 'resize', pointerX: event.clientX, pointerY: event.clientY, canvasWidth: bounds.width, canvasHeight: bounds.height, transform: { ...layer.transform }, fontSize: layer.fontSize }
+                        textDragState.current = { layerId: layer.id, mode: 'resize', pointerX: event.clientX, pointerY: event.clientY, canvasWidth: bounds.width, canvasHeight: bounds.height, transform: { ...layer.transform }, fontSize: layer.fontSize, baseWidth: layer.transform.width, letterSpacing: layer.letterSpacing }
                         event.currentTarget.setPointerCapture(event.pointerId)
                       }}
                       onPointerMove={(event) => {
