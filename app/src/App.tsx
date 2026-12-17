@@ -32,7 +32,7 @@ function EditorIcon({ name, size = 20 }: { name: EditorIconName; size?: number }
   return <svg className="editor-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
 
-const DEFAULT_PHOTO_FILTERS: PhotoFilterSettings = { brightness: 100, contrast: 100, saturation: 100, temperature: 0, sepia: 0, grayscale: 0, exposure: 0, hue: 0, highlights: 0, shadows: 0, clarity: 0, fade: 0, blur: 0 }
+const DEFAULT_PHOTO_FILTERS: PhotoFilterSettings = { brightness: 100, contrast: 100, saturation: 100, temperature: 0, sepia: 0, grayscale: 0, exposure: 0, hue: 0, highlights: 0, shadows: 0, clarity: 0, fade: 0, blur: 0, invert: 0, opacity: 100 }
 
 const PHOTO_FILTER_PRESETS: Record<string, Partial<PhotoFilterSettings>> = {
   original: DEFAULT_PHOTO_FILTERS,
@@ -47,6 +47,13 @@ const PHOTO_FILTER_PRESETS: Record<string, Partial<PhotoFilterSettings>> = {
   bw: { brightness: 103, contrast: 112, saturation: 0, temperature: 0, sepia: 0, grayscale: 100, exposure: 2, hue: 0, highlights: -5, shadows: 8, clarity: 10, fade: 0, blur: 0 },
   sepia: { brightness: 102, contrast: 96, saturation: 70, temperature: 30, sepia: 72, grayscale: 0, exposure: 1, hue: 0, highlights: -5, shadows: 10, clarity: -4, fade: 16, blur: 0 },
   vivid: { brightness: 102, contrast: 116, saturation: 138, temperature: 0, sepia: 0, grayscale: 0, exposure: 1, hue: 0, highlights: 0, shadows: 4, clarity: 16, fade: 0, blur: 0 },
+  rose: { brightness: 106, contrast: 94, saturation: 92, temperature: 28, sepia: 10, grayscale: 0, exposure: 4, hue: 12, highlights: -12, shadows: 16, clarity: -8, fade: 16, blur: 0, invert: 0, opacity: 100 },
+  golden: { brightness: 108, contrast: 102, saturation: 116, temperature: 62, sepia: 22, grayscale: 0, exposure: 8, hue: -8, highlights: 8, shadows: 12, clarity: 8, fade: 0, blur: 0, invert: 0, opacity: 100 },
+  frost: { brightness: 108, contrast: 108, saturation: 78, temperature: -72, sepia: 0, grayscale: 0, exposure: 7, hue: 18, highlights: 16, shadows: -8, clarity: 14, fade: 8, blur: 0, invert: 0, opacity: 100 },
+  dramatic: { brightness: 88, contrast: 142, saturation: 112, temperature: -12, sepia: 0, grayscale: 0, exposure: -12, hue: -4, highlights: -32, shadows: -18, clarity: 34, fade: 0, blur: 0, invert: 0, opacity: 100 },
+  fadedFilm: { brightness: 110, contrast: 82, saturation: 68, temperature: 24, sepia: 12, grayscale: 0, exposure: 8, hue: -6, highlights: -18, shadows: 26, clarity: -14, fade: 48, blur: 0, invert: 0, opacity: 100 },
+  night: { brightness: 76, contrast: 128, saturation: 88, temperature: -28, sepia: 0, grayscale: 0, exposure: -22, hue: 14, highlights: -24, shadows: -12, clarity: 22, fade: 0, blur: 0, invert: 0, opacity: 100 },
+  negative: { brightness: 100, contrast: 100, saturation: 100, temperature: 0, sepia: 0, grayscale: 0, exposure: 0, hue: 0, highlights: 0, shadows: 0, clarity: 0, fade: 0, blur: 0, invert: 100, opacity: 100 },
 }
 
 function photoFilterCss(filters?: PhotoFilterSettings, layoutId?: string) {
@@ -69,6 +76,8 @@ function photoFilterCss(filters?: PhotoFilterSettings, layoutId?: string) {
     `saturate(${values.saturation / 100})`,
     `sepia(${Math.min(1, values.sepia / 100 + Math.max(0, warmth) / 100 * .28)})`,
     `grayscale(${values.grayscale / 100})`,
+    `invert(${values.invert / 100})`,
+    `opacity(${values.opacity / 100})`,
     `hue-rotate(${values.hue + (warmth < 0 ? warmth * .08 : 0)}deg)`,
     ...(values.blur > 0 ? [`blur(${values.blur / 10}px)`] : []),
   ].join(' ')
@@ -2214,6 +2223,13 @@ export default function App() {
                           <option value="bw">Чёрно-белый</option>
                           <option value="sepia">Сепия</option>
                           <option value="vivid">Яркий</option>
+                          <option value="rose">Розовый тон</option>
+                          <option value="golden">Золотой час</option>
+                          <option value="frost">Морозный</option>
+                          <option value="dramatic">Драматичный</option>
+                          <option value="fadedFilm">Выцветшая плёнка</option>
+                          <option value="night">Ночной</option>
+                          <option value="negative">Негатив</option>
                         </select>
                       </label>
                       <div className="filters-controls">
@@ -2255,6 +2271,12 @@ export default function App() {
                         </label>
                         <label className="filter-control">Мягкость · {activePhotoFilters.blur.toFixed(1)}
                           <input type="range" min="0" max="30" value={activePhotoFilters.blur} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ blur: Number(event.target.value) }) }} />
+                        </label>
+                        <label className="filter-control">Негатив · {activePhotoFilters.invert}%
+                          <input type="range" min="0" max="100" value={activePhotoFilters.invert} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ invert: Number(event.target.value) }) }} />
+                        </label>
+                        <label className="filter-control">Непрозрачность фото · {activePhotoFilters.opacity}%
+                          <input type="range" min="10" max="100" value={activePhotoFilters.opacity} disabled={!applyFiltersToAll && !selectedPhotoLayer} onChange={(event) => { setSelectedFilterPreset(''); updatePhotoFilters({ opacity: Number(event.target.value) }) }} />
                         </label>
                       </div>
                       <button type="button" className="panel-action filters-reset" disabled={!applyFiltersToAll && !selectedPhotoLayer} onClick={() => { setSelectedFilterPreset('original'); updatePhotoFilters(DEFAULT_PHOTO_FILTERS, true) }}>Сбросить коррекцию</button>
