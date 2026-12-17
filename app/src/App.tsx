@@ -2167,6 +2167,7 @@ export default function App() {
               {activeTool === 'Слои' && (
                 <div className="layers-panel-list">
                   <strong>Слои · {story.layers.length}</strong>
+                  <p className="layers-help">Нажми на название, чтобы выбрать слой. Глаз показывает или скрывает его, стрелки меняют порядок, замок блокирует перемещение и редактирование, корзина удаляет слой.</p>
                   {story.layers.length === 0
                     ? <span>Пока нет объектов на холсте.</span>
                     : story.layers.map((layer, index) => (
