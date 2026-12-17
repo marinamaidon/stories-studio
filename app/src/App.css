@@ -1068,8 +1068,8 @@ button { -webkit-tap-highlight-color: transparent; }
 
   .tool-dock {
     display: flex;
-    flex: 0 1 clamp(350px, 42vw, 620px);
-    width: clamp(350px, 42vw, 620px);
+    flex: 0 1 clamp(460px, 50vw, 760px);
+    width: clamp(460px, 50vw, 760px);
     min-width: 0;
     align-self: stretch;
     align-items: stretch;
@@ -1135,7 +1135,7 @@ button { -webkit-tap-highlight-color: transparent; }
     top: 0;
     right: calc(100% + 8px);
     bottom: 0;
-    width: min(380px, calc(100vw - 120px));
+    width: min(560px, calc(100vw - 120px));
     max-width: calc(100vw - 120px);
     box-shadow: 0 12px 32px #44382a24;
   }
@@ -4630,6 +4630,22 @@ button { -webkit-tap-highlight-color: transparent; }
   }
 }
 
+
+@media (min-width: 701px) {
+  .filters-panel-heading {
+    flex-flow: row nowrap;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .filters-panel-heading strong,
+  .filters-panel-heading span {
+    white-space: nowrap;
+  }
+  .filters-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
 
 /* Photo filters panel */
 .filters-panel {
