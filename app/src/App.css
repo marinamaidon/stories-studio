@@ -4629,3 +4629,93 @@ button { -webkit-tap-highlight-color: transparent; }
     min-height: 54px;
   }
 }
+
+
+/* Photo filters panel */
+.filters-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  color: #62564d;
+}
+.filters-panel-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.filters-panel-heading strong { color: #39332e; }
+.filters-panel-heading span,
+.filters-hint,
+.filters-empty {
+  margin: 0;
+  color: #81766d;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.filter-target-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.filter-target-control select {
+  min-width: 0;
+  flex: 1;
+}
+.filters-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.filter-preset {
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 1px solid #ded5cb;
+  border-radius: 4px;
+  background: #fffdfa;
+  color: #62564d;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.filter-preset:active:not(:disabled) {
+  border-color: #9a8170;
+  background: #eee5dc;
+}
+.filter-preset:disabled,
+.filters-reset:disabled,
+.filter-control input:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.filters-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+.filter-control {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  color: #62564d;
+  font-size: 11px;
+}
+.filter-control input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  accent-color: #9a8170;
+}
+.filters-reset { align-self: flex-start; }
+@media (max-width: 700px) {
+  .filters-panel { gap: 10px; }
+  .filters-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .filter-preset { min-height: 36px; padding: 5px 4px; font-size: 10px; }
+  .filters-controls { gap: 9px 10px; }
+  .filter-control { font-size: 10px; }
+  .filter-target-control { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .filter-target-control select { width: 100%; }
+}
