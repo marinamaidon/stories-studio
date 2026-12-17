@@ -1711,7 +1711,6 @@ export default function App() {
                     maxWidth: '100%',
                     minWidth: '1px',
                     minHeight: '1em',
-                    opacity: layer.transform.opacity,
                     zIndex: story.layers.findIndex((item) => item.id === layer.id) + 1,
                     transform: `rotate(${layer.transform.rotation}deg)`,
                     fontFamily: layer.fontFamily,
@@ -1766,7 +1765,7 @@ export default function App() {
                   onPointerUp={() => { textDragState.current = null }}
                   onPointerCancel={() => { textDragState.current = null }}
                 >
-                  {layer.text.replace(/^(Твой текст|Мой текст)/, '')}
+                  <span className="canvas-text-content" style={{ opacity: layer.transform.opacity }}>{layer.text.replace(/^(Твой текст|Мой текст)/, '')}</span>
                   {selectedLayerId === layer.id && !layer.locked && (
                     <button
                       type="button"
