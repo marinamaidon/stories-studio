@@ -4641,8 +4641,11 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .filters-panel-heading {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
 }
 .filters-panel-heading strong { color: #39332e; }
 .filters-panel-heading span,
@@ -4654,15 +4657,20 @@ button { -webkit-tap-highlight-color: transparent; }
   line-height: 1.45;
 }
 .filter-target-control {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  align-self: flex-start;
+  gap: 7px;
   font-size: 11px;
   font-weight: 600;
+  cursor: pointer;
 }
-.filter-target-control select {
-  min-width: 0;
-  flex: 1;
+.filter-target-control input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex: 0 0 15px;
+  accent-color: #9a8170;
 }
 .filters-presets {
   display: grid;
@@ -4716,6 +4724,4 @@ button { -webkit-tap-highlight-color: transparent; }
   .filter-preset { min-height: 36px; padding: 5px 4px; font-size: 10px; }
   .filters-controls { gap: 9px 10px; }
   .filter-control { font-size: 10px; }
-  .filter-target-control { align-items: flex-start; flex-direction: column; gap: 5px; }
-  .filter-target-control select { width: 100%; }
 }
