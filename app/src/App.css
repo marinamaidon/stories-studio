@@ -4718,3 +4718,11 @@ button { -webkit-tap-highlight-color: transparent; }
   .filter-control select { min-height: 40px; font-size: 16px; }
   .filter-control { font-size: 10px; }
 }
+
+
+/* Text formatting hierarchy and left-aligned controls. */
+.text-color-row { align-items: center; }
+.text-color-row .text-control { text-align: left; }
+.text-style-heading { width: 100%; text-align: left; color: #71665d; font-size: 10px; font-weight: 700; }
+.text-panel .text-style-buttons { justify-content: flex-start; justify-items: start; }
+.text-panel .text-style-buttons .text-toggle { justify-self: start; }
