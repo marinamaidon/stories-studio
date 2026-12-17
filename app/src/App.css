@@ -4643,9 +4643,21 @@ button { -webkit-tap-highlight-color: transparent; }
   display: flex;
   flex-direction: row;
   align-items: baseline;
-  flex-wrap: wrap;
-  column-gap: 8px;
-  row-gap: 2px;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.filters-panel-heading strong,
+.filters-panel-heading span {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.filters-panel-heading span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .filters-panel-heading strong { color: #39332e; }
 .filters-panel-heading span,
