@@ -2197,12 +2197,10 @@ export default function App() {
                     <p className="filters-empty">Сначала добавь фотографию, затем можно будет настроить её цвет.</p>
                   ) : (
                     <>
-                      {photoLayers.length > 1 && (
-                        <label className="filter-target-control">
-                          <input type="checkbox" checked={applyFiltersToAll} onChange={(event) => setApplyFiltersToAll(event.target.checked)} />
-                          <span>Применить ко всем фото</span>
-                        </label>
-                      )}
+                      <label className="filter-target-control">
+                        <input type="checkbox" checked={photoLayers.length === 1 || applyFiltersToAll} disabled={photoLayers.length === 1} onChange={(event) => setApplyFiltersToAll(event.target.checked)} />
+                        <span>Применить ко всем фото</span>
+                      </label>
                       {photoLayers.length > 1 && !applyFiltersToAll && !selectedPhotoLayer && <p className="filters-hint">Выбери фотографию на холсте или в разделе «Слои».</p>}
                       <label className="filter-control filter-preset-select">Готовый фильтр
                         <select
