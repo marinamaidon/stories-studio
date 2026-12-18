@@ -4632,13 +4632,22 @@ button { -webkit-tap-highlight-color: transparent; }
 
 
 @media (min-width: 701px) {
-  .filters-panel-heading {
-    flex-flow: row nowrap;
+  .tool-panel .filters-panel-heading {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
     align-items: baseline;
     gap: 8px;
+    min-width: 0;
   }
-  .filters-panel-heading strong,
-  .filters-panel-heading span {
+  .tool-panel .filters-panel-heading strong {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .tool-panel .filters-panel-heading span {
+    flex: 1 1 auto;
+    max-width: none;
+    min-width: 0;
     white-space: nowrap;
   }
   .filters-controls {
