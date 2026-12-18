@@ -490,13 +490,14 @@ export default function App() {
   const photoLayers = story.layers.filter((layer): layer is PhotoLayer => layer.type === 'photo')
   const activePhotoFilters = { ...DEFAULT_PHOTO_FILTERS, ...(selectedPhotoLayer?.filters ?? photoLayers[0]?.filters) }
   function updatePhotoFilters(patch: Partial<PhotoFilterSettings>, replace = false) {
-    if (!applyFiltersToAll && !selectedPhotoLayer) return
+    const shouldApplyToAll = photoLayers.length <= 1 || applyFiltersToAll
+    if (!shouldApplyToAll && !selectedPhotoLayer) return
     setStory((current) => ({
       ...current,
       updatedAt: new Date().toISOString(),
       layers: current.layers.map((layer) => {
         if (layer.type !== 'photo') return layer
-        if (!applyFiltersToAll && layer.id !== selectedPhotoLayer?.id) return layer
+        if (!shouldApplyToAll && layer.id !== selectedPhotoLayer?.id) return layer
         return { ...layer, filters: replace ? { ...DEFAULT_PHOTO_FILTERS, ...patch } : { ...DEFAULT_PHOTO_FILTERS, ...layer.filters, ...patch } }
       }),
     }))
@@ -2196,15 +2197,17 @@ export default function App() {
                     <p className="filters-empty">Сначала добавь фотографию, затем можно будет настроить её цвет.</p>
                   ) : (
                     <>
-                      <label className="filter-target-control">
-                        <input type="checkbox" checked={applyFiltersToAll} onChange={(event) => setApplyFiltersToAll(event.target.checked)} />
-                        <span>Применить ко всем фото</span>
-                      </label>
-                      {!applyFiltersToAll && !selectedPhotoLayer && <p className="filters-hint">Выбери фотографию на холсте или в разделе «Слои».</p>}
+                      {photoLayers.length > 1 && (
+                        <label className="filter-target-control">
+                          <input type="checkbox" checked={applyFiltersToAll} onChange={(event) => setApplyFiltersToAll(event.target.checked)} />
+                          <span>Применить ко всем фото</span>
+                        </label>
+                      )}
+                      {photoLayers.length > 1 && !applyFiltersToAll && !selectedPhotoLayer && <p className="filters-hint">Выбери фотографию на холсте или в разделе «Слои».</p>}
                       <label className="filter-control filter-preset-select">Готовый фильтр
                         <select
                           value={selectedFilterPreset}
-                          disabled={!applyFiltersToAll && !selectedPhotoLayer}
+                          disabled={photoLayers.length > 1 && !applyFiltersToAll && !selectedPhotoLayer}
                           onChange={(event) => {
                             const preset = event.target.value
                             setSelectedFilterPreset(preset)
