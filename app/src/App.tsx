@@ -535,6 +535,32 @@ export default function App() {
   const [layoutRadius, setLayoutRadius] = useState(0)
   const [gridFrameEnabled, setGridFrameEnabled] = useState(false)
   const [gridFrameColor, setGridFrameColor] = useState('#ffffff')
+
+  function currentEditorSettings() {
+    return { layoutGap, layoutPadding, layoutRadius, gridFrameEnabled, gridFrameColor, applyFiltersToAll, selectedFilterPreset, selectedLayoutId }
+  }
+
+  function restoreEditorSettings(document: StoryDocument) {
+    const settings = document.editorSettings
+    setLayoutGap(settings?.layoutGap ?? 8)
+    setLayoutPadding(settings?.layoutPadding ?? 16)
+    setLayoutRadius(settings?.layoutRadius ?? 0)
+    setGridFrameEnabled(settings?.gridFrameEnabled ?? (document.cells ?? []).some((cell) => cell.background !== FRAME_BACKGROUND))
+    setGridFrameColor(settings?.gridFrameColor ?? document.canvas.background ?? FRAME_BACKGROUND)
+    setApplyFiltersToAll(settings?.applyFiltersToAll ?? true)
+    setSelectedFilterPreset(settings?.selectedFilterPreset ?? 'original')
+    setSelectedLayoutId(settings?.selectedLayoutId ?? document.layoutId ?? null)
+  }
+
+  useEffect(() => {
+    if (!editorOpen) return
+    const settings = currentEditorSettings()
+    setStory((current) => {
+      const previous = current.editorSettings
+      if (previous && Object.keys(settings).every((key) => previous[key as keyof typeof settings] === settings[key as keyof typeof settings])) return current
+      return { ...current, updatedAt: new Date().toISOString(), editorSettings: settings }
+    })
+  }, [editorOpen, layoutGap, layoutPadding, layoutRadius, gridFrameEnabled, gridFrameColor, applyFiltersToAll, selectedFilterPreset, selectedLayoutId])
   const [photoLimitNotice, setPhotoLimitNotice] = useState<{ accepted: number; rejected: number } | null>(null)
   const [pendingPhotoUpload, setPendingPhotoUpload] = useState<{ files: File[]; selectedLayerId: string | null; rejected: number } | null>(null)
   const [pendingPhotoDeleteId, setPendingPhotoDeleteId] = useState<string | null>(null)
@@ -603,7 +629,7 @@ export default function App() {
       try {
         await waitForPhotoAssets()
         if (!editorOpen || session !== draftSessionRef.current) return
-        await saveDraft(story)
+        await saveDraft({ ...story, editorSettings: currentEditorSettings() })
       } catch (error) {
         console.error('Не удалось сохранить черновик:', error)
         setStorageError('Не удалось автоматически сохранить изменения.')
@@ -1315,6 +1341,7 @@ export default function App() {
     if (!draftCandidate) return
     try {
       await restorePhotoAssets(draftCandidate)
+      restoreEditorSettings(draftCandidate)
       setStory(draftCandidate)
       lastSavedStoryUpdatedAtRef.current = draftCandidate.updatedAt
       await clearDraft()
@@ -1341,7 +1368,7 @@ export default function App() {
     const name = projectName.trim().slice(0, 40)
     if (!name || savingProject) return
     setSavingProject(true)
-    const document: StoryDocument = { ...story, name, updatedAt: new Date().toISOString() }
+    const document: StoryDocument = { ...story, name, editorSettings: currentEditorSettings(), updatedAt: new Date().toISOString() }
     try {
       await waitForPhotoAssets()
       await persistProject(document)
@@ -1385,6 +1412,7 @@ export default function App() {
       const document = await loadProject(id)
       if (!document) return
       await restorePhotoAssets(document)
+      restoreEditorSettings(document)
       lastSavedStoryUpdatedAtRef.current = document.updatedAt
       setStory(document)
       setSelectedLayerId(null)
