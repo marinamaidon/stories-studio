@@ -3469,20 +3469,25 @@ button { -webkit-tap-highlight-color: transparent; }
     content: none;
   }
 
-  .tool-panel.mobile-panel-open.mobile-panel-has-more::after {
-    content: "↓ Прокрутите, чтобы увидеть остальное";
+  .tool-panel-scroll-button {
     position: sticky;
+    z-index: 5;
     bottom: -16px;
     display: block;
     width: calc(100% + 17px);
-    margin: 0 -17px -16px;
-    padding: 10px 8px calc(9px + env(safe-area-inset-bottom));
-    background: linear-gradient(to bottom, rgba(248,244,238,0) 0%, #f8f4ee 42%);
-    color: #75685d;
+    min-height: 38px;
+    margin: 8px -17px -16px;
+    padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid rgba(205, 189, 173, .8);
+    border-radius: 0 0 12px 12px;
+    background: linear-gradient(180deg, rgba(248,244,238,.94), #f1e9df);
+    color: #6d5949;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
     text-align: center;
-    font-size: 10px;
-    line-height: 1.2;
-    pointer-events: none;
+    cursor: pointer;
   }
 
   .tool-panel-scrollbar {
