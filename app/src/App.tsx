@@ -1149,7 +1149,12 @@ export default function App() {
 
 
   async function downloadStory() {
+    let mobilePreview: Window | null = null
+    const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
     try {
+      // На iPhone/iPad браузер теряет разрешение на скачивание после асинхронной подготовки PNG.
+      // Открываем вкладку сразу по нажатию, а готовое изображение подставляем в неё позже.
+      if (isAppleMobile) mobilePreview = window.open('about:blank', '_blank')
       await waitForPhotoAssets()
       await document.fonts.ready
       const output = document.createElement('canvas')
@@ -1165,7 +1170,6 @@ export default function App() {
         const y = cell.y * output.height
         const width = cell.width * output.width
         const height = cell.height * output.height
-        context.save()
         context.save()
         context.translate(x, y)
         traceCellShape(context, cell.shape, width, height)
@@ -1318,17 +1322,24 @@ export default function App() {
         output.toBlob((result) => result ? resolve(result) : reject(new Error('Не удалось подготовить файл для скачивания')), 'image/png')
       })
       const fileUrl = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      const safeName = (story.name || 'stories-studio').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 40) || 'stories-studio'
-      link.href = fileUrl
-      link.download = safeName + '.png'
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1500)
+      if (mobilePreview) {
+        mobilePreview.location.href = fileUrl
+        window.setTimeout(() => URL.revokeObjectURL(fileUrl), 60000)
+        setSavedNotice('Изображение открыто в новой вкладке. Сохраните его через меню браузера.')
+      } else {
+        const link = document.createElement('a')
+        const safeName = (story.name || 'stories-studio').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 40) || 'stories-studio'
+        link.href = fileUrl
+        link.download = safeName + '.png'
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        window.setTimeout(() => URL.revokeObjectURL(fileUrl), 10000)
+        setSavedNotice('Изображение скачано')
+      }
       setStorageError(null)
-      setSavedNotice('Изображение скачано')
     } catch (error) {
+      mobilePreview?.close()
       console.error('Не удалось скачать композицию:', error)
       setStorageError(error instanceof Error ? error.message : 'Не удалось скачать композицию.')
     }
