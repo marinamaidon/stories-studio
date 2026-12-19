@@ -1275,6 +1275,14 @@ export default function App() {
           context.rect(-width / 2, -height / 2, width, height)
           context.clip()
         }
+        if (linkedCell && !isOverlapLayout(story.layoutId) && Number(layer.filters?.opacity ?? 100) < 100) {
+          context.save()
+          context.filter = 'none'
+          context.globalAlpha = 1
+          context.fillStyle = '#ffffff'
+          context.fillRect(-width / 2, -height / 2, width, height)
+          context.restore()
+        }
         context.translate((layer.panX ?? 0), (layer.panY ?? 0))
         context.rotate(((layer.imageRotation ?? 0) * Math.PI) / 180)
         context.filter = photoFilterCss(layer.filters, story.layoutId)
@@ -1654,7 +1662,7 @@ export default function App() {
                       schedulePhotoLayerPatch(layer.id, { zoom, panX, panY })
                     }}
                   >
-                    <div className="canvas-photo-viewport" style={{ background: isOverlapLayout(story.layoutId) ? 'transparent' : linkedCell?.background || FRAME_BACKGROUND, ...(linkedCell ? { borderRadius: `${linkedCell.cornerRadius}px`, clipPath: geometryClipPath(linkedCell.shape) } : {}) }}>
+                    <div className="canvas-photo-viewport" style={{ background: isOverlapLayout(story.layoutId) ? 'transparent' : (Number(layer.filters?.opacity ?? 100) < 100 ? '#ffffff' : linkedCell?.background || FRAME_BACKGROUND), ...(linkedCell ? { borderRadius: `${linkedCell.cornerRadius}px`, clipPath: geometryClipPath(linkedCell.shape) } : {}) }}>
                     <img
                       className="canvas-photo"
                       src={url}
