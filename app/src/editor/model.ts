@@ -122,6 +122,17 @@ export interface ShapeLayer extends BaseLayer {
 
 export type EditorLayer = PhotoLayer | TextLayer | StickerLayer | ShapeLayer
 
+export interface StoryEditorSettings {
+  layoutGap: number
+  layoutPadding: number
+  layoutRadius: number
+  gridFrameEnabled: boolean
+  gridFrameColor: string
+  applyFiltersToAll: boolean
+  selectedFilterPreset: string
+  selectedLayoutId: string | null
+}
+
 export interface StoryDocument {
   schemaVersion: 1
   id: string
@@ -132,6 +143,8 @@ export interface StoryDocument {
   // Необязательные поля сохраняют совместимость со старыми документами.
   layoutId?: string
   cells?: CanvasCell[]
+  // Настройки панелей редактора, которые должны восстанавливаться вместе с проектом.
+  editorSettings?: StoryEditorSettings
   layers: EditorLayer[]
 }
 
