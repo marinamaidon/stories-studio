@@ -1183,9 +1183,6 @@ export default function App() {
           context.globalAlpha = opacity
           context.translate(x + width / 2, y + height / 2)
           context.rotate(rotation * Math.PI / 180)
-          context.beginPath()
-          context.rect(-width / 2, -height / 2, width, height)
-          context.clip()
           if (layer.background) {
             context.save()
             context.globalAlpha = opacity * (layer.backgroundOpacity ?? 1)
@@ -2052,8 +2049,7 @@ export default function App() {
                       <select id="layout-category" className="layout-category-select" value={story.layers.filter((layer) => layer.type === 'photo').length === 1 && layoutCategory === 'overlap' ? 'grids' : layoutCategory} onChange={(event) => setLayoutCategory(event.target.value as typeof layoutCategory)}>
                         <option value="grids">Обычные сетки</option>
                         {story.layers.filter((layer) => layer.type === 'photo').length > 1 && <option value="overlap">С наложением</option>}
-                        <option value="geometry">Геометрические рамки</option>
-                        <option value="decorative">Декоративные и тематические</option>
+                        <option value="geometry">Фигурные рамки</option>
                       </select>
                     </div>
                     <div className="canvas-format-control">
@@ -2336,6 +2332,18 @@ export default function App() {
                     </>
                   )}
                 </div>
+              )}
+              {mobilePanelOpen && panelScroll.hasMore && (
+                <button
+                  type="button"
+                  className="tool-panel-scroll-button"
+                  onClick={() => {
+                    const panel = toolPanelRef.current
+                    if (panel) panel.scrollTo({ top: panel.scrollHeight, behavior: 'smooth' })
+                  }}
+                >
+                  ↓ Прокрутить вниз
+                </button>
               )}
             </div>
           </section>
